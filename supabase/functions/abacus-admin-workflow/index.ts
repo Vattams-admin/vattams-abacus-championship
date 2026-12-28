@@ -58,9 +58,6 @@ Deno.serve(async (req: Request) => {
   );
 
   if (roleError) return json({ error: "Unable to verify staff authorization" }, 500, origin);
-  if (!role || !["super_admin", "competition_admin", "reviewer"].includes(role)) {
-    return json({ error: "Staff authorization required" }, 403, origin);
-  }
 
   let body: Record<string, unknown>;
   try {
@@ -70,6 +67,14 @@ Deno.serve(async (req: Request) => {
   }
 
   const action = body.action;
+  if (action === "check_access") {
+    const allowedRoles = ["super_admin", "competition_admin", "reviewer"];
+    return json({ ok: true, authorized: Boolean(role && allowedRoles.includes(role)), role: role && allowedRoles.includes(role) ? role : null }, 200, origin);
+  }
+  if (!role || !["super_admin", "competition_admin", "reviewer"].includes(role)) {
+    return json({ error: "Staff authorization required" }, 403, origin);
+  }
+
   if (action === "save_configuration") {
     if (!["super_admin", "competition_admin"].includes(role)) {
       return json({ error: "Competition administrator permission required" }, 403, origin);
