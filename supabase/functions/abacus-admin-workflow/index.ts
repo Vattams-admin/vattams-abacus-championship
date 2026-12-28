@@ -26,6 +26,27 @@ const cors = (origin: string) => ({
 const reply = (body: unknown, status: number, origin: string) => new Response(JSON.stringify(body), { status, headers: { ...cors(origin), "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const emailFor = (username: string) => username.toLowerCase() + "@accounts.abacus.invalid";
 const validUsername = (v: unknown): v is string => typeof v === "string" && /^[a-z0-9][a-z0-9._-]{2,31}$/.test(v);
+const makeTemporaryPassword = () => {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
+  const bytes = new Uint8Array(24); crypto.getRandomValues(bytes);
+  return Array.from(bytes, b => alphabet[b % alphabet.length]).join("");
+};
+const normalizeWhatsapp = (value: unknown) => {
+  const raw = typeof value === "string" ? value.trim() : "";
+  let digits = raw.replace(/\\D/g, "");
+  if (digits.length === 10) digits = "91" + digits;
+  if (digits.length < 11 || digits.length > 15 || digits.startsWith("0")) return null;
+  return digits;
+};
+const whatsappCredentialLink = (phone: string | null, name: string, username: string, password: string) => {
+  if (!phone) return null;
+  const message = `VATTAMS Abacus Beads Championship\\nHello ${name}, your account is ready.\\nName: ${name}\\nUsername: ${username}\\nTemporary password: ${password}\\nLogin: https://abacus.vattams.net\\nPlease sign in and change your password after your first login. Keep these credentials private.`;
+  return "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
+};
+const makeUsernameBase = (name: string) => {
+  const cleaned = name.normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\\.+|\\.+$/g, "");
+  return (cleaned || "user").slice(0, 24).replace(/[.]$/g, "") || "user";
+};
 
 Deno.serve(async req => {
   const origin = req.headers.get("origin") ?? "";
@@ -78,27 +99,39 @@ Deno.serve(async req => {
 
   if (action === "create_account") {
     if (role !== "super_admin") return reply({ error: "Only super admin can create accounts" }, 403, origin);
-    const username = typeof body.username === "string" ? body.username.toLowerCase() : "";
-    const password = typeof body.password === "string" ? body.password : "";
+    const displayName = typeof body.display_name === "string" ? body.display_name.trim().replace(/\\s+/g, " ") : "";
     const type = typeof body.account_type === "string" ? body.account_type : "";
     const validTypes = ["competition_admin", "reviewer", "support", "staff", "student", "participant", "guardian"];
     const contactEmail = typeof body.contact_email === "string" ? body.contact_email.trim().toLowerCase() : null;
-    if (!validUsername(username) || password.length < 12 || !validTypes.includes(type) || (type === "guardian" && (!contactEmail || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contactEmail)))) return reply({ error: "Invalid account details. Guardian accounts require a valid contact email; password must be at least 12 characters." }, 400, origin);
-    const { data: created, error: createError } = await admin.auth.admin.createUser({ email: emailFor(username), password, email_confirm: true, user_metadata: { username, account_type: type } });
+    const phone = normalizeWhatsapp(body.whatsapp_phone);
+    if (displayName.length < 2 || displayName.length > 100 || !validTypes.includes(type) || !phone || (type === "guardian" && (!contactEmail || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contactEmail)))) {
+      return reply({ error: "Enter a valid full name and WhatsApp number. Guardian accounts also require a valid contact email." }, 400, origin);
+    }
+    const baseName = makeUsernameBase(displayName);
+    let username = "";
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const suffix = attempt === 0 ? "" : "." + (100 + Math.floor(Math.random() * 900)) + (attempt > 1 ? attempt : "");
+      const candidate = (baseName.slice(0, 31 - suffix.length) + suffix).slice(0, 32);
+      const { data: exists } = await admin.schema("abacus").from("login_accounts").select("user_id").eq("username", candidate).maybeSingle();
+      if (!exists) { username = candidate; break; }
+    }
+    if (!username) return reply({ error: "Could not generate a unique username. Try again." }, 409, origin);
+    const password = makeTemporaryPassword();
+    const { data: created, error: createError } = await admin.auth.admin.createUser({ email: emailFor(username), password, email_confirm: true, user_metadata: { username, display_name: displayName, account_type: type } });
     if (createError || !created.user) return reply({ error: createError?.message ?? "Account creation failed" }, 422, origin);
-    const { error: mapError } = await admin.schema("abacus").from("login_accounts").insert({ user_id: created.user.id, username, account_type: type, contact_email: type === "guardian" ? contactEmail : null, created_by: user.id, is_active: true });
+    const { error: mapError } = await admin.schema("abacus").from("login_accounts").insert({ user_id: created.user.id, username, display_name: displayName, whatsapp_phone: phone, account_type: type, contact_email: type === "guardian" ? contactEmail : null, created_by: user.id, is_active: true });
     let roleInsertError: { message: string } | null = null;
     if (["competition_admin", "reviewer", "support"].includes(type)) {
       const { error } = await admin.schema("abacus").from("staff_roles").insert({ user_id: created.user.id, role: type, granted_by: user.id });
       roleInsertError = error;
     }
     if (mapError || roleInsertError) { await admin.auth.admin.deleteUser(created.user.id); return reply({ error: "Account setup failed; the partial account was removed." }, 500, origin); }
-    return reply({ ok: true, result: { username, account_type: type } }, 200, origin);
+    return reply({ ok: true, result: { display_name: displayName, username, temporary_password: password, whatsapp_phone: phone, whatsapp_link: whatsappCredentialLink(phone, displayName, username, password), account_type: type } }, 200, origin);
   }
 
   if (action === "list_accounts") {
     if (role !== "super_admin") return reply({ error: "Only super admin can view accounts" }, 403, origin);
-    const { data, error } = await admin.schema("abacus").from("login_accounts").select("user_id,username,account_type,created_at,is_active").order("created_at", { ascending: false }).limit(300);
+    const { data, error } = await admin.schema("abacus").from("login_accounts").select("user_id,username,display_name,whatsapp_phone,account_type,created_at,is_active").order("created_at", { ascending: false }).limit(300);
     if (error) return reply({ error: "Unable to list accounts" }, 500, origin);
     return reply({ ok: true, result: data }, 200, origin);
   }
@@ -126,7 +159,7 @@ Deno.serve(async req => {
     const targetUserId = typeof body.target_user_id === "string" ? body.target_user_id : "";
     if (!targetUserId) return reply({ error: "Target account is required" }, 400, origin);
     if (targetUserId === user.id) return reply({ error: "Use your own account security settings to change your password" }, 409, origin);
-    const { data: target, error: targetError } = await admin.schema("abacus").from("login_accounts").select("user_id,username,is_active").eq("user_id", targetUserId).maybeSingle();
+    const { data: target, error: targetError } = await admin.schema("abacus").from("login_accounts").select("user_id,username,display_name,whatsapp_phone,is_active").eq("user_id", targetUserId).maybeSingle();
     if (targetError || !target) return reply({ error: "Account not found" }, 404, origin);
     if (!target.is_active) return reply({ error: "Activate the account before resetting its password" }, 409, origin);
     const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
@@ -135,7 +168,17 @@ Deno.serve(async req => {
     const temporaryPassword = Array.from(random, value => alphabet[value % alphabet.length]).join("");
     const { error: passwordError } = await admin.auth.admin.updateUserById(targetUserId, { password: temporaryPassword });
     if (passwordError) return reply({ error: "Password reset failed" }, 422, origin);
-    return reply({ ok: true, result: { username: target.username, temporary_password: temporaryPassword, message: "Temporary password generated. Copy it now and share it securely; it will not be shown again." } }, 200, origin);
+    return reply({ ok: true, result: { username: target.username, display_name: target.display_name ?? target.username, temporary_password: temporaryPassword, whatsapp_phone: target.whatsapp_phone, whatsapp_link: whatsappCredentialLink(target.whatsapp_phone, target.display_name ?? target.username, target.username, temporaryPassword), message: "Temporary password generated. Copy it now and share it securely; it will not be shown again." } }, 200, origin);
+  }
+
+  if (action === "save_account_contact") {
+    if (role !== "super_admin") return reply({ error: "Only super admin can update account contact details" }, 403, origin);
+    const targetUserId = typeof body.target_user_id === "string" ? body.target_user_id : "";
+    const phone = normalizeWhatsapp(body.whatsapp_phone);
+    if (!targetUserId || !phone) return reply({ error: "Enter a valid WhatsApp number with country code" }, 400, origin);
+    const { data, error } = await admin.schema("abacus").from("login_accounts").update({ whatsapp_phone: phone }).eq("user_id", targetUserId).select("username,whatsapp_phone").maybeSingle();
+    if (error || !data) return reply({ error: "Could not update account WhatsApp number" }, 422, origin);
+    return reply({ ok: true, result: data }, 200, origin);
   }
 
   if (action === "save_configuration") {

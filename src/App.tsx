@@ -311,9 +311,10 @@ function AdminConsole() {
   const [signInUsername, setSignInUsername] = useState("");
   const [signInPassword, setSignInPassword] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
-  const [newUsername, setNewUsername] = useState("");
-  const [newPassword, setNewPassword] = useState("");
+  const [newDisplayName, setNewDisplayName] = useState("");
+  const [newWhatsappPhone, setNewWhatsappPhone] = useState("");
   const [newAccountType, setNewAccountType] = useState("participant");
+  const [createdCredential, setCreatedCredential] = useState<{name:string;username:string;password:string;whatsappLink:string|null}|null>(null);
   const [newContactEmail, setNewContactEmail] = useState("");
   const [bootstrapSecret, setBootstrapSecret] = useState("");
   const [bootstrapUsername, setBootstrapUsername] = useState("admin");
@@ -322,9 +323,10 @@ function AdminConsole() {
   const [pendingType, setPendingType] = useState("participant");
   const [pendingPhone, setPendingPhone] = useState("");
   const [pendingAccounts, setPendingAccounts] = useState<Array<{id:string;username:string;account_type:string;whatsapp_phone:string}>>([]);
-  const [userAccounts, setUserAccounts] = useState<Array<{user_id:string;username:string;account_type:string;created_at:string|null;is_active:boolean}>>([]);
+  const [userAccounts, setUserAccounts] = useState<Array<{user_id:string;username:string;display_name:string|null;whatsapp_phone:string|null;account_type:string;created_at:string|null;is_active:boolean}>>([]);
   const [whatsappLink, setWhatsappLink] = useState("");
   const [temporaryCredential, setTemporaryCredential] = useState("");
+  const [contactPhones, setContactPhones] = useState<Record<string,string>>({});
 
 
   useEffect(() => {
@@ -431,21 +433,27 @@ function AdminConsole() {
     else if (data?.error) setError(data.error);
     else setUserAccounts(Array.isArray(data?.result) ? data.result : []);
   }
-  async function manageUserAccount(action: "set_account_active" | "reset_account_password", item: {user_id:string;username:string;is_active:boolean}) {
+  async function manageUserAccount(action: "set_account_active" | "reset_account_password" | "save_account_contact", item: {user_id:string;username:string;is_active:boolean}, phone?: string) {
     if (!supabase) return;
     if (action === "set_account_active" && !window.confirm(`${item.is_active ? "Deactivate" : "Activate"} ${item.username}'s account?`)) return;
     if (action === "reset_account_password" && !window.confirm(`Generate a new temporary password for ${item.username}? The current password will stop working.`)) return;
     setBusy(true); setError(""); setMessage(""); setTemporaryCredential("");
     const body = action === "set_account_active"
       ? { action, target_user_id: item.user_id, is_active: !item.is_active }
-      : { action, target_user_id: item.user_id };
+      : action === "save_account_contact"
+        ? { action, target_user_id: item.user_id, whatsapp_phone: phone ?? "" }
+        : { action, target_user_id: item.user_id };
     const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body });
     setBusy(false);
     if (invokeError) setError(invokeError.message);
     else if (data?.error) setError(data.error);
     else if (action === "reset_account_password") {
       setTemporaryCredential(data?.result?.temporary_password ?? "");
+      setWhatsappLink(data?.result?.whatsapp_link ?? "");
       setMessage(data?.result?.message ?? "Password reset.");
+    } else if (action === "save_account_contact") {
+      setMessage(`${item.username}: WhatsApp number saved.`);
+      await loadUserAccounts();
     } else {
       setMessage(`${item.username}: account ${data?.result?.is_active ? "activated" : "deactivated"}.`);
       await loadUserAccounts();
@@ -592,15 +600,18 @@ function AdminConsole() {
         <p className="form-note">Only Super Admin can view the complete account directory.</p>
         <button className="secondary" type="button" disabled={busy} onClick={loadUserAccounts}>{busy ? "Loading…" : "View / Refresh all user accounts"}</button>
         {userAccounts.length > 0 ? userAccounts.map(item => <article className="info-card" key={item.user_id}>
-          <strong>{item.username}</strong>
-          <p>{item.account_type.replaceAll("_", " ")} · {item.is_active ? "Active" : "Inactive"}</p>
+          <strong>{item.display_name || item.username}</strong>
+          <p>Username: <code>{item.username}</code> · {item.account_type.replaceAll("_", " ")} · {item.is_active ? "Active" : "Inactive"}</p>
+          <label htmlFor={`account-phone-${item.user_id}`}>WhatsApp number</label>
+          <input id={`account-phone-${item.user_id}`} inputMode="tel" value={contactPhones[item.user_id] ?? item.whatsapp_phone ?? ""} onChange={e => setContactPhones(current => ({ ...current, [item.user_id]: e.target.value }))} placeholder="+91 9XXXXXXXXX" />
+          <button className="secondary" type="button" disabled={busy || !(contactPhones[item.user_id] ?? item.whatsapp_phone ?? "").trim()} onClick={() => void manageUserAccount("save_account_contact", item, contactPhones[item.user_id] ?? item.whatsapp_phone ?? "")}>Save WhatsApp number</button>
           <small>Created: {item.created_at ? new Date(item.created_at).toLocaleString() : "Date unavailable"}</small>
           <div className="hero-actions">
             <button className="secondary" type="button" disabled={busy} onClick={() => void manageUserAccount("set_account_active", item)}>{item.is_active ? "Deactivate" : "Activate"}</button>
             <button className="primary" type="button" disabled={busy || !item.is_active} onClick={() => void manageUserAccount("reset_account_password", item)}>Reset password</button>
           </div>
         </article>) : <p className="form-note">Tap “View / Refresh all user accounts” to load the account list.</p>}
-        {temporaryCredential && <div className="notice"><strong>Temporary password · copy now</strong><p><code>{temporaryCredential}</code></p><button className="secondary" type="button" onClick={() => void navigator.clipboard.writeText(temporaryCredential)}>Copy password</button><p className="form-note">This password is displayed only once. Share it privately with the account owner.</p></div>}
+        {temporaryCredential && <div className="notice"><strong>Temporary password · copy now</strong><p><code>{temporaryCredential}</code></p><div className="hero-actions"><button className="secondary" type="button" onClick={() => void navigator.clipboard.writeText(temporaryCredential)}>Copy password</button>{whatsappLink && <a className="primary" href={whatsappLink} target="_blank" rel="noreferrer">Send via WhatsApp →</a>}</div><p className="form-note">WhatsApp opens with the username and new temporary password. Review and tap Send. This password is shown only once.</p></div>}
       </section>
       <section className="auth-form">
         <h3>Pending account approvals</h3>
@@ -615,22 +626,43 @@ function AdminConsole() {
 
       <form className="auth-form" onSubmit={async e => {
         e.preventDefault();
-        await callAdmin("create_account", { username: newUsername.trim().toLowerCase(), password: newPassword, account_type: newAccountType, contact_email: newContactEmail.trim().toLowerCase() });
-        setNewUsername(""); setNewPassword(""); setNewContactEmail("");
+        if (!supabase) return;
+        setBusy(true); setError(""); setMessage(""); setWhatsappLink(""); setCreatedCredential(null);
+        const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "create_account", display_name: newDisplayName.trim(), whatsapp_phone: newWhatsappPhone.trim(), account_type: newAccountType, contact_email: newContactEmail.trim().toLowerCase() } });
+        setBusy(false);
+        if (invokeError) setError(invokeError.message);
+        else if (data?.error) setError(data.error);
+        else {
+          const result = data.result;
+          setCreatedCredential({ name: result.display_name, username: result.username, password: result.temporary_password, whatsappLink: result.whatsapp_link });
+          setWhatsappLink(result.whatsapp_link ?? "");
+          setMessage("Account created. Copy the credentials and send the prepared WhatsApp message.");
+          setNewDisplayName(""); setNewWhatsappPhone(""); setNewContactEmail("");
+          await loadUserAccounts();
+        }
       }}>
-        <h3>Create user account</h3>
-        <label htmlFor="new-account-username">Username (3–32 characters)</label>
-        <input id="new-account-username" required minLength={3} maxLength={32} pattern="[a-zA-Z0-9][a-zA-Z0-9._-]{2,31}" value={newUsername} onChange={e => setNewUsername(e.target.value.toLowerCase())} />
-        <label htmlFor="new-account-password">Temporary password (12+ characters)</label>
-        <input id="new-account-password" type="password" required minLength={12} value={newPassword} onChange={e => setNewPassword(e.target.value)} />
+        <h3>Create user account · Auto credentials</h3>
+        <label htmlFor="new-account-name">Full name</label>
+        <input id="new-account-name" required minLength={2} maxLength={100} value={newDisplayName} onChange={e => setNewDisplayName(e.target.value)} placeholder="Enter user's full name" />
+        <label htmlFor="new-account-phone">WhatsApp number</label>
+        <input id="new-account-phone" required inputMode="tel" value={newWhatsappPhone} onChange={e => setNewWhatsappPhone(e.target.value)} placeholder="+91 9XXXXXXXXX" />
         {newAccountType === "guardian" && <><label htmlFor="new-account-contact-email">Guardian contact email (for consent matching)</label><input id="new-account-contact-email" type="email" required value={newContactEmail} onChange={e => setNewContactEmail(e.target.value)} placeholder="guardian@example.com" /></>}
         <label htmlFor="new-account-type">Account type</label>
         <select id="new-account-type" value={newAccountType} onChange={e => setNewAccountType(e.target.value)}>
           <option value="participant">Participant</option><option value="student">Student</option><option value="guardian">Guardian</option><option value="staff">Staff</option><option value="competition_admin">Competition Admin</option><option value="reviewer">Reviewer</option><option value="support">Support</option>
         </select>
-        <button className="primary" type="submit" disabled={busy}>{busy ? "Creating account…" : "Create username / password"}</button>
-        <p className="form-note">Share credentials directly with the user. Passwords are stored as secure Auth hashes, never as readable text.</p>
+        <button className="primary" type="submit" disabled={busy}>{busy ? "Creating account…" : "Generate username & password"}</button>
+        <p className="form-note">Username is derived from the full name. A secure temporary password is generated on the server.</p>
       </form>
+      {createdCredential && <section className="notice">
+        <strong>New account credentials</strong>
+        <p>Name: {createdCredential.name}</p><p>Username: <code>{createdCredential.username}</code></p><p>Temporary password: <code>{createdCredential.password}</code></p>
+        <div className="hero-actions">
+          <button className="secondary" type="button" onClick={() => void navigator.clipboard.writeText(`Name: ${createdCredential.name}\\nUsername: ${createdCredential.username}\\nPassword: ${createdCredential.password}\\nLogin: https://abacus.vattams.net`)}>Copy all details</button>
+          {createdCredential.whatsappLink && <a className="primary" href={createdCredential.whatsappLink} target="_blank" rel="noreferrer">Send via WhatsApp →</a>}
+        </div>
+        <p className="form-note">WhatsApp opens with the complete message. Review it and tap Send. Credentials are shown once; save or send them before leaving this page.</p>
+      </section>}
       <hr />
       </>}
       {staffRole !== "account_creator" && <>
