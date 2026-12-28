@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { supabase, supabaseConfigured } from "./lib/supabase";
 import { r2AgeBandTimings } from "./competition/ageBandTimings";
 
@@ -12,7 +12,19 @@ const translations: Record<Language, Record<string, string>> = {
   te: { overview:"ముఖపుటం", register:"నమోదు", schedule:"పోటీ", exam:"పరీక్ష గది", account:"పాల్గొనేవారి లాగిన్", admin:"అడ్మిన్ / సిబ్బంది లాగిన్", help:"సహాయం & నియమాలు", online:"ఆన్‌లైన్ పోటీ పోర్టల్", explore:"నమోదు వివరాలు", how:"పోటీ విధానం", headline1:"వేగంగా ఆలోచించండి.", headline2:"మెరుగ్గా లెక్కించండి.", intro:"అంతర్జాతీయ ప్రమాణాలతో ఆన్‌లైన్ సోరోబన్ పోటీ. భారతదేశంలో ఉన్నవారు మాత్రమే పాల్గొనవచ్చు. భారతీయ మొబైల్ నంబర్, INR ఫీజులు, IST సమయాలు వర్తిస్తాయి.", brand:"వట్టమ్స్ అంతర్జాతీయ అబాకస్ పోటీ" },
   kn: { overview:"ಮುಖಪುಟ", register:"ನೋಂದಣಿ", schedule:"ಸ್ಪರ್ಧೆ", exam:"ಪರೀಕ್ಷಾ ಕೊಠಡಿ", account:"ಭಾಗವಹಿಸುವವರ ಲಾಗಿನ್", admin:"ನಿರ್ವಾಹಕ / ಸಿಬ್ಬಂದಿ ಲಾಗಿನ್", help:"ಸಹಾಯ ಮತ್ತು ನಿಯಮಗಳು", online:"ಆನ್‌ಲೈನ್ ಸ್ಪರ್ಧಾ ಪೋರ್ಟಲ್", explore:"ನೋಂದಣಿ ನೋಡಿ", how:"ಸ್ಪರ್ಧೆಯ ವಿಧಾನ", headline1:"ವೇಗವಾಗಿ ಯೋಚಿಸಿ.", headline2:"ಚೆನ್ನಾಗಿ ಲೆಕ್ಕ ಹಾಕಿ.", intro:"ಅಂತರರಾಷ್ಟ್ರೀಯ ಮಾನದಂಡದ ಆನ್‌ಲೈನ್ ಸೊರೊಬನ್ ಸ್ಪರ್ಧೆ. ಭಾರತದಲ್ಲಿರುವವರು ಮಾತ್ರ ಭಾಗವಹಿಸಬಹುದು. ಭಾರತೀಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ, INR ಶುಲ್ಕ ಮತ್ತು IST ಸಮಯ ಅನ್ವಯಿಸುತ್ತವೆ.", brand:"ವಟ್ಟಮ್ಸ್ ಅಂತರರಾಷ್ಟ್ರೀಯ ಅಬಾಕಸ್ ಸ್ಪರ್ಧೆ" },
   ml: { overview:"ഹോം", register:"രജിസ്ട്രേഷൻ", schedule:"മത്സരം", exam:"പരീക്ഷാ മുറി", account:"പങ്കാളിയുടെ ലോഗിൻ", admin:"അഡ്മിൻ / സ്റ്റാഫ് ലോഗിൻ", help:"സഹായം & നിയമങ്ങൾ", online:"ഓൺലൈൻ മത്സര പോർട്ടൽ", explore:"രജിസ്ട്രേഷൻ കാണുക", how:"മത്സരം എങ്ങനെ", headline1:"വേഗത്തിൽ ചിന്തിക്കുക.", headline2:"മികച്ച രീതിയിൽ കണക്കുകൂട്ടുക.", intro:"അന്താരാഷ്ട്ര നിലവാരത്തിലുള്ള ഓൺലൈൻ സോറോബൻ മത്സരം. ഇന്ത്യയിൽ താമസിക്കുന്നവർക്ക് മാത്രം പങ്കെടുക്കാം. ഇന്ത്യൻ മൊബൈൽ നമ്പർ, INR ഫീസ്, IST സമയക്രമം എന്നിവ ബാധകം.", brand:"വട്ടംസ് അന്താരാഷ്ട്ര അബാക്കസ് മത്സരം" }
+
 };
+
+const registrationTranslations: Record<Language, Record<string, string>> = {
+  en: { registerEyebrow:"SECURE STUDENT / GUARDIAN REGISTRATION", registerTitle:"Start your championship entry.", registerNoticeTitle:"India-only entry · R2 Competition fee ₹899 total", registerIntro:"This competition follows international-standard presentation and fair-play principles, but registration and participation are currently limited to people in India. An Indian 10-digit mobile number (+91) is required. Fees are collected in INR through the listed Indian UPI account; all timings are IST.", registerPayment:"Registration and guardian verification can be completed before payment opens. ₹400 pre-booking payment opens on 29 December 2026 at 12:00 AM IST. Pay the remaining ₹499 before the hall ticket is issued.", registerDates:"Registration closes 9 January 2027 · Competition date: 14 February 2027." },
+  ta: { registerEyebrow:"மாணவர் / பாதுகாவலர் பாதுகாப்பான பதிவு", registerTitle:"உங்கள் போட்டிப் பதிவைத் தொடங்குங்கள்.", registerNoticeTitle:"இந்தியாவில் உள்ளவர்களுக்கு மட்டும் · R2 மொத்தக் கட்டணம் ₹899", registerIntro:"சர்வதேச தரம் மற்றும் நேர்மையான போட்டி விதிமுறைகளுடன் இப்போட்டி நடத்தப்படுகிறது. தற்போது இந்தியாவில் உள்ளவர்கள் மட்டுமே பதிவு செய்து பங்கேற்கலாம். இந்திய 10 இலக்க மொபைல் எண் (+91) அவசியம். கட்டணம் INR-ல் இந்திய UPI மூலம் செலுத்தப்படும்; அனைத்து நேரங்களும் IST.", registerPayment:"கட்டணம் தொடங்குவதற்கு முன் பதிவு மற்றும் பாதுகாவலர் சரிபார்ப்பை முடிக்கலாம். ₹400 முன்பதிவுக் கட்டணம் 29 டிசம்பர் 2026 அதிகாலை 12:00 மணிக்கு தொடங்கும். ஹால் டிக்கெட் வழங்குவதற்கு முன் மீதமுள்ள ₹499 செலுத்த வேண்டும்.", registerDates:"பதிவு நிறைவு: 9 ஜனவரி 2027 · போட்டி நாள்: 14 பிப்ரவரி 2027." },
+  hi: { registerEyebrow:"छात्र / अभिभावक सुरक्षित पंजीकरण", registerTitle:"अपनी प्रतियोगिता प्रविष्टि शुरू करें।", registerNoticeTitle:"केवल भारत में · R2 प्रतियोगिता कुल शुल्क ₹899", registerIntro:"यह प्रतियोगिता अंतरराष्ट्रीय मानकों और निष्पक्षता के सिद्धांतों के अनुसार आयोजित होती है। फिलहाल केवल भारत में रहने वाले लोग पंजीकरण और भागीदारी कर सकते हैं। भारतीय 10 अंकों का मोबाइल नंबर (+91) आवश्यक है। शुल्क INR में भारतीय UPI से लिया जाएगा; सभी समय IST हैं।", registerPayment:"भुगतान शुरू होने से पहले पंजीकरण और अभिभावक सत्यापन पूरा किया जा सकता है। ₹400 अग्रिम भुगतान 29 दिसंबर 2026 को रात 12:00 बजे IST से शुरू होगा। हॉल टिकट जारी होने से पहले शेष ₹499 का भुगतान करें।", registerDates:"पंजीकरण अंतिम तिथि: 9 जनवरी 2027 · प्रतियोगिता: 14 फरवरी 2027." },
+  te: { registerEyebrow:"విద్యార్థి / సంరక్షకుల సురక్షిత నమోదు", registerTitle:"మీ పోటీ ప్రవేశాన్ని ప్రారంభించండి.", registerNoticeTitle:"భారతదేశంలో ఉన్నవారికి మాత్రమే · R2 మొత్తం ఫీజు ₹899", registerIntro:"ఈ పోటీ అంతర్జాతీయ ప్రమాణాలు మరియు న్యాయమైన పోటీ సూత్రాలతో నిర్వహించబడుతుంది. ప్రస్తుతం భారతదేశంలో ఉన్నవారు మాత్రమే నమోదు చేసుకుని పాల్గొనవచ్చు. భారతీయ 10 అంకెల మొబైల్ నంబర్ (+91) అవసరం. ఫీజులు INRలో భారతీయ UPI ద్వారా చెల్లించాలి; అన్ని సమయాలు IST.", registerPayment:"చెల్లింపులు ప్రారంభమయ్యే ముందు నమోదు మరియు సంరక్షకుల ధృవీకరణ పూర్తి చేయవచ్చు. ₹400 ముందస్తు చెల్లింపు 29 డిసెంబర్ 2026 రాత్రి 12:00 ISTకు ప్రారంభమవుతుంది. హాల్ టికెట్ జారీకి ముందు మిగిలిన ₹499 చెల్లించాలి.", registerDates:"నమోదు చివరి తేదీ: 9 జనవరి 2027 · పోటీ తేదీ: 14 ఫిబ్రవరి 2027." },
+  kn: { registerEyebrow:"ವಿದ್ಯಾರ್ಥಿ / ಪೋಷಕರ ಸುರಕ್ಷಿತ ನೋಂದಣಿ", registerTitle:"ನಿಮ್ಮ ಸ್ಪರ್ಧೆಯ ನೋಂದಣಿಯನ್ನು ಪ್ರಾರಂಭಿಸಿ.", registerNoticeTitle:"ಭಾರತದಲ್ಲಿರುವವರಿಗೆ ಮಾತ್ರ · R2 ಒಟ್ಟು ಶುಲ್ಕ ₹899", registerIntro:"ಈ ಸ್ಪರ್ಧೆಯನ್ನು ಅಂತರರಾಷ್ಟ್ರೀಯ ಮಾನದಂಡಗಳು ಮತ್ತು ನ್ಯಾಯಯುತ ಸ್ಪರ್ಧೆಯ ತತ್ವಗಳೊಂದಿಗೆ ನಡೆಸಲಾಗುತ್ತದೆ. ಪ್ರಸ್ತುತ ಭಾರತದಲ್ಲಿರುವವರು ಮಾತ್ರ ನೋಂದಣಿ ಮಾಡಿ ಭಾಗವಹಿಸಬಹುದು. ಭಾರತೀಯ 10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (+91) ಅಗತ್ಯ. ಶುಲ್ಕವನ್ನು INRನಲ್ಲಿ ಭಾರತೀಯ UPI ಮೂಲಕ ಪಾವತಿಸಬೇಕು; ಎಲ್ಲಾ ಸಮಯಗಳು IST.", registerPayment:"ಪಾವತಿ ಪ್ರಾರಂಭವಾಗುವ ಮೊದಲು ನೋಂದಣಿ ಮತ್ತು ಪೋಷಕರ ಪರಿಶೀಲನೆಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಬಹುದು. ₹400 ಮುಂಗಡ ಪಾವತಿ 29 ಡಿಸೆಂಬರ್ 2026 ರಾತ್ರಿ 12:00 ISTಕ್ಕೆ ಆರಂಭವಾಗುತ್ತದೆ. ಹಾಲ್ ಟಿಕೆಟ್ ನೀಡುವ ಮೊದಲು ಉಳಿದ ₹499 ಪಾವತಿಸಬೇಕು.", registerDates:"ನೋಂದಣಿ ಕೊನೆಯ ದಿನ: 9 ಜನವರಿ 2027 · ಸ್ಪರ್ಧೆಯ ದಿನ: 14 ಫೆಬ್ರವರಿ 2027." },
+  ml: { registerEyebrow:"വിദ്യാർത്ഥി / രക്ഷിതാവ് സുരക്ഷിത രജിസ്ട്രേഷൻ", registerTitle:"നിങ്ങളുടെ മത്സര എൻട്രി ആരംഭിക്കുക.", registerNoticeTitle:"ഇന്ത്യയിൽ ഉള്ളവർക്ക് മാത്രം · R2 ആകെ ഫീസ് ₹899", registerIntro:"അന്താരാഷ്ട്ര നിലവാരവും നീതിയുക്തമായ മത്സര തത്വങ്ങളും പാലിച്ചാണ് ഈ മത്സരം നടത്തുന്നത്. നിലവിൽ ഇന്ത്യയിൽ ഉള്ളവർക്ക് മാത്രമേ രജിസ്റ്റർ ചെയ്ത് പങ്കെടുക്കാനാകൂ. ഇന്ത്യൻ 10 അക്ക മൊബൈൽ നമ്പർ (+91) ആവശ്യമാണ്. ഫീസ് INR-ൽ ഇന്ത്യൻ UPI വഴി അടയ്ക്കണം; എല്ലാ സമയങ്ങളും IST ആണ്.", registerPayment:"പേയ്മെന്റ് ആരംഭിക്കുന്നതിന് മുമ്പ് രജിസ്ട്രേഷനും രക്ഷിതാവിന്റെ പരിശോധനയും പൂർത്തിയാക്കാം. ₹400 മുൻകൂർ പേയ്മെന്റ് 29 ഡിസംബർ 2026 രാത്രി 12:00 IST-ന് ആരംഭിക്കും. ഹാൾ ടിക്കറ്റ് നൽകുന്നതിന് മുമ്പ് ബാക്കി ₹499 അടയ്ക്കണം.", registerDates:"രജിസ്ട്രേഷൻ അവസാനിക്കുന്നത്: 9 ജനുവരി 2027 · മത്സരം: 14 ഫെബ്രുവരി 2027." }
+};
+const LanguageContext = createContext<{ t: (key: string) => string }>({ t: key => translations.en[key] ?? key });
+const useLanguage = () => useContext(LanguageContext);
 
 type PortalView = "overview" | "register" | "schedule" | "exam" | "account" | "admin" | "help";
 
@@ -29,7 +41,7 @@ const nav: { id: PortalView; label: string }[] = [
 function App() {
   const [view, setView] = useState<PortalView>("overview");
   const [language, setLanguage] = useState<Language>(() => { const saved = window.localStorage.getItem("vattams-abacus-language"); return saved === "ta" || saved === "hi" || saved === "te" || saved === "kn" || saved === "ml" ? saved : "en"; });
-  const t = (key: string) => translations[language][key] ?? translations.en[key] ?? key;
+  const t = (key: string) => registrationTranslations[language]?.[key] ?? translations[language][key] ?? translations.en[key] ?? key;
   function changeLanguage(next: Language) { setLanguage(next); window.localStorage.setItem("vattams-abacus-language", next); }
 
   useEffect(() => {
@@ -39,6 +51,7 @@ function App() {
   }, []);
 
   return (
+    <LanguageContext.Provider value={{ t }}>
     <main className="shell">
       <header className="topbar">
         <a className="brand" href="#" onClick={() => setView("overview")} aria-label="VATTAMS Abacus home">
@@ -100,6 +113,7 @@ function App() {
 
       <footer><span>© {new Date().getFullYear()} VATTAMS International Abacus Competition</span><span>Independent online competition platform</span></footer>
     </main>
+    </LanguageContext.Provider>
   );
 }
 
@@ -117,6 +131,7 @@ function Overview({ onRegister }: { onRegister: () => void }) {
 }
 
 function RegisterInfo() {
+  const { t } = useLanguage();
   const [mode, setMode] = useState<"student" | "guardian">("student");
   const [leadCaptured, setLeadCaptured] = useState(false);
   const [leadName, setLeadName] = useState("");
@@ -234,9 +249,9 @@ function RegisterInfo() {
   }
 
   return <div className="panel">
-    <p className="eyebrow">SECURE STUDENT / GUARDIAN REGISTRATION</p>
-    <h2>Start your championship entry.</h2>
-    <div className="notice"><strong>India-only entry · R2 Competition fee ₹899 total</strong><p>This competition follows international-standard presentation and fair-play principles, but registration and participation are currently limited to people in India. Indian 10-digit mobile number (+91) is required. Fees are collected in INR through the listed Indian UPI account; all timings are IST.</p><p>Registration and guardian verification can be completed before payment opens. ₹400 pre-booking payment is the final step and opens 29 December 2026 at 12:00 AM IST. Pay the remaining ₹499 before the hall ticket is issued.</p><p>Registration closes 9 January 2027 · Competition date: 14 February 2027.</p></div>
+    <p className="eyebrow">{t("registerEyebrow")}</p>
+    <h2>{t("registerTitle")}</h2>
+    <div className="notice"><strong>{t("registerNoticeTitle")}</strong><p>{t("registerIntro")}</p><p>{t("registerPayment")}</p><p>{t("registerDates")}</p></div>
     {!supabaseConfigured || !supabase ? (
       <><p>The registration service is not available in this deployment until the dedicated Abacus Supabase URL and publishable key are configured.</p><span className="status-tag">Deployment configuration required</span></>
     ) : paymentClock < Date.parse(paymentOpensAt) ? (
