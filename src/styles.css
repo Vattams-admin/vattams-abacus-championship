@@ -390,3 +390,9 @@ img, video, canvas, svg { max-width: 100%; }
 .weekly-visual-grid strong{display:block;font-size:1.25rem;margin:6px 0}
 .weekly-visual-grid .learning-progress-track{height:9px;margin:8px 0}
 @media(max-width:520px){.weekly-visual-grid{grid-template-columns:1fr}}
+
+.daily-answer-progress{border:1px solid var(--border-color,#d9dee8);border-radius:12px;padding:12px;margin:12px 0 18px}
+.daily-answer-progress>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.daily-answer-progress strong{font-size:.95rem}.daily-answer-progress span{font-size:.85rem;color:var(--muted,#667085)}
+.daily-answer-progress .learning-progress-track{height:10px;margin-top:10px;overflow:hidden}
+.daily-answer-progress .learning-progress-track i{display:block;height:100%;transition:width .2s ease}
