@@ -143,3 +143,21 @@ button,a{font:inherit}.shell{max-width:1180px;margin:auto;padding:0 30px}.topbar
 @media(max-width:760px){.nav-group .nav-tabs a{flex:0 0 auto;padding:10px 11px;font-size:11px}}
 
 .panel h1{font:700 clamp(24px,4vw,32px)/1.2 Manrope,sans-serif;margin:5px 0 18px;color:#f4f6fb;letter-spacing:-.025em}
+
+
+/* Public landing-page editorial section */
+.seo-content{margin-top:34px;padding:clamp(20px,4vw,34px);border:1px solid #ffffff1b;border-radius:18px;background:linear-gradient(145deg,#142238 0%,#0d1829 72%);box-shadow:0 20px 55px #0002}
+.seo-content-heading{max-width:820px;margin-bottom:24px}
+.seo-content-heading h2{margin:7px 0 12px;color:#f5f2e9;font:700 clamp(23px,3.5vw,32px)/1.2 Manrope,sans-serif;letter-spacing:-.025em}
+.seo-content-heading>p:last-child,.seo-content-grid p,.seo-faq details p{color:#aebdd0;font-size:13px;line-height:1.8}
+.seo-content-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.seo-content-grid article{padding:18px;border:1px solid #ffffff17;border-radius:12px;background:#ffffff06}
+.seo-content-grid h3,.seo-faq h3{margin:0 0 9px;color:#e8cc8e;font:700 15px/1.4 Manrope,sans-serif}
+.seo-content-grid p{margin:0}
+.seo-faq{margin-top:25px;padding-top:20px;border-top:1px solid #ffffff18}
+.seo-faq details{border-bottom:1px solid #ffffff16;padding:12px 2px}
+.seo-faq summary{color:#edf1f7;font-size:13px;font-weight:650;cursor:pointer}
+.seo-faq details p{margin:9px 0 2px}
+.seo-content-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:20px;color:#c1ccda;font-size:12px}
+.seo-content-footer button{flex:0 0 auto}
+@media(max-width:760px){.seo-content-grid{grid-template-columns:1fr}.seo-content-footer{align-items:flex-start;flex-direction:column}.seo-content-footer button{width:100%}}
