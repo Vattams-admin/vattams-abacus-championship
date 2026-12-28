@@ -834,6 +834,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
         </> : <>
           <p>{t("accountSigned")}</p>
           {dashboardLoading && <p className="form-note">Loading account…</p>}
+          {(accountType === "participant" || accountType === "student") && <PracticeCenter />}
         </>}
         <button className="secondary" onClick={signOut}>{t("signOut")}</button>
       </> : <form className="auth-form" onSubmit={signIn}>
@@ -1449,12 +1450,173 @@ function AdminConsole() {
           </form>
         </details>
       </section>
+      {(staffRole === "super_admin" || staffRole === "competition_admin") && <PracticeVideoAdmin />}
       </>}
 
     </>}
     {message && <p role="status" className="form-success">{message}</p>}
     {error && <p role="alert" className="form-error">{error}</p>}
   </div>;
+}
+
+
+type PracticeVideo = { id: string; title: string; description: string; signed_url: string; is_published: boolean; file_size_bytes: number };
+type PracticeProblem = { expression: string; answer: number };
+type PracticeLevel = "starter" | "developing" | "challenge";
+
+function createPracticeProblem(level: PracticeLevel): PracticeProblem {
+  const config = level === "starter" ? { digits: 2, terms: 5 } : level === "developing" ? { digits: 3, terms: 7 } : { digits: 4, terms: 9 };
+  const min = Math.pow(10, config.digits - 1), max = Math.pow(10, config.digits) - 1;
+  const random = (low: number, high: number) => Math.floor(Math.random() * (high - low + 1)) + low;
+  let total = random(min, max);
+  const parts = [String(total)];
+  for (let i = 1; i < config.terms; i++) {
+    if (Math.random() < 0.42 && total > 1) {
+      const value = random(1, Math.min(max, total - 1)); total -= value; parts.push("− " + value);
+    } else {
+      const value = random(min, max); total += value; parts.push("+ " + value);
+    }
+  }
+  return { expression: parts.join("  "), answer: total };
+}
+
+function PracticeCenter() {
+  const [level, setLevel] = useState<PracticeLevel>("starter");
+  const [problem, setProblem] = useState<PracticeProblem>(() => createPracticeProblem("starter"));
+  const [answer, setAnswer] = useState("");
+  const [checked, setChecked] = useState(false);
+  const [score, setScore] = useState({ correct: 0, attempted: 0 });
+  const [videos, setVideos] = useState<PracticeVideo[]>([]);
+  const [videoLoading, setVideoLoading] = useState(false);
+  const [videoError, setVideoError] = useState("");
+
+  useEffect(() => {
+    if (!supabase) return;
+    let active = true; setVideoLoading(true);
+    supabase.functions.invoke("abacus-practice-content", { body: { action: "list_videos" } })
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error || data?.error) setVideoError(data?.error ?? error?.message ?? "Videos could not be loaded.");
+        else setVideos(Array.isArray(data?.result) ? data.result : []);
+      })
+      .catch(error => { if (active) setVideoError(error instanceof Error ? error.message : "Videos could not be loaded."); })
+      .finally(() => { if (active) setVideoLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  function checkAnswer() {
+    if (!answer.trim() || checked) return;
+    const correct = Number(answer.trim()) === problem.answer;
+    setScore(current => ({ correct: current.correct + (correct ? 1 : 0), attempted: current.attempted + 1 }));
+    setChecked(true);
+  }
+  function nextQuestion(nextLevel = level) {
+    setLevel(nextLevel); setProblem(createPracticeProblem(nextLevel)); setAnswer(""); setChecked(false);
+  }
+
+  return <section className="practice-center">
+    <div className="practice-heading">
+      <div><p className="eyebrow">PRACTICE STUDIO</p><h3>Unlimited Abacus Practice</h3><p>ஒவ்வொரு முறையும் புதிய கணக்குகள். Official competition exam-இலிருந்து முற்றிலும் தனி.</p></div>
+      <span className="practice-score">{score.correct}/{score.attempted}<small>Correct</small></span>
+    </div>
+    <div className="practice-controls">
+      <label htmlFor="practice-level">Difficulty</label>
+      <select id="practice-level" value={level} onChange={event => nextQuestion(event.target.value as PracticeLevel)}>
+        <option value="starter">Starter · 2 digits</option><option value="developing">Developing · 3 digits</option><option value="challenge">Challenge · 4 digits</option>
+      </select>
+    </div>
+    <article className="practice-question">
+      <span className="card-number">NEW PRACTICE QUESTION</span>
+      <p className="practice-expression">{problem.expression}</p>
+      <label htmlFor="practice-answer">Your answer</label>
+      <input id="practice-answer" inputMode="numeric" autoComplete="off" value={answer} onChange={event => setAnswer(event.target.value.replace(/[^0-9]/g, ""))} onKeyDown={event => { if (event.key === "Enter") checkAnswer(); }} placeholder="Enter total" disabled={checked} />
+      {checked && <p className={Number(answer) === problem.answer ? "form-success" : "form-error"}>{Number(answer) === problem.answer ? "Correct! அருமை!" : "Try again next time. Correct answer: " + problem.answer}</p>}
+      <div className="hero-actions"><button className="secondary" type="button" onClick={checkAnswer} disabled={!answer.trim() || checked}>Check answer</button><button className="primary" type="button" onClick={() => nextQuestion()}>Next question →</button></div>
+      <p className="form-note">Unlimited fresh questions · Practice progress is kept in this session only.</p>
+    </article>
+    <div className="practice-video-library">
+      <div><p className="eyebrow">VIDEO LEARNING</p><h3>Practice & Learning Videos</h3></div>
+      {videoLoading ? <p className="form-note">Loading videos…</p> : videoError ? <p className="form-error">{videoError}</p> : videos.length === 0 ? <p className="form-note">புதிய learning videos விரைவில் இங்கே வரும்.</p> :
+        <div className="practice-video-grid">{videos.map(video => <article className="practice-video-card" key={video.id}><video controls preload="metadata" playsInline src={video.signed_url}>Your browser does not support video playback.</video><h4>{video.title}</h4>{video.description && <p>{video.description}</p>}</article>)}</div>}
+    </div>
+  </section>;
+}
+
+function PracticeVideoAdmin() {
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [videos, setVideos] = useState<PracticeVideo[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  async function loadVideos() {
+    if (!supabase) return;
+    setBusy(true); setError("");
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-practice-content", { body: { action: "list_videos" } });
+      if (invokeError || data?.error) throw new Error(data?.error ?? invokeError?.message ?? "Unable to load videos.");
+      setVideos(Array.isArray(data?.result) ? data.result : []);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to load videos."); }
+    finally { setBusy(false); }
+  }
+  useEffect(() => { void loadVideos(); }, []);
+
+  async function uploadVideo(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || !file) return;
+    if (!["video/mp4", "video/webm", "video/quicktime"].includes(file.type)) { setError("MP4, WebM or MOV video only."); return; }
+    if (file.size < 1 || file.size > 524288000) { setError("Video must be smaller than 500 MB."); return; }
+    setBusy(true); setError(""); setMessage("");
+    let uploadedPath = "";
+    try {
+      const { data: userData, error: userError } = await supabase.auth.getUser();
+      if (userError || !userData.user) throw new Error("Admin session expired. Sign in again.");
+      const ext = file.type === "video/mp4" ? "mp4" : file.type === "video/webm" ? "webm" : "mov";
+      uploadedPath = "learning-videos/" + userData.user.id + "/" + crypto.randomUUID() + "." + ext;
+      const { error: uploadError } = await supabase.storage.from("abacus-learning-videos").upload(uploadedPath, file, { contentType: file.type, upsert: false });
+      if (uploadError) throw new Error(uploadError.message);
+      const { data, error: registerError } = await supabase.functions.invoke("abacus-practice-content", { body: { action: "register_video", title: title.trim(), description: description.trim(), object_path: uploadedPath, mime_type: file.type, file_size_bytes: file.size } });
+      if (registerError || data?.error) { await supabase.storage.from("abacus-learning-videos").remove([uploadedPath]); throw new Error(data?.error ?? registerError?.message ?? "Video details could not be saved."); }
+      setMessage("Video uploaded successfully. Publish it when ready for students."); setTitle(""); setDescription(""); setFile(null);
+      const input = document.getElementById("practice-video-file") as HTMLInputElement | null; if (input) input.value = "";
+      await loadVideos();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Video upload failed."); }
+    finally { setBusy(false); }
+  }
+
+  async function setPublished(video: PracticeVideo) {
+    if (!supabase) return;
+    setBusy(true); setError(""); setMessage("");
+    const { data, error: invokeError } = await supabase.functions.invoke("abacus-practice-content", { body: { action: "set_video_published", video_id: video.id, is_published: !video.is_published } });
+    if (invokeError || data?.error) setError(data?.error ?? invokeError?.message ?? "Publish update failed.");
+    else { setMessage(video.title + (data.result.is_published ? " published." : " unpublished.")); await loadVideos(); }
+    setBusy(false);
+  }
+  async function deleteVideo(video: PracticeVideo) {
+    if (!supabase || !window.confirm("Delete this video permanently?")) return;
+    setBusy(true); setError(""); setMessage("");
+    const { data, error: invokeError } = await supabase.functions.invoke("abacus-practice-content", { body: { action: "delete_video", video_id: video.id } });
+    if (invokeError || data?.error) setError(data?.error ?? invokeError?.message ?? "Video delete failed.");
+    else { setVideos(current => current.filter(item => item.id !== video.id)); setMessage("Video deleted."); }
+    setBusy(false);
+  }
+
+  return <section className="auth-form practice-admin">
+    <p className="eyebrow">CONTENT MANAGEMENT</p><h3>Practice Videos · Admin Upload</h3>
+    <p className="form-note">Super Admin மற்றும் Competition Admin இருவரும் upload, publish, unpublish, delete செய்யலாம். Student portal-ல் published videos மட்டும் தெரியும்.</p>
+    <form className="auth-form" onSubmit={uploadVideo}>
+      <label htmlFor="practice-video-title">Video title</label><input id="practice-video-title" required minLength={2} maxLength={160} value={title} onChange={event => setTitle(event.target.value)} placeholder="e.g. Soroban addition basics" />
+      <label htmlFor="practice-video-description">Description</label><textarea id="practice-video-description" rows={3} maxLength={2000} value={description} onChange={event => setDescription(event.target.value)} placeholder="What will students learn in this video?" />
+      <label htmlFor="practice-video-file">Choose video · MP4 / WebM / MOV · Max 500 MB</label><input id="practice-video-file" type="file" accept="video/mp4,video/webm,video/quicktime" required onChange={event => setFile(event.target.files?.[0] ?? null)} />
+      <button className="primary" type="submit" disabled={busy || !file || title.trim().length < 2}>{busy ? "Uploading…" : "Upload video"}</button>
+    </form>
+    <div className="practice-admin-list"><div className="hero-actions"><h4>Uploaded videos</h4><button className="secondary" type="button" disabled={busy} onClick={() => void loadVideos()}>Refresh</button></div>
+      {videos.map(video => <article className="info-card" key={video.id}><h4>{video.title}</h4><p>{video.description || "No description"} · {(video.file_size_bytes / 1048576).toFixed(1)} MB</p><span className="status-tag">{video.is_published ? "Published" : "Draft"}</span><div className="hero-actions"><button className="secondary" type="button" disabled={busy} onClick={() => void setPublished(video)}>{video.is_published ? "Unpublish" : "Publish for students"}</button><button className="secondary" type="button" disabled={busy} onClick={() => void deleteVideo(video)}>Delete</button></div></article>)}
+    </div>
+    {message && <p role="status" className="form-success">{message}</p>}{error && <p role="alert" className="form-error">{error}</p>}
+  </section>;
 }
 
 
