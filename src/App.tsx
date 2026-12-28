@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { supabase, supabaseConfigured } from "./lib/supabase";
 
-const authEmailForUsername = (username: string) => username.trim().toLowerCase() + "@accounts.abacus.invalid";
+const authEmailForUsername = (username: string) => { const value = username.trim().toLowerCase(); return value.includes("@") ? value : value + "@accounts.abacus.invalid"; };
 
 type Language = "en" | "ta" | "hi" | "te" | "kn" | "ml";
 const translations: Record<Language, Record<string, string>> = {
@@ -503,7 +503,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
     if (!supabase) return;
     setBusy(true); setError(""); setMessage("");
     try {
-      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({ email: authEmailForUsername(username), password });
+      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({ email: authEmailForUsername(username), password: password.trim() });
       if (authError) {
         const authMessage = authError.message.toLowerCase();
         const code = authMessage.includes("not confirmed") ? "AUTH-02" : authMessage.includes("rate") ? "AUTH-03" : "AUTH-01";
