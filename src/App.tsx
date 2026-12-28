@@ -218,6 +218,7 @@ function CompetitionInfo() {
   return <div className="panel">
     <p className="eyebrow">R2 CHAMPIONSHIP FORMAT</p>
     <h2>Age-wise challenge schedule</h2>
+    <div className="notice"><strong>Registration opens 29 December 2026</strong><p>Pre-booking fee: ₹399 · Competition fee: ₹899</p><p>Last date: 9 January 2027 · Championship: 14 February 2027</p></div>
     <p>Each age band receives 30 questions. The durations below follow the R2 pilot timing record.</p>
     <h3>Batch timings · 14 February 2027 (IST)</h3>
     <div className="cards">{["10:30 AM", "12:30 PM", "3:30 PM", "4:30 PM", "5:30 PM", "6:30 PM"].map((time, i) => <article className="info-card" key={time}><span className="card-number">BATCH {i + 1}</span><h3>{time}</h3></article>)}</div>
@@ -228,7 +229,7 @@ function CompetitionInfo() {
       <p>{Math.floor(group.durationSeconds / 60)} min {String(group.durationSeconds % 60).padStart(2, "0")} sec</p>
     </article>)}</div>
     <ol><li>Only approved registrations receive an attempt.</li><li>The server authorises the start time and deadline.</li><li>Questions are delivered without answer keys or scoring data.</li><li>Responses are saved and can recover after a network interruption.</li><li>Final submission is locked and scored on the server.</li><li>Results are published only after moderation and approval.</li></ol>
-    <span className="status-tag">No live exam is open yet · timings are pilot-based</span>
+    <span className="status-tag">Registration opens 29 December 2026 · Exam opens on competition day</span>
   </div>;
 }
 
