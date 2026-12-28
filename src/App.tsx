@@ -1728,7 +1728,41 @@ function StudentExamRoom() {
 
 function HelpInfo() {
   const { t } = useLanguage();
-  return <div className="panel"><p className="eyebrow">{t("helpEyebrow")}</p><h1>{t("helpTitle")}</h1><p>{t("helpIntro")}</p><p>{t("helpRules")}</p><p>{t("helpPrivacy")}</p></div>;
+  const sections = [
+    { id: "01", title: "Before registration", points: ["Check the published eligibility requirements and competition dates.", "A guardian must create the registration request and complete the consent form.", "Use a valid guardian email address and Indian mobile number for registration communication."] },
+    { id: "02", title: "Payment & verification", points: ["The total competition fee is ₹1,198: ₹399 pre-booking and ₹799 balance.", "The guardian submits payment references through the guardian account.", "A submitted UPI reference is not proof of verification. Wait for the admin verification status.", "The ₹799 balance is payable only after the pre-booking payment is verified and eligibility is approved."] },
+    { id: "03", title: "Participant account", points: ["The participant account is created after the required pre-booking verification and registration checks.", "The student signs in separately using their own Registration ID and password.", "Keep the Registration ID safe. Never share passwords or one-time codes with anyone."] },
+    { id: "04", title: "Batch & exam access", points: ["Batch allocation is handled after the required registration checks; follow the batch shown in the participant account.", "The competition date is 14 February 2027. All published session times use Indian Standard Time (IST).", "Only approved participants can access an exam attempt. The competition server controls exam opening and submission deadlines.", "Do not refresh repeatedly or close the exam during a network interruption. Reconnect and allow the saved-response recovery process to complete."] },
+    { id: "05", title: "Fair play & results", points: ["Complete the exam independently and follow the official instructions shown in the exam room.", "Do not copy, distribute or publish exam questions, answer keys or private competition materials.", "A successful submission is not an immediate result. Scores and results are subject to official moderation and approval."] },
+    { id: "06", title: "Device & connection", points: ["Use a supported, updated browser and a stable internet connection.", "Keep your device charged and avoid switching browsers or devices during an active attempt.", "If a technical issue occurs, note the message displayed and contact the competition team through the official VATTAMS website. Never send your password."] }
+  ];
+  return <div className="panel help-page">
+    <header className="help-hero">
+      <p className="eyebrow">{t("helpEyebrow")}</p>
+      <h1>{t("helpTitle")}</h1>
+      <p>{t("helpIntro")}</p>
+      <div className="help-hero-meta"><span>R2 CHAMPIONSHIP</span><span>14 FEBRUARY 2027</span><span>IST · INDIA</span></div>
+    </header>
+    <section className="help-guide" aria-label="Participant guide">
+      {sections.map(section => <article className="help-guide-card" key={section.id}>
+        <span className="help-guide-number">{section.id}</span>
+        <div><h2>{section.title}</h2><ul>{section.points.map(point => <li key={point}>{point}</li>)}</ul></div>
+      </article>)}
+    </section>
+    <section className="help-important">
+      <p className="eyebrow">IMPORTANT · முக்கியம்</p>
+      <h2>Protect your account and competition integrity</h2>
+      <p>{t("helpPrivacy")}</p>
+      <p>Official competition rules and any approved updates published by VATTAMS take priority over general guidance on this page. Age-band boundaries, accessibility arrangements and any additional attempt conditions must be checked in the final official rules before the event.</p>
+    </section>
+    <section className="help-faq">
+      <h2>Quick answers</h2>
+      <details><summary>Can a student make the payment?</summary><p>No. The guardian account is used to submit registration payments.</p></details>
+      <details><summary>Does submitting a UPI reference confirm my payment?</summary><p>No. The competition admin must verify the payment before the registration moves forward.</p></details>
+      <details><summary>When does the participant receive a login?</summary><p>After the required pre-booking payment verification and registration checks are completed.</p></details>
+      <details><summary>When will results be available?</summary><p>After the competition submission process, official scoring moderation and approval. No result date is promised on this guide.</p></details>
+    </section>
+  </div>;
 }
 
 export default App;
