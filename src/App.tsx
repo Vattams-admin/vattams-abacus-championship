@@ -1880,7 +1880,7 @@ function getPracticeStreak(records: Array<{date:string}>) {
  let cursor = dates.has(todayText) ? today : new Date(today.getTime()-86400000);
  let streak = 0;
  while(dates.has(cursor.toISOString().slice(0,10))){streak++;cursor=new Date(cursor.getTime()-86400000);}
- const activeDays = getPracticeCalendarDays(records).filter(day=>day.record).length;
+ const activeDays = Array.from({length:30},(_,index)=>new Date(today.getTime()-index*86400000).toISOString().slice(0,10)).filter(date=>dates.has(date)).length;
  return {streak,activeDays};
 }
 
