@@ -434,7 +434,7 @@ function AdminConsole() {
     else if (data?.error) setError(data.error);
     else setUserAccounts(Array.isArray(data?.result) ? data.result : []);
   }
-  async function manageUserAccount(action: "set_account_active" | "reset_account_password" | "save_account_contact", item: {user_id:string;username:string;is_active:boolean}, phone?: string) {
+  async function manageUserAccount(action: "set_account_active" | "reset_account_password" | "save_account_contact", item: {user_id:string;username:string;display_name:string|null;is_active:boolean}, phone?: string) {
     if (!supabase) return;
     if (action === "set_account_active" && !window.confirm(`${item.is_active ? "Deactivate" : "Activate"} ${item.username}'s account?`)) return;
     if (action === "reset_account_password" && !window.confirm(`Generate a new temporary password for ${item.username}? The current password will stop working.`)) return;
