@@ -428,16 +428,6 @@ function RegisterInfo() {
     void loadRegistrationStatus();
   }, [flowRestored, paymentRegistrationId, signedInUserId]);
 
-  async function switchToGuardianAccount() {
-    if (!supabase) return;
-    setBusy(true); setError("");
-    const { error: signOutError } = await supabase.auth.signOut();
-    setBusy(false);
-    if (signOutError) { setError(t("signOutFailed")); return; }
-    setSignedInEmail(null);
-    setSignedInUserId(null);
-    window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: "account" }));
-  }
 
   return <div className="panel">
     <p className="eyebrow">{t("registerEyebrow")}</p>
