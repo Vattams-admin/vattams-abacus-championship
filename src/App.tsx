@@ -966,7 +966,7 @@ function AdminConsole() {
         {pendingPaymentsLoaded && pendingPayments.length === 0 && <p className="form-note">{t("noPayments")}</p>}
         {pendingPayments.map(payment => <article className="info-card" key={payment.id}>
           <h3>{payment.registrations?.student_display_name ?? t("participant")} · ₹{payment.amount_inr}</h3>
-          <p>{payment.payment_stage === "prebooking" ? t("prebooking") : t("balance")} · UPI reference: <code>{payment.provider_reference}</code></p>
+          <p>{payment.payment_stage === "prebooking" ? t("prebooking") : t("balance")} · {t("upiReference")}: <code>{payment.provider_reference}</code></p>
           <p>{t("submittedLabel")}: {new Date(payment.submitted_at).toLocaleString()} · {t("registrationLabel")}: <code>{payment.registration_id.slice(0,8).toUpperCase()}</code></p>
           <div className="hero-actions">
             <button className="primary" type="button" disabled={busy} onClick={() => void reviewPayment(payment.id, "verified")}>{t("verifyPayment")}</button>
@@ -986,7 +986,7 @@ function AdminConsole() {
         </select>
         <label htmlFor="admin-review-note">{t("reviewNote")}</label>
         <textarea id="admin-review-note" maxLength={1000} value={reviewNote} onChange={e => setReviewNote(e.target.value)} />
-        <button className="primary" type="submit" disabled={busy}>{busy ? "Submitting…" : t("submitDecision")}</button>
+        <button className="primary" type="submit" disabled={busy}>{busy ? t("submitting") : t("submitDecision")}</button>
       </form>
       </>}
 
