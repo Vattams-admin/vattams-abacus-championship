@@ -26,7 +26,7 @@ function PwaInstallPrompt() {
     const connection = (navigator as Navigator & { connection?: EventTarget }).connection;
     connection?.addEventListener("change", updateNetwork);
 
-    let refreshing = false;
+    let refreshing = false;\n    let updateInterval: number | undefined;
     const onControllerChange = () => {
       if (refreshing) return;
       refreshing = true;
@@ -59,6 +59,9 @@ function PwaInstallPrompt() {
       window.removeEventListener("offline", updateNetwork);
       connection?.removeEventListener("change", updateNetwork);
       navigator.serviceWorker?.removeEventListener("controllerchange", onControllerChange);
+      window.removeEventListener("focus", checkForUpdate);
+      document.removeEventListener("visibilitychange", checkForUpdate);
+      if (updateInterval !== undefined) window.clearInterval(updateInterval);
     };
   }, []);
 
