@@ -510,6 +510,7 @@ function RegisterInfo() {
             <input id="competition-slug" required maxLength={80} value={competitionSlug} onChange={e => setCompetitionSlug(e.target.value)} placeholder={t("officialCode")} />
             <label htmlFor="guardian-email">{t("guardianEmail")}</label>
             <input id="guardian-email" type="email" required maxLength={254} value={guardianEmail} onChange={e => setGuardianEmail(e.target.value)} placeholder="parent@example.com" />
+            <p className="form-note">இந்த email, Admin உருவாக்கிய Guardian account-இல் உள்ள contact email-உடன் சரியாகப் பொருந்த வேண்டும்.</p>
             <label htmlFor="preferred-batch">{t("preferredBatchLabel")}</label>
             <select id="preferred-batch" required value={preferredBatchNo} onChange={e => setPreferredBatchNo(e.target.value)}>
               <option value="1">Batch 1 · 10:30 AM IST</option>
