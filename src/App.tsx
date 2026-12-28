@@ -802,7 +802,7 @@ function AdminConsole() {
         <label htmlFor="pending-username">{t("username")}</label>
         <input id="pending-username" required minLength={3} maxLength={32} pattern="[a-zA-Z0-9][a-zA-Z0-9._-]{2,31}" value={pendingUsername} onChange={e => setPendingUsername(e.target.value.toLowerCase())} />
         <label htmlFor="pending-type">{t("accountType")}</label>
-        <select id="pending-type" value={pendingType} onChange={e => setPendingType(e.target.value)}><option value="participant">Participant</option><option value="staff">Staff</option></select>
+        <select id="pending-type" value={pendingType} onChange={e => setPendingType(e.target.value)}><option value="participant">{t("participant")}</option><option value="staff">{t("staff")}</option></select>
         <label htmlFor="pending-phone">{t("recipientWhatsapp")}</label>
         <input id="pending-phone" required value={pendingPhone} onChange={e => setPendingPhone(e.target.value)} placeholder="+91 9XXXXXXXXX" />
         <button className="primary" type="submit" disabled={busy}>{busy ? t("submitting") : t("submitForApproval")}</button>
@@ -872,11 +872,11 @@ function AdminConsole() {
       }}>
         <h3>{t("createAccount")}</h3>
         <label htmlFor="new-account-name">{t("fullName")}</label>
-        <input id="new-account-name" required minLength={2} maxLength={100} value={newDisplayName} onChange={e => setNewDisplayName(e.target.value)} placeholder="Enter user's full name" />
-        <label htmlFor="new-account-phone">WhatsApp number</label>
+        <input id="new-account-name" required minLength={2} maxLength={100} value={newDisplayName} onChange={e => setNewDisplayName(e.target.value)} placeholder={t("fullNamePlaceholder")} />
+        <label htmlFor="new-account-phone">{t("whatsapp")}</label>
         <input id="new-account-phone" required inputMode="tel" value={newWhatsappPhone} onChange={e => setNewWhatsappPhone(e.target.value)} placeholder="+91 9XXXXXXXXX" />
         {newAccountType === "guardian" && <><label htmlFor="new-account-contact-email">Guardian contact email (for consent matching)</label><input id="new-account-contact-email" type="email" required value={newContactEmail} onChange={e => setNewContactEmail(e.target.value)} placeholder="guardian@example.com" /></>}
-        <label htmlFor="new-account-type">Account type</label>
+        <label htmlFor="new-account-type">{t("accountType")}</label>
         <select id="new-account-type" value={newAccountType} onChange={e => setNewAccountType(e.target.value)}>
           <option value="participant">Participant</option><option value="student">Student</option><option value="guardian">Guardian</option><option value="staff">Staff</option><option value="competition_admin">Competition Admin</option><option value="reviewer">Reviewer</option><option value="support">Support</option>
         </select>
