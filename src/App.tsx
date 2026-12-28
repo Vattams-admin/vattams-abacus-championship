@@ -1979,6 +1979,14 @@ function getPracticePerformanceInsight(records: Array<{percent:number}>, languag
   return change >= 5 ? labels.improving : change <= -5 ? labels.focus : labels.steady;
 }
 
+function downloadStudentMonthlyPdf(progress:PracticeProgress,language:Language) {
+ const report=getMonthlyPracticeSummary(progress.recent),L=monthlyReportLabels[language];
+ const esc=(value:unknown)=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char] as string));
+ const rows=report.items.map(item=>"<tr><td>"+esc(item.date)+"</td><td>"+esc(item.score)+" / "+esc(item.total)+"</td><td>"+esc(item.percent)+"%</td></tr>").join("");
+ const html="<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>"+esc(L.title)+"</title><style>body{font-family:Arial,'Noto Sans Tamil',sans-serif;color:#172033;padding:28px;max-width:760px;margin:auto}h1{font-size:22px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.metric{border:1px solid #d8dee8;border-radius:10px;padding:12px}.metric b{display:block;font-size:22px;margin-top:6px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{text-align:left;padding:8px;border-bottom:1px solid #d8dee8}.muted{color:#596579}@media print{body{padding:0}@page{margin:16mm}}</style></head><body><h1>VATTAMS International Abacus Competition</h1><h2>"+esc(L.title)+"</h2><p>"+esc(L.range)+"</p><div class='grid'><div class='metric'>"+esc(L.practices)+"<b>"+report.count+"</b></div><div class='metric'>"+esc(L.activeDays)+"<b>"+report.activeDays+"/30</b></div><div class='metric'>"+esc(L.average)+"<b>"+(report.average===null?"—":report.average+"%")+"</b></div><div class='metric'>"+esc(L.best)+"<b>"+(report.best===null?"—":report.best+"%")+"</b></div></div><h2>"+esc(L.history)+"</h2><table><thead><tr><th>Date</th><th>Score</th><th>Accuracy</th></tr></thead><tbody>"+(rows||"<tr><td colspan='3'>"+esc(L.empty)+"</td></tr>")+"</tbody></table><p class='muted'>Learning progress only; not an official competition result or certificate.</p><script>window.onload=()=>setTimeout(()=>window.print(),250);</script></body></html>";
+ const w=window.open("","_blank");if(!w){window.alert("Please allow pop-ups to create the PDF report.");return;}w.document.open();w.document.write(html);w.document.close();
+}
+
 function StudentLearningDashboard() {
   const { language } = useLanguage();
   const L = learningLabels[language];
@@ -2023,7 +2031,7 @@ function StudentLearningDashboard() {
     {name:L.perfect,description:L.perfectDesc,earned:progress.recent.some(x=>x.percent===100)}
   ] : [];
   return <section className="learning-dashboard" aria-labelledby="learning-dashboard-title">
-    <div className="learning-dashboard-head"><div><p className="eyebrow">{L.journey}</p><h3 id="learning-dashboard-title">{L.title}</h3><p>{L.subtitle}</p></div><button type="button" className="secondary" onClick={()=>setRefresh(v=>v+1)} disabled={loading}>{L.refresh}</button></div>
+    <div className="learning-dashboard-head"><div><p className="eyebrow">{L.journey}</p><h3 id="learning-dashboard-title">{L.title}</h3><p>{L.subtitle}</p></div><div className="learning-dashboard-actions">{progress&&<button type="button" className="secondary" onClick={()=>downloadStudentMonthlyPdf(progress,language)}>{language==="ta"?"மாதாந்திர PDF பதிவிறக்கு":language==="hi"?"मासिक PDF डाउनलोड करें":language==="te"?"నెలవారీ PDF డౌన్‌లోడ్":language==="kn"?"ಮಾಸಿಕ PDF ಡೌನ್‌ಲೋಡ್":"Monthly PDF report"}</button>}<button type="button" className="secondary" onClick={()=>setRefresh(v=>v+1)} disabled={loading}>{L.refresh}</button></div></div>
     {loading?<p>{L.loading}</p>:error?<p role="alert" className="form-error">{error}</p>:progress&&<>
       <div className="learning-stats">
         <article><small>{L.completed}</small><strong>{progress.completed_practices}</strong></article>
