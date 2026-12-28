@@ -525,11 +525,21 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
     if (newGuardianPassword !== confirmGuardianPassword) { setError("The new passwords do not match."); return; }
     setBusy(true); setError(""); setMessage("");
     try {
-      const { data: authData, error: userError } = await supabase.auth.getUser();
-      if (userError) throw userError;
-      if (!authData.user) throw new Error("Your login session expired. Please sign in again.");
-      const metadata = authData.user.user_metadata ?? {};
-      const { error: updateError } = await supabase.auth.updateUser({ password: newGuardianPassword, data: { ...metadata, must_change_password: false } });
+      // Read the already-authenticated local session first. getUser() makes an
+      // extra network round-trip and can leave the first-login form waiting.
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      const session = sessionData.session;
+      if (!session?.user) throw new Error("Your login session expired. Please sign in again.");
+      const metadata = session.user.user_metadata ?? {};
+      const updatePromise = supabase.auth.updateUser({
+        password: newGuardianPassword,
+        data: { ...metadata, must_change_password: false }
+      });
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        window.setTimeout(() => reject(new Error("Password update is taking too long. Please keep this page open and contact support; do not reset the password repeatedly.")), 20000);
+      });
+      const { error: updateError } = await Promise.race([updatePromise, timeoutPromise]);
       if (updateError) throw updateError;
       setMustChangePassword(false); setNewGuardianPassword(""); setConfirmGuardianPassword("");
       setMessage("Password changed successfully. Your account password has been updated.");
