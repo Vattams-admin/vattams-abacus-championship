@@ -73,6 +73,53 @@ function viewFromPath(pathname: string): PortalView {
   return routeViews[pathname.replace(/\/$/, "") || "/"] ?? "overview";
 }
 
+
+type PortalNotification = { id:string; category:string; title:string; body:string; target_path:string; read_at:string|null; created_at:string };
+function NotificationCenter() {
+  const [items,setItems]=useState<PortalNotification[]>([]);
+  const [open,setOpen]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const [signedIn,setSignedIn]=useState(false);
+  useEffect(()=>{
+    if(!supabase)return;
+    const {data}=supabase.auth.onAuthStateChange((_event,session)=>setSignedIn(Boolean(session?.user)));
+    return ()=>data.subscription.unsubscribe();
+  },[]);
+  const refresh=async()=>{
+    if(!supabase||!signedIn)return;
+    setBusy(true);setError("");
+    const {data,error:invokeError}=await supabase.functions.invoke("abacus-notifications",{body:{action:"list"}});
+    if(invokeError||data?.error)setError(invokeError?.message||data.error);
+    else setItems(Array.isArray(data?.notifications)?data.notifications:[]);
+    setBusy(false);
+  };
+  useEffect(()=>{if(signedIn)void refresh();else setItems([]);},[signedIn]);
+  const unread=items.filter(item=>!item.read_at).length;
+  const markRead=async(item:PortalNotification)=>{
+    if(!supabase)return;
+    const {error:invokeError}=await supabase.functions.invoke("abacus-notifications",{body:{action:"mark_read",ids:[item.id]}});
+    if(invokeError){setError(invokeError.message);return;}
+    setItems(current=>current.map(entry=>entry.id===item.id?{...entry,read_at:new Date().toISOString()}:entry));
+    if(item.target_path)window.location.href=item.target_path;
+  };
+  if(!signedIn)return null;
+  return <div className="notification-center">
+    <button type="button" className="notification-trigger" aria-label={`Notifications, ${unread} unread`} aria-expanded={open} onClick={()=>{setOpen(v=>!v);if(!open)void refresh();}}>
+      <span aria-hidden="true">♢</span><small>Alerts</small>{unread>0&&<b>{unread>99?"99+":unread}</b>}
+    </button>
+    {open&&<section className="notification-popover" aria-label="Notification centre">
+      <div className="notification-head"><strong>Notifications</strong><button type="button" onClick={()=>void refresh()} disabled={busy}>Refresh</button></div>
+      {error&&<p className="form-error">{error}</p>}
+      {busy&&<p>Loading notifications…</p>}
+      {!busy&&items.length===0&&!error&&<p className="form-note">No notifications yet.</p>}
+      <div className="notification-list">{items.map(item=><button type="button" key={item.id} className={item.read_at?"notification-item":"notification-item unread"} onClick={()=>void markRead(item)}>
+        <strong>{item.title}</strong><span>{item.body}</span><small>{new Date(item.created_at).toLocaleString()}</small>
+      </button>)}</div>
+    </section>}
+  </div>;
+}
+
 function App() {
   const [view, setView] = useState<PortalView>(() => viewFromPath(window.location.pathname));
   const [language, setLanguage] = useState<Language>(() => { const saved = window.localStorage.getItem("vattams-abacus-language"); return saved === "ta" || saved === "hi" || saved === "te" || saved === "kn" || saved === "ml" ? saved : "en"; });
@@ -138,7 +185,7 @@ function App() {
           <span className="brand-mark">V</span>
           <span><strong>VATTAMS</strong><small>{t("brand")}</small></span>
         </a>
-        <div className="topbar-tools"><label className="language-picker"><span>{t("languageLabel")}</span><select aria-label="Select language" value={language} onChange={e => changeLanguage(e.target.value as Language)}><option value="en">English</option><option value="ta">தமிழ்</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option></select></label><span className="online-pill"><i /> {t("online")}</span></div>
+        <div className="topbar-tools"><label className="language-picker"><span>{t("languageLabel")}</span><select aria-label="Select language" value={language} onChange={e => changeLanguage(e.target.value as Language)}><option value="en">English</option><option value="ta">தமிழ்</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option></select></label><span className="online-pill"><i /> {t("online")}</span><NotificationCenter /></div>
       </header>
 
       {view === "overview" && <section className="hero hero-premium">
