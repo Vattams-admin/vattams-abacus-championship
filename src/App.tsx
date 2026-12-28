@@ -442,7 +442,7 @@ function AdminConsole() {
     const body = action === "set_account_active"
       ? { action, target_user_id: item.user_id, is_active: !item.is_active }
       : action === "save_account_contact"
-        ? { action, target_user_id: item.user_id, whatsapp_phone: phone ?? "", display_name: contactNames[item.user_id] ?? "" }
+        ? { action, target_user_id: item.user_id, whatsapp_phone: phone ?? "", display_name: contactNames[item.user_id] ?? item.display_name ?? item.username }
         : { action, target_user_id: item.user_id };
     const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body });
     setBusy(false);
