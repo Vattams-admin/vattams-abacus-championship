@@ -1187,7 +1187,7 @@ function AdminConsole() {
         <strong>{t("newCredentials")}</strong>
         <p>{t("adminNameLabel")} {createdCredential.name}</p><p>{t("adminUsernameLabel")} <code>{createdCredential.username}</code></p><p>{t("adminPasswordLabel")} <code>{createdCredential.password}</code></p>
         <div className="hero-actions">
-          <button className="secondary" type="button" onClick={() => void navigator.clipboard.writeText(`Name: ${createdCredential.name}\\nUsername: ${createdCredential.username}\\nPassword: ${createdCredential.password}\\nLogin: https://abacus.vattams.net`)}>{t("copyAllDetails")}</button>
+          <button className="secondary" type="button" onClick={() => void navigator.clipboard.writeText(`Name: ${createdCredential.name}\\nUsername: ${createdCredential.username}\\nPassword: ${createdCredential.password}\\nLogin: https://abacus.vattams.net/account`)}>{t("copyAllDetails")}</button>
           {createdCredential.whatsappLink && <a className="primary" href={createdCredential.whatsappLink} target="_blank" rel="noreferrer">Send via WhatsApp →</a>}
         </div>
         <p className="form-note">WhatsApp opens with the complete message. Review it and tap Send. Credentials are shown once; save or send them before leaving this page.</p>
