@@ -213,10 +213,10 @@ function RegisterInfo() {
       const { data, error: invokeError } = await supabase.functions.invoke("abacus-registration-lead", {
         body: { full_name: leadName.trim(), mobile_number: leadMobile.replace(/\D/g, ""), age_years: Number(leadAge), email: leadEmail.trim().toLowerCase(), contact_consent: leadConsent, website: "" }
       });
-      if (invokeError || data?.error) setError(t("connectionSave"));
-      else if (!data?.ok || typeof data?.lead_id !== "string") setError(t("saveFailed"));
+      if (invokeError || data?.error) setError(t("connectionSave") + " (REG-LEAD-02)");
+      else if (!data?.ok || typeof data?.lead_id !== "string") setError(t("saveFailed") + " (REG-LEAD-03)");
       else { setLeadId(data.lead_id); window.sessionStorage.setItem("abacus-r2-support-lead", data.lead_id); setLeadCaptured(true); setMessage(t("detailsSaved")); }
-    } catch (e) { setError(t("connectionSave")); }
+    } catch (e) { setError(t("connectionSave") + " (REG-LEAD-04)"); }
     finally { setBusy(false); }
   }
 
@@ -231,15 +231,15 @@ function RegisterInfo() {
           guardian_email: guardianEmail.trim().toLowerCase()
         }
       });
-      if (invokeError || data?.error) setError(t("requestFailed"));
-      else if (!data?.intent_id) setError(t("missingRequest"));
+      if (invokeError || data?.error) setError(t("requestFailed") + " (REG-INTENT-02)");
+      else if (!data?.intent_id) setError(t("missingRequest") + " (REG-INTENT-03)");
       else {
         setIntentId(data.intent_id);
         setConsentVersion(data.consent_version ?? "");
         setMessage(t("requestCreated"));
       }
     } catch (e) {
-      setError(t("requestFailed"));
+      setError(t("requestFailed") + " (REG-INTENT-04)");
     } finally {
       setBusy(false);
     }
@@ -258,8 +258,8 @@ function RegisterInfo() {
           date_of_birth: dob
         }
       });
-      if (invokeError || data?.error) setError(t("consentFailed"));
-      else if (typeof data?.registration_id !== "string") setError(t("noRegistrationRef"));
+      if (invokeError || data?.error) setError(t("consentFailed") + " (REG-CONSENT-02)");
+      else if (typeof data?.registration_id !== "string") setError(t("noRegistrationRef") + " (REG-CONSENT-03)");
       else {
         setMessage(t("consentRecorded"));
         setPaymentRegistrationId(data.registration_id);
@@ -268,7 +268,7 @@ function RegisterInfo() {
         setConsentAccepted(false);
       }
     } catch (e) {
-      setError(t("consentFailed"));
+      setError(t("consentFailed") + " (REG-CONSENT-04)");
     } finally {
       setBusy(false);
     }
@@ -352,11 +352,11 @@ function RegisterInfo() {
           const { data, error: paymentInvokeError } = await supabase.functions.invoke("abacus-registration-payment", {
             body: { registration_id: paymentRegistrationId, payment_stage: "prebooking", provider_reference: upiReference.trim() }
           });
-          if (paymentInvokeError || data?.error) setPaymentError(t("paymentFailed"));
-          else if (!data?.ok) setPaymentError(t("paymentSaveFailed"));
+          if (paymentInvokeError || data?.error) setPaymentError(t("paymentFailed") + " (REG-PAY-02)");
+          else if (!data?.ok) setPaymentError(t("paymentSaveFailed") + " (REG-PAY-03)");
           else { setPaymentMessage(t("paymentSaved")); setUpiReference(""); }
         } catch (e) {
-          setPaymentError(t("paymentFailed"));
+          setPaymentError(t("paymentFailed") + " (REG-PAY-04)");
         } finally {
           setBusy(false);
         }
@@ -409,12 +409,18 @@ function AccountAccess() {
     event.preventDefault();
     if (!supabase) return;
     setBusy(true); setError(""); setMessage("");
-    const { error: authError } = await supabase.auth.signInWithPassword({
-      email: authEmailForUsername(username), password
-    });
-    setBusy(false);
-    if (authError) setError(t("invalidLogin"));
-    else { setSignedIn(true); setPassword(""); setMessage(t("signedInOk")); }
+    try {
+      const { error: authError } = await supabase.auth.signInWithPassword({
+        email: authEmailForUsername(username), password
+      });
+      if (authError) {
+        const authMessage = authError.message.toLowerCase();
+        const code = authMessage.includes("not confirmed") ? "AUTH-02" : authMessage.includes("rate") ? "AUTH-03" : "AUTH-01";
+        setError(t("invalidLogin") + " (" + code + ")");
+      } else { setSignedIn(true); setPassword(""); setMessage(t("signedInOk")); }
+    } catch {
+      setError(t("signOutFailed") + " (AUTH-04)");
+    } finally { setBusy(false); }
   }
 
   async function signOut() {
