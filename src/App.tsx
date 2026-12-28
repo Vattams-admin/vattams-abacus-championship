@@ -1727,7 +1727,6 @@ function StudentExamRoom() {
 }
 
 function HelpInfo() {
-  const { t } = useLanguage();
   const sections = [
     { id: "01", title: "Before registration", points: ["Check the published eligibility requirements and competition dates.", "A guardian must create the registration request and complete the consent form.", "Use a valid guardian email address and Indian mobile number for registration communication."] },
     { id: "02", title: "Payment & verification", points: ["The total competition fee is ₹1,198: ₹399 pre-booking and ₹799 balance.", "The guardian submits payment references through the guardian account.", "A submitted UPI reference is not proof of verification. Wait for the admin verification status.", "The ₹799 balance is payable only after the pre-booking payment is verified and eligibility is approved."] },
