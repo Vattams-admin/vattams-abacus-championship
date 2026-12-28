@@ -204,6 +204,9 @@ function RegisterInfo() {
       <><p>Sign in with a verified email before starting. Student and guardian accounts must be separate for this consent workflow.</p><button className="primary" onClick={() => window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: "account" }))}>Go to sign in →</button></>
     ) : (
       <>
+        {paymentClock < Date.parse(paymentOpensAt) ? (
+          <section className="notice"><strong>Registration opens 29 December 2026 at 12:00 AM IST</strong><p>Registration requests and ₹400 pre-booking payment are locked until midnight. You can return after the opening time to complete the steps.</p></section>
+        ) : <>
         <p>Signed in as <strong>{signedInEmail}</strong>. Choose the correct step for this account.</p>
         <div className="mode-tabs">
           <button type="button" className={mode === "student" ? "selected" : ""} onClick={() => { setMode("student"); setError(""); setMessage(""); }}>Student request</button>
@@ -231,6 +234,7 @@ function RegisterInfo() {
             <div className="consent-summary"><strong>Guardian consent summary</strong><p>I confirm that I am the parent or legal guardian of this participant. I authorise VATTAMS Abacus Beads Championship to process the participant details supplied for competition registration, age-group eligibility review, participant support and competition administration under the published competition rules and privacy notice.</p><small>Consent / rules version: {consentVersion || "Version is checked by the server"}</small></div><p className="form-note">Your signed-in email must exactly match the guardian email on the request. The full privacy notice and final consent wording must be published before public registration opens. A successful confirmation submits the entry for eligibility review; it does not grant exam access.</p>
           </form>
         )}
+        </>}
       </>
     )}
     {message && <p role="status" className="form-success">{message}{intentId && mode === "student" ? <><br /><strong>Request reference:</strong> <code>{intentId}</code><br /><strong>Consent version:</strong> {consentVersion}</> : null}</p>}
