@@ -43,6 +43,17 @@ Deno.serve(async (req: Request) => {
   } else if (action === "submit") {
     if (typeof body.attempt_id !== "string") return reply({ error: "Attempt ID is required" }, 400, origin);
     rpcName = "exam_submit_and_score"; rpcArgs = { p_user_id: userId, p_attempt_id: body.attempt_id };
+  } else if (action === "start_daily_practice") {
+    if (typeof body.competition_id !== "string") return reply({ error: "Competition ID is required" }, 400, origin);
+    rpcName = "practice_start_today"; rpcArgs = { p_user_id: userId, p_competition_id: body.competition_id };
+  } else if (action === "save_practice_response") {
+    if (typeof body.attempt_id !== "string" || typeof body.question_id !== "string" || typeof body.response !== "string")
+      return reply({ error: "Invalid practice response" }, 400, origin);
+    rpcName = "practice_save_response";
+    rpcArgs = { p_user_id: userId, p_attempt_id: body.attempt_id, p_question_id: body.question_id, p_response: body.response };
+  } else if (action === "submit_daily_practice") {
+    if (typeof body.attempt_id !== "string") return reply({ error: "Attempt ID is required" }, 400, origin);
+    rpcName = "practice_submit"; rpcArgs = { p_user_id: userId, p_attempt_id: body.attempt_id };
   } else return reply({ error: "Unsupported action" }, 400, origin);
   const { data: result, error: rpcError } = await adminClient.schema("abacus").rpc(rpcName, rpcArgs);
   if (rpcError) {
