@@ -273,3 +273,31 @@ button,a{font:inherit}.shell{max-width:1180px;margin:auto;padding:0 30px}.topbar
  .practice-question { padding:14px; }
  .practice-question .hero-actions { display:grid; grid-template-columns:1fr 1fr; }
 }
+
+
+/* Admin analytics, finance ledger and readable official question bank */
+.admin-insights{margin-top:24px;padding:clamp(14px,3vw,22px);border:1px solid var(--line,#333);border-radius:18px;background:rgba(255,255,255,.025)}
+.admin-insights-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.admin-insights-head h3{margin:5px 0}
+.insight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.insight-grid article{min-width:0;padding:13px;border:1px solid var(--line,#333);border-radius:13px;background:rgba(255,255,255,.035)}
+.insight-grid small,.question-bank-item small{display:block;color:var(--muted,#aaa);font-size:10px}
+.insight-grid strong{display:block;margin-top:7px;font-size:clamp(17px,3vw,23px);overflow-wrap:anywhere}
+.insight-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.insight-box{min-width:0;margin-top:12px;padding:15px;border:1px solid var(--line,#333);border-radius:14px}
+.insight-box h4{margin:3px 0 12px}
+.insight-box>p{display:flex;justify-content:space-between;gap:12px;margin:9px 0;font-size:12px}
+.insight-box>p strong{text-align:right}
+.insight-profit{padding-top:10px;border-top:1px solid var(--line,#444);color:#f2c879}
+.insight-box>small{color:var(--muted,#aaa);font-size:10px;line-height:1.6}
+.insight-page{align-items:flex-start}
+.insight-page span{min-width:0;overflow-wrap:anywhere}
+.insight-expense-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.insight-expense-form label{display:grid;gap:5px;font-size:11px;font-weight:700}
+.insight-expense-form button{align-self:end}
+.question-bank-list{display:grid;gap:9px;margin-top:12px}
+.question-bank-item{padding:12px;border:1px solid var(--line,#333);border-radius:11px;background:rgba(255,255,255,.025)}
+.question-bank-item>div{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.question-bank-item>div strong{font-size:14px;line-height:1.6}
+.question-bank-item ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 22px;margin:10px 0 0;padding-left:22px;font-size:12px}
+@media(max-width:600px){.insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.insight-columns,.insight-expense-form{grid-template-columns:1fr}.admin-insights-head{align-items:center}.question-bank-item>div{display:block}.question-bank-item small{margin-top:5px}}
