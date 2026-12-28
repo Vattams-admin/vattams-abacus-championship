@@ -229,6 +229,7 @@ function RegisterInfo() {
   const [dob, setDob] = useState("");
   const [guardianEmail, setGuardianEmail] = useState("");
   const [guardianWhatsappPhone, setGuardianWhatsappPhone] = useState("");
+  useEffect(() => { const savedPhone = window.sessionStorage.getItem("abacus-r2-guardian-whatsapp"); if (savedPhone) setGuardianWhatsappPhone(savedPhone); }, []);
   const [intentId, setIntentId] = useState("");
   const [guardianToken, setGuardianToken] = useState("");
   const [guardianLink, setGuardianLink] = useState("");
@@ -329,7 +330,7 @@ function RegisterInfo() {
       });
       if (invokeError || data?.error) setError(t("connectionSave") + " (REG-LEAD-02)");
       else if (!data?.ok || typeof data?.lead_id !== "string") setError(t("saveFailed") + " (REG-LEAD-03)");
-      else { setLeadId(data.lead_id); window.sessionStorage.setItem("abacus-r2-support-lead", data.lead_id); setLeadCaptured(true); setMessage(t("detailsSaved")); }
+      else { setLeadId(data.lead_id); window.sessionStorage.setItem("abacus-r2-support-lead", data.lead_id); window.sessionStorage.setItem("abacus-r2-guardian-whatsapp", leadMobile); setGuardianWhatsappPhone(leadMobile); setLeadCaptured(true); setMessage(t("detailsSaved")); }
     } catch (e) { setError(t("connectionSave") + " (REG-LEAD-04)"); }
     finally { setBusy(false); }
   }
@@ -484,7 +485,7 @@ function RegisterInfo() {
         <h3>{t("step1")}</h3>
         <label htmlFor="lead-full-name">{t("participantName")}</label>
         <input id="lead-full-name" required minLength={2} maxLength={120} value={leadName} onChange={e => setLeadName(e.target.value)} placeholder={t("enterName")} autoComplete="name" />
-        <label htmlFor="lead-mobile">{t("mobileLabel")}</label>
+        <label htmlFor="lead-mobile">Parent / Guardian WhatsApp Number · பெற்றோர் / பாதுகாவலர் WhatsApp எண்</label>
         <input id="lead-mobile" type="tel" inputMode="numeric" required pattern="[6-9][0-9]{9}" maxLength={10} value={leadMobile} onChange={e => setLeadMobile(e.target.value.replace(/\D/g, "").slice(0,10))} placeholder={t("indianMobile")} autoComplete="tel-national" />
         <label htmlFor="lead-age">{t("completedAge")}</label>
         <input id="lead-age" type="number" inputMode="numeric" min="3" max="99" required value={leadAge} onChange={e => setLeadAge(e.target.value)} placeholder={t("participantAge")} />
