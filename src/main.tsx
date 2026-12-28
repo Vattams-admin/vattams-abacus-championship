@@ -45,7 +45,7 @@ function PwaInstallPrompt() {
         checkForUpdate = () => { if (document.visibilityState === "visible") void registration?.update(); };
         window.addEventListener("focus", checkForUpdate);
         document.addEventListener("visibilitychange", checkForUpdate);
-        updateInterval = updateInterval = window.setInterval(() => { if (document.visibilityState === "visible") void registration?.update(); }, 6 * 60 * 60 * 1000);
+        updateInterval = window.setInterval(() => { if (document.visibilityState === "visible") void registration?.update(); }, 6 * 60 * 60 * 1000);
       } catch (error) {
         console.error("PWA service worker registration failed", error);
       }
