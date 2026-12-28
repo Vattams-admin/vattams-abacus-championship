@@ -90,7 +90,7 @@ function App() {
 
 function Overview({ onRegister }: { onRegister: () => void }) {
   return <>
-    <div className="section-heading"><div><p className="eyebrow">YOUR CHAMPIONSHIP JOURNEY</p><h2>Compete with confidence.</h2></div><span className="status-tag">Registration requires competition setup</span></div>
+    <div className="section-heading"><div><p className="eyebrow">YOUR CHAMPIONSHIP JOURNEY</p><h2>Compete with confidence.</h2></div><span className="status-tag">Registration opens 29 December 2026</span></div>
     <div className="cards">
       <article className="info-card"><span className="card-number">01</span><h3>Register</h3><p>Create your competition profile with student and guardian details where required.</p></article>
       <article className="info-card"><span className="card-number">02</span><h3>Get verified</h3><p>Our competition team checks age-group eligibility and registration status.</p></article>
@@ -103,7 +103,7 @@ function Overview({ onRegister }: { onRegister: () => void }) {
 
 function RegisterInfo() {
   const [mode, setMode] = useState<"student" | "guardian">("student");
-  const [competitionSlug, setCompetitionSlug] = useState("");
+  const [competitionSlug, setCompetitionSlug] = useState("vattams-abacus-championship-r2");
   const [displayName, setDisplayName] = useState("");
   const [dob, setDob] = useState("");
   const [guardianEmail, setGuardianEmail] = useState("");
@@ -173,7 +173,7 @@ function RegisterInfo() {
 
   return <div className="panel">
     <p className="eyebrow">SECURE STUDENT / GUARDIAN REGISTRATION</p>
-    <h2>Start your championship entry.</h2>
+    <h2>Start your championship entry.</h2><div className="notice"><strong>R2 Registration · Opens 29 December 2026</strong><p>Pre-booking fee: ₹399 · Competition fee: ₹899</p><p>Registration closes 9 January 2027. Competition date: 14 February 2027.</p></div>
     {!supabaseConfigured || !supabase ? (
       <><p>The registration service is not available in this deployment until the dedicated Abacus Supabase URL and publishable key are configured.</p><span className="status-tag">Deployment configuration required</span></>
     ) : !signedInEmail ? (
@@ -321,6 +321,9 @@ function AdminConsole() {
   const [reviewNote, setReviewNote] = useState("");
   const [batchRegistrationId, setBatchRegistrationId] = useState("");
   const [batchNo, setBatchNo] = useState("1");
+  const [approvedRegistrations, setApprovedRegistrations] = useState<Array<{id:string;student_display_name:string;date_of_birth:string;batch_no:number|null;age_group?:{code:string;label:string}|null}>>([]);
+  const [batchListLoaded, setBatchListLoaded] = useState(false);
+  const [selectedRegistrationId, setSelectedRegistrationId] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -334,6 +337,19 @@ function AdminConsole() {
     setBusy(false);
     if (invokeError) setError(invokeError.message);
     else setMessage(JSON.stringify(data));
+  }
+
+  async function loadApprovedRegistrations() {
+    if (!supabase) { setError("Supabase is not configured."); return; }
+    setBusy(true); setError(""); setMessage("");
+    const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "list_approved_registrations" } });
+    setBusy(false);
+    if (invokeError || data?.error) { setError(invokeError?.message ?? data.error); return; }
+    const rows = Array.isArray(data?.result?.registrations) ? data.result.registrations : [];
+    setApprovedRegistrations(rows);
+    setSelectedRegistrationId(rows[0]?.id ?? "");
+    setBatchListLoaded(true);
+    setMessage(rows.length ? rows.length + " approved registrations loaded." : "No approved registrations yet.");
   }
 
   const toIso = (value: string) => value ? new Date(value).toISOString() : null;
@@ -401,25 +417,25 @@ function AdminConsole() {
         <button className="primary" type="submit" disabled={busy}>{busy ? "Saving securely…" : "Save draft configuration"}</button>
       </form>
       <hr />
-      <form className="auth-form" onSubmit={async event => {
-        event.preventDefault();
-        await callAdmin("assign_registration_batch", { registration_id: batchRegistrationId.trim(), batch_no: Number(batchNo) });
-      }}>
-        <h3>Assign competition batch</h3>
-        <label htmlFor="batch-registration-id">Approved registration ID</label>
-        <input id="batch-registration-id" required value={batchRegistrationId} onChange={e => setBatchRegistrationId(e.target.value)} placeholder="Paste registration UUID" />
-        <label htmlFor="batch-number">Competition batch</label>
-        <select id="batch-number" value={batchNo} onChange={e => setBatchNo(e.target.value)}>
-          <option value="1">Batch 1 · 10:30 AM</option>
-          <option value="2">Batch 2 · 12:30 PM</option>
-          <option value="3">Batch 3 · 3:30 PM</option>
-          <option value="4">Batch 4 · 4:30 PM</option>
-          <option value="5">Batch 5 · 5:30 PM</option>
-          <option value="6">Batch 6 · 6:30 PM</option>
-        </select>
-        <p className="form-note">Only R2 registrations with approved eligibility and confirmed status can be assigned. Reassignment updates the saved batch and records an audit event.</p>
-        <button className="primary" type="submit" disabled={busy}>{busy ? "Saving batch…" : "Save batch allocation"}</button>
-      </form>
+      <section className="auth-form">
+        <h3>Approved students · Batch allocation</h3>
+        <button className="secondary" type="button" onClick={loadApprovedRegistrations} disabled={busy}>{busy ? "Loading…" : "Load approved students"}</button>
+        {batchListLoaded && approvedRegistrations.length > 0 && <>
+          <label htmlFor="approved-registration-select">Choose student</label>
+          <select id="approved-registration-select" value={selectedRegistrationId} onChange={e => setSelectedRegistrationId(e.target.value)}>
+            {approvedRegistrations.map(student => <option key={student.id} value={student.id}>{student.student_display_name} · {student.age_group?.label ?? "Age group pending"} · {student.batch_no ? "Batch " + student.batch_no : "Not assigned"}</option>)}
+          </select>
+          <label htmlFor="batch-number">Competition batch</label>
+          <select id="batch-number" value={batchNo} onChange={e => setBatchNo(e.target.value)}>
+            <option value="1">Batch 1 · 10:30 AM</option><option value="2">Batch 2 · 12:30 PM</option><option value="3">Batch 3 · 3:30 PM</option><option value="4">Batch 4 · 4:30 PM</option><option value="5">Batch 5 · 5:30 PM</option><option value="6">Batch 6 · 6:30 PM</option>
+          </select>
+          <button className="primary" type="button" disabled={busy || !selectedRegistrationId} onClick={async () => {
+            await callAdmin("assign_registration_batch", { registration_id: selectedRegistrationId, batch_no: Number(batchNo) });
+            await loadApprovedRegistrations();
+          }}>{busy ? "Saving…" : "Save student batch"}</button>
+        </>}
+        {batchListLoaded && approvedRegistrations.length === 0 && <p className="form-note">No approved and confirmed students are available for batch allocation.</p>}
+      </section>
       <hr />
       <form className="auth-form" onSubmit={submitReview}>
         <h3>Eligibility review</h3>
