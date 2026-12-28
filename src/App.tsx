@@ -829,6 +829,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
             <p className="form-note">{L.guardianNote}</p>
             {guardianPracticeSummaries.map(student => <article className="info-card" key={student.registration_id}>
               <span className="card-number">{student.public_registration_id}</span><h3>{student.student_name}</h3>
+              {(student.completed_practices>=1||student.practice_days>=5||student.completed_practices>=10||student.recent.some(x=>x.percent===100))&&<button className="secondary" type="button" onClick={()=>downloadGuardianAchievementCertificate(student,language)}>{achievementCertificateLabels[language].title} · {achievementCertificateLabels[language].print}</button>}
               <section className="practice-calendar">
                 <h4>{weeklyReportLabels[language].title}</h4>
                 <button className="secondary" type="button" onClick={() => downloadGuardianWeeklyPdf(student,language)}>{language==="ta"?"PDF அறிக்கை பதிவிறக்கு":language==="hi"?"PDF रिपोर्ट डाउनलोड करें":language==="te"?"PDF నివేదికను డౌన్‌లోడ్ చేయండి":language==="kn"?"PDF ವರದಿಯನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ":language==="ml"?"PDF റിപ്പോർട്ട് ഡൗൺലോഡ് ചെയ്യുക":"Download PDF report"}</button>
@@ -2031,6 +2032,17 @@ function downloadStudentAchievementCertificate(progress:PracticeProgress,earned:
  const w=window.open("","_blank");if(!w){window.alert("Please allow pop-ups to create the certificate.");return;}w.document.open();w.document.write(html);w.document.close();
 }
 
+function downloadGuardianAchievementCertificate(student:GuardianPracticeSummary,language:Language){
+ const L=achievementCertificateLabels[language],esc=(value:unknown)=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char] as string));
+ const earned:string[]=[];
+ if(student.completed_practices>=1)earned.push(learningLabels[language].first);
+ if(student.practice_days>=5)earned.push(learningLabels[language].consistency);
+ if(student.completed_practices>=10)earned.push(learningLabels[language].dedicated);
+ if(student.recent.some(x=>x.percent===100))earned.push(learningLabels[language].perfect);
+ if(!earned.length)return;
+ const html="<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>"+esc(L.title)+"</title><style>*{box-sizing:border-box}body{font-family:Arial,'Noto Sans Tamil',sans-serif;color:#182235;margin:0;padding:24px}.certificate{max-width:900px;min-height:620px;margin:auto;border:10px double #b58a3b;padding:48px;text-align:center;display:flex;flex-direction:column;justify-content:center}.brand{letter-spacing:3px;font-weight:700;color:#8b6829}.rule{height:1px;background:#b58a3b;margin:22px 0}.badges{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:22px 0}.badges span{border:1px solid #b58a3b;border-radius:30px;padding:9px 15px}.stats{display:flex;justify-content:center;gap:32px;flex-wrap:wrap;margin:12px}.stats b{display:block;font-size:22px;margin-top:5px}.note{font-size:12px;color:#596579;margin-top:28px}button{margin:18px auto;display:block;padding:12px 20px}@media print{button{display:none}.certificate{min-height:90vh}@page{size:landscape;margin:12mm}}</style></head><body><main class='certificate'><div class='brand'>VATTAMS · INTERNATIONAL ABACUS</div><div class='rule'></div><h1>"+esc(L.title)+"</h1><p>"+esc(L.subtitle)+"</p><h2>"+esc(student.student_name)+"</h2><p>"+esc(student.public_registration_id)+"</p><h3>"+esc(L.earned)+"</h3><div class='badges'>"+earned.map(x=>"<span>"+esc(x)+"</span>").join("")+"</div><div class='stats'><div>"+esc(L.practices)+"<b>"+student.completed_practices+"</b></div><div>"+esc(L.days)+"<b>"+student.practice_days+"</b></div><div>"+esc(L.best)+"<b>"+student.best_score+"/"+student.best_total+"</b></div></div><div class='rule'></div><p class='note'>"+esc(L.disclaimer)+"</p></main><button onclick='window.print()'>"+esc(L.print)+"</button></body></html>";
+ const w=window.open("","_blank");if(!w){window.alert("Please allow pop-ups to create the certificate.");return;}w.document.open();w.document.write(html);w.document.close();
+}
 function StudentLearningDashboard() {
   const { language } = useLanguage();
   const L = learningLabels[language];
