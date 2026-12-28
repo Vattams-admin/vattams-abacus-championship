@@ -637,7 +637,13 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
         throw new Error(detail);
       }
       if (data?.error) throw new Error(data.error);
-      setAccountType(typeof data?.account_type === "string" ? data.account_type : "participant");
+      const resolvedAccountType = typeof data?.account_type === "string" ? data.account_type : "participant";
+      setAccountType(resolvedAccountType);
+      if (resolvedAccountType === "guardian") {
+        const { data: progressData, error: progressError } = await supabase.functions.invoke("abacus-exam-engine", { body: { action: "get_guardian_practice_progress" } });
+        if (progressError || progressData?.error) setGuardianPracticeSummaries([]);
+        else setGuardianPracticeSummaries(Array.isArray(progressData?.result) ? progressData.result as GuardianPracticeSummary[] : []);
+      } else setGuardianPracticeSummaries([]);
       const requests = Array.isArray(data?.guardian_requests) ? data.guardian_requests as GuardianRequest[] : [];
       setGuardianRequests(requests);
       setGuardianRegistrations(Array.isArray(data?.guardian_registrations) ? data.guardian_registrations as GuardianRegistration[] : []);
