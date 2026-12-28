@@ -831,6 +831,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
               <span className="card-number">{student.public_registration_id}</span><h3>{student.student_name}</h3>
               <section className="practice-calendar">
                 <h4>{weeklyReportLabels[language].title}</h4>
+                <button className="secondary" type="button" onClick={() => downloadGuardianWeeklyPdf(student,language)}>{language==="ta"?"PDF அறிக்கை பதிவிறக்கு":language==="hi"?"PDF रिपोर्ट डाउनलोड करें":language==="te"?"PDF నివేదికను డౌన్‌లోడ్ చేయండి":language==="kn"?"PDF ವರದಿಯನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ":language==="ml"?"PDF റിപ്പോർട്ട് ഡൗൺലോഡ് ചെയ്യുക":"Download PDF report"}</button>
                 {(() => { const report=getWeeklyPracticeSummary(student.recent); const labels=weeklyReportLabels[language]; return <div className="learning-stats">
                   <article><small>{labels.thisWeek} · {labels.practices}</small><strong>{report.currentCount}</strong><small>{labels.average}: {report.currentAverage===null?"—":report.currentAverage+"%"}</small></article>
                   <article><small>{labels.lastWeek} · {labels.practices}</small><strong>{report.previousCount}</strong><small>{labels.average}: {report.previousAverage===null?"—":report.previousAverage+"%"}</small></article>
@@ -1915,6 +1916,18 @@ const weeklyReportLabels: Record<Language,{title:string;thisWeek:string;lastWeek
  kn:{title:"ವಾರದ ಪ್ರಗತಿ ವರದಿ",thisWeek:"ಕಳೆದ 7 ದಿನಗಳು",lastWeek:"ಅದಕ್ಕೂ ಹಿಂದಿನ 7 ದಿನಗಳು",practices:"ಅಭ್ಯಾಸಗಳು",average:"ಸರಾಸರಿ",change:"ವಾರದ ಬದಲಾವಣೆ",notEnough:"ಎರಡು ವಾರಗಳನ್ನು ಹೋಲಿಸಲು ಇನ್ನಷ್ಟು ಅಭ್ಯಾಸಗಳನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ.",improved:"ಸುಧಾರಣೆ",declined:"ಗಮನ ಅಗತ್ಯ",steady:"ಸ್ಥಿರವಾಗಿದೆ"},
  ml:{title:"പ്രതിവാര പുരോഗതി റിപ്പോർട്ട്",thisWeek:"കഴിഞ്ഞ 7 ദിവസം",lastWeek:"അതിന് മുമ്പുള്ള 7 ദിവസം",practices:"പരിശീലനങ്ങൾ",average:"ശരാശരി",change:"ആഴ്ചയിലെ മാറ്റം",notEnough:"രണ്ട് ആഴ്ചകൾ താരതമ്യം ചെയ്യാൻ കൂടുതൽ പരിശീലനങ്ങൾ പൂർത്തിയാക്കുക.",improved:"മെച്ചപ്പെട്ടു",declined:"ശ്രദ്ധ ആവശ്യമാണ്",steady:"സ്ഥിരം"}
 };
+function downloadGuardianWeeklyPdf(student: {student_name:string;public_registration_id:string;recent:Array<{date:string;score:number;total:number;percent:number}>}, language: Language) {
+ const report=getWeeklyPracticeSummary(student.recent);
+ const labels=weeklyReportLabels[language];
+ const escapeHtml=(value:unknown)=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char] as string));
+ const rows=student.recent.slice(0,14).map(item=>"<tr><td>"+escapeHtml(item.date)+"</td><td>"+escapeHtml(item.score)+" / "+escapeHtml(item.total)+"</td><td>"+escapeHtml(item.percent)+"%</td></tr>").join("");
+ const title=escapeHtml(labels.title);
+ const html="<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>"+title+"</title><style>body{font-family:Arial,'Noto Sans Tamil',sans-serif;color:#172033;padding:28px;max-width:760px;margin:auto}h1{font-size:22px}h2{font-size:17px;margin-top:24px}.muted{color:#596579}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{border:1px solid #d8dee8;border-radius:10px;padding:12px}.metric b{display:block;font-size:22px;margin-top:6px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:9px;border-bottom:1px solid #d8dee8}@media print{body{padding:0}@page{margin:16mm}}</style></head><body><h1>VATTAMS International Abacus Competition</h1><h2>"+title+"</h2><p><b>"+escapeHtml(student.student_name)+"</b><br><span class='muted'>Registration: "+escapeHtml(student.public_registration_id)+"</span></p><div class='grid'><div class='metric'>"+escapeHtml(labels.thisWeek)+"<b>"+report.currentCount+"</b><span>"+escapeHtml(labels.average)+": "+(report.currentAverage===null?"—":report.currentAverage+"%")+"</span></div><div class='metric'>"+escapeHtml(labels.lastWeek)+"<b>"+report.previousCount+"</b><span>"+escapeHtml(labels.average)+": "+(report.previousAverage===null?"—":report.previousAverage+"%")+"</span></div><div class='metric'>"+escapeHtml(labels.change)+"<b>"+(report.change===null?"—":(report.change>0?"+":"")+report.change+"%")+"</b></div></div><h2>Recent practice history</h2><table><thead><tr><th>Date</th><th>Score</th><th>Accuracy</th></tr></thead><tbody>"+(rows||"<tr><td colspan='3'>No submitted practice records.</td></tr>")+"</tbody></table><p class='muted'>Generated from submitted daily practice records. This is a learning progress report, not an official competition result or certificate.</p><script>window.onload=()=>setTimeout(()=>window.print(),250);</script></body></html>";
+ const reportWindow=window.open("","_blank");
+ if(!reportWindow){window.alert("Please allow pop-ups to create the PDF report.");return;}
+ reportWindow.document.open();reportWindow.document.write(html);reportWindow.document.close();
+}
+
 function getWeeklyPracticeSummary(records: Array<{date:string;percent:number}>) {
  const today = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
  const end = new Date(today+"T00:00:00Z").getTime();
