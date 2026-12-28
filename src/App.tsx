@@ -616,6 +616,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
   const [guardianRegistrations, setGuardianRegistrations] = useState<GuardianRegistration[]>([]);
   const [guardianPaymentRefs, setGuardianPaymentRefs] = useState<Record<string, string>>({});
   const [guardianPracticeSummaries, setGuardianPracticeSummaries] = useState<GuardianPracticeSummary[]>([]);
+  const [guardianWeakAreas, setGuardianWeakAreas] = useState<GuardianWeakArea[]>([]);
 
   async function loadDashboard() {
     if (!supabase) return;
@@ -644,7 +645,9 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
         const { data: progressData, error: progressError } = await supabase.functions.invoke("abacus-exam-engine", { body: { action: "get_guardian_practice_progress" } });
         if (progressError || progressData?.error) setGuardianPracticeSummaries([]);
         else setGuardianPracticeSummaries(Array.isArray(progressData?.result) ? progressData.result as GuardianPracticeSummary[] : []);
-      } else setGuardianPracticeSummaries([]);
+        const { data: weakData, error: weakError } = await supabase.functions.invoke("abacus-exam-engine", { body: { action: "get_guardian_practice_weak_areas" } });
+        setGuardianWeakAreas(!weakError && Array.isArray(weakData?.result) ? weakData.result as GuardianWeakArea[] : []);
+      } else { setGuardianPracticeSummaries([]); setGuardianWeakAreas([]); }
       const requests = Array.isArray(data?.guardian_requests) ? data.guardian_requests as GuardianRequest[] : [];
       setGuardianRequests(requests);
       setGuardianRegistrations(Array.isArray(data?.guardian_registrations) ? data.guardian_registrations as GuardianRegistration[] : []);
@@ -833,6 +836,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
                 <article><small>{L.best}</small><strong>{student.best_score}/{student.best_total}</strong></article>
               </div>
               <article className="info-card learning-insight"><h4>{performanceInsightLabels[language].title}</h4><p>{getPracticePerformanceInsight(student.recent, language)}</p><small>Based on recent practice scores · not an official competition assessment.</small></article>
+              <section className="weak-area-panel"><h4>{weakAreaLabels[language].title}</h4><p className="form-note">{weakAreaLabels[language].subtitle}</p>{guardianWeakAreas.filter(area=>area.registration_id===student.registration_id).length ? <div className="weak-area-grid">{guardianWeakAreas.filter(area=>area.registration_id===student.registration_id).map(area=>{const label=weakAreaLabels[language][area.operation as "addition"|"subtraction"|"multiplication"|"division"]??area.operation;return <article key={area.operation}><div className="weak-area-head"><strong>{label}</strong><b>{area.accuracy}%</b></div><div className="learning-progress-track"><i style={{width:Math.max(0,Math.min(100,area.accuracy))+"%"}}/></div><small>{weakAreaLabels[language].correct}: {area.correct} · {weakAreaLabels[language].incorrect}: {area.incorrect} · {area.attempted} total</small></article>;})}</div>:<p>{weakAreaLabels[language].empty}</p>}</section>
               <section className="practice-calendar"><h4>{practiceCalendarLabels[language]}</h4><div className="practice-streak-stats"><div><small>{practiceStreakLabels[language].streak}</small><strong>{getPracticeStreak(student.recent).streak}</strong></div><div><small>{practiceStreakLabels[language].active}</small><strong>{getPracticeStreak(student.recent).activeDays}/30</strong></div></div><div className="practice-calendar-grid" role="group" aria-label={practiceCalendarLabels[language]}>{getPracticeCalendarDays(student.recent).map(day=><span key={day.date} className={day.record?"practice-day completed":"practice-day"} title={day.date+(day.record?" · "+day.record.score+"/"+day.record.total:" · No practice")} aria-label={day.date+(day.record?" · completed":" · no practice")}>{day.record?"✓":""}</span>)}</div></section>
               <div className="learning-history"><h4>{L.recent}</h4>
                 {student.recent.length ? student.recent.slice(0,7).map((item,index)=><article key={item.date+"-"+index}><span>{item.date}</span><div className="learning-progress-track"><i style={{width:Math.max(0,Math.min(100,item.percent))+"%"}}/></div><strong>{item.score}/{item.total} · {item.percent}%</strong></article>) : <p>{L.noPractice}</p>}
@@ -1831,6 +1835,7 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
 
 
 type GuardianPracticeSummary = { registration_id:string; student_name:string; public_registration_id:string; completed_practices:number; practice_days:number; average_percent:number; best_score:number; best_total:number; recent:Array<{date:string;score:number;total:number;percent:number}> };
+type GuardianWeakArea = { registration_id:string; operation:string; attempted:number; correct:number; incorrect:number; accuracy:number };
 type PracticeProgress = {
   completed_practices: number; average_percent: number; best_score: number;
   best_total: number; practice_days: number;
