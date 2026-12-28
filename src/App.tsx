@@ -1703,13 +1703,15 @@ function ExamQuestionCard({ item, answer, waiting, disabled, onAnswer }: {
 
 
 type PracticeQuestion = { question_id: string; sequence_no: number; question: { question?: string; options?: string[] } };
-type DailyPracticeSession = { attempt_id: string; practice_date: string; status: string; score?: number | null; total_marks?: number; saved_answers?: Record<string, string>; questions: PracticeQuestion[] };
+type DailyPracticeSession = { attempt_id: string; practice_date: string; status: string; score?: number | null; total_marks?: number; saved_answers?: Record<string, string>; question_seconds?: number; remaining_seconds?: number; questions: PracticeQuestion[] };
 function StudentDailyPractice({ competitionId }: { competitionId: string }) {
   const [practice, setPractice] = useState<DailyPracticeSession | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<{ score: number; total_marks: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [saveStatus, setSaveStatus] = useState("");
+  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
+  const [timeoutTriggered, setTimeoutTriggered] = useState(false);
   const [error, setError] = useState("");
   async function call(action: string, extra: Record<string, unknown> = {}) {
     if (!supabase) throw new Error("Participant sign-in is required.");
@@ -1739,10 +1741,22 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
       const session = value as DailyPracticeSession;
       setPractice(session);
       setAnswers(session.saved_answers ?? {});
+      setRemainingSeconds(Math.max(0, Number(session.remaining_seconds ?? (session.question_seconds ?? 30) * session.questions.length)));
+      setTimeoutTriggered(false);
       if (session.status === "submitted") setResult({ score: Number(session.score ?? 0), total_marks: Number(session.total_marks ?? 10) });
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to start today's practice."); }
     finally { setBusy(false); }
   }
+  useEffect(() => {
+    if (!practice || result || remainingSeconds === null || remainingSeconds <= 0) return;
+    const timer = window.setInterval(() => setRemainingSeconds(current => current === null ? null : Math.max(0, current - 1)), 1000);
+    return () => window.clearInterval(timer);
+  }, [practice?.attempt_id, result, remainingSeconds]);
+  useEffect(() => {
+    if (!practice || result || remainingSeconds !== 0 || timeoutTriggered) return;
+    setTimeoutTriggered(true);
+    void submit();
+  }, [practice?.attempt_id, result, remainingSeconds, timeoutTriggered]);
   async function selectAnswer(questionId: string, option: string) {
     if (!practice || result || busy) return;
     setAnswers(current => ({ ...current, [questionId]: option }));
@@ -1783,10 +1797,11 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
     <h3>Today's Abacus Practice</h3>
     {!practice ? <button className="secondary" type="button" disabled={busy} onClick={() => void start()}>{busy ? "Loading…" : "Start today's practice"}</button> : <>
       <p>{practice.practice_date} · Questions are selected for your age group.</p>
+      {!result && remainingSeconds !== null && <p className="practice-timer" role="timer" aria-live="off">Time remaining: {String(Math.floor(remainingSeconds / 60)).padStart(2, "0")}:{String(remainingSeconds % 60).padStart(2, "0")}</p>}
       {practice.questions.map(q => <article className="exam-question" key={q.question_id}>
         <div className="question-heading"><span>QUESTION {q.sequence_no}</span></div>
         <p className="question-prompt">{q.question?.question ?? "Question unavailable"}</p>
-        <fieldset className="exam-options" disabled={busy || Boolean(result)}>
+        <fieldset className="exam-options" disabled={busy || Boolean(result) || remainingSeconds === 0}>
           <legend>Choose your answer</legend>
           {(q.question?.options ?? []).map((option, index) => <button key={index} type="button"
             className={"exam-option" + (answers[q.question_id] === option ? " selected" : "")}
@@ -1797,7 +1812,7 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
         </fieldset>
       </article>)}
       {saveStatus && <p className="form-hint" aria-live="polite">{saveStatus}</p>}
-      {!result ? <button className="primary" type="button" disabled={busy} onClick={() => void submit()}>{busy ? "Saving…" : "Submit practice"}</button>
+      {!result ? <button className="primary" type="button" disabled={busy} onClick={() => void submit()}>{remainingSeconds === 0 ? (busy ? "Auto-submitting…" : "Submit timed-out practice") : (busy ? "Saving…" : "Submit practice")}</button>
         : <p className="form-success">Practice completed · Score: {result.score}/{result.total_marks}</p>}
     </>}
     {error && <p role="alert" className="form-error">{error}</p>}
