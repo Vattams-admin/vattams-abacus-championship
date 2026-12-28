@@ -395,7 +395,6 @@ function RegisterInfo() {
       else if (typeof data?.registration_id !== "string") setError(t("noRegistrationRef") + " (REG-CONSENT-03)");
       else {
         setMessage(t("consentRecorded"));
-        setPaymentRegistrationId(data.registration_id);
         if (guardianToken) {
           setGuardianCompleted(true);
           setGuardianToken("");
