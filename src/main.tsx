@@ -53,6 +53,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <AppErrorBoundary>
       <App />
+      <PwaInstallPrompt />
     </AppErrorBoundary>
   </React.StrictMode>
 );
