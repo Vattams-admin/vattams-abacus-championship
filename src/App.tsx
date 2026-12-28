@@ -1,6 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { supabase, supabaseConfigured } from "./lib/supabase";
-import { r2AgeBandTimings } from "./competition/ageBandTimings";
 
 const authEmailForUsername = (username: string) => username.trim().toLowerCase() + "@accounts.abacus.invalid";
 
@@ -363,6 +362,64 @@ function RegisterInfo() {
     )}
     {message && <p role="status" className="form-success">{message}</p>}
     {error && <p role="alert" className="form-error">{error}</p>}
+  </div>;
+}
+
+
+type GuardianRequest = {
+  id: string;
+  student_name: string;
+  preferred_batch_no: number | null;
+  expires_at: string;
+};
+
+type GuardianRequestForm = {
+  studentName: string;
+  dob: string;
+  accepted: boolean;
+};
+
+type GuardianPayment = {
+  id: string;
+  payment_stage: "prebooking" | "balance";
+  status: "pending" | "verified" | "rejected" | string;
+  provider_reference: string;
+  admin_note: string | null;
+};
+
+type GuardianRegistration = {
+  id: string;
+  student_display_name: string;
+  eligibility_status: string;
+  registration_status: string;
+  batch_no: number | null;
+  competition_fee_inr: number;
+  prebooking_fee_inr: number;
+  prebooking_payment_opens_at: string | null;
+  payments: GuardianPayment[];
+};
+
+function CompetitionInfo() {
+  const { t } = useLanguage();
+  return <div className="panel">
+    <p className="eyebrow">{t("homeJourney")}</p>
+    <h2>Competition details · போட்டி விவரங்கள்</h2>
+    <p>VATTAMS International Abacus Competition — R2</p>
+    <div className="info-card">
+      <h3>Eligibility · தகுதி</h3>
+      <p>இந்தியாவில் உள்ள மாணவர்கள் மட்டுமே பங்கேற்கலாம். Guardian consent மற்றும் Admin eligibility approval கட்டாயம்.</p>
+    </div>
+    <div className="info-card">
+      <h3>Competition batches · போட்டி நேரங்கள்</h3>
+      <p>Batch 1 · 10:30 AM · Batch 2 · 12:30 PM · Batch 3 · 3:30 PM</p>
+      <p>Batch 4 · 4:30 PM · Batch 5 · 5:30 PM · Batch 6 · 6:30 PM (IST)</p>
+      <p className="form-note">உங்கள் batch, pre-booking payment verification-க்கு பிறகு ஒதுக்கப்படும்.</p>
+    </div>
+    <div className="info-card">
+      <h3>Competition fee · போட்டிக் கட்டணம்</h3>
+      <p>மொத்தம் ₹1,198 — முன்பதிவு ₹399 + மீதித் தொகை ₹799.</p>
+      <p>கட்டணத்தை Guardian மட்டுமே செலுத்த வேண்டும். ₹799 balance, eligibility approval மற்றும் ₹399 verification முடிந்த பிறகே திறக்கப்படும்.</p>
+    </div>
   </div>;
 }
 
