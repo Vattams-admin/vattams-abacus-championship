@@ -324,11 +324,67 @@ Deno.serve(async req => {
       return reply({ error: "A valid payment ID and verify/reject decision are required" }, 400, origin);
     }
     const { data: current, error: currentError } = await admin.schema("abacus").from("registration_payments")
-      .select("id,registration_id,competition_id,payment_stage,amount_inr,provider_reference,status")
+      .select("id,registration_id,competition_id,payment_stage,amount_inr,provider_reference,status,payer_user_id")
       .eq("id", paymentId).maybeSingle();
     if (currentError || !current) return reply({ error: "Payment submission not found" }, 404, origin);
     if (current.competition_id !== "0e9bd1aa-9380-41e7-81fb-94b094448a72") return reply({ error: "This payment does not belong to R2" }, 409, origin);
     if (current.status !== "pending") return reply({ error: "This payment has already been reviewed" }, 409, origin);
+
+    let createdParticipant: { id: string; username: string; password: string; name: string; phone: string | null } | null = null;
+    if (decision === "verified" && current.payment_stage === "prebooking") {
+      const { data: registration, error: registrationError } = await admin.schema("abacus").from("registrations")
+        .select("id,competition_id,student_user_id,guardian_user_id,student_display_name,batch_no")
+        .eq("id", current.registration_id).maybeSingle();
+      if (registrationError || !registration) return reply({ error: "Linked registration could not be loaded." }, 500, origin);
+      if (!registration.student_user_id) {
+        const { data: guardian } = await admin.schema("abacus").from("login_accounts")
+          .select("whatsapp_phone").eq("user_id", current.payer_user_id).eq("account_type", "guardian").maybeSingle();
+        const { data: batches, error: batchError } = await admin.schema("abacus").from("competition_batches")
+          .select("batch_no,starts_at").eq("competition_id", current.competition_id).order("starts_at", { ascending: true });
+        if (batchError || !batches?.length) return reply({ error: "No competition batch is configured; payment has not been verified." }, 409, origin);
+        const loads = await Promise.all(batches.map(async (batch: { batch_no: number; starts_at: string }) => {
+          const countResult = await admin.schema("abacus").from("registrations").select("id", { count: "exact", head: true })
+            .eq("competition_id", current.competition_id).eq("batch_no", batch.batch_no);
+          if (countResult.error) throw new Error("Could not calculate batch availability.");
+          return { ...batch, count: countResult.count ?? 0 };
+        }));
+        loads.sort((a, b) => a.count - b.count || a.starts_at.localeCompare(b.starts_at));
+        const chosenBatch = loads[0].batch_no;
+        const base = makeUsernameBase(registration.student_display_name);
+        let username = "";
+        for (let attempt = 0; attempt < 40; attempt++) {
+          const suffix = attempt === 0 ? "" : "." + (100 + Math.floor(Math.random() * 900)) + (attempt > 1 ? attempt : "");
+          const candidate = (base.slice(0, 32 - suffix.length) + suffix).slice(0, 32);
+          const { data: found } = await admin.schema("abacus").from("login_accounts").select("user_id").eq("username", candidate).maybeSingle();
+          if (!found) { username = candidate; break; }
+        }
+        if (!username) return reply({ error: "Could not allocate a Participant username. Payment remains pending verification." }, 409, origin);
+        const password = makeTemporaryPassword();
+        const { data: authCreated, error: authCreateError } = await admin.auth.admin.createUser({
+          email: emailFor(username), password, email_confirm: true,
+          user_metadata: { username, display_name: registration.student_display_name, account_type: "participant" }
+        });
+        if (authCreateError || !authCreated.user) return reply({ error: "Participant account creation failed; payment remains pending verification." }, 422, origin);
+        const { error: accountInsertError } = await admin.schema("abacus").from("login_accounts").insert({
+          user_id: authCreated.user.id, username, display_name: registration.student_display_name,
+          account_type: "participant", created_by: user.id, is_active: true
+        });
+        if (accountInsertError) {
+          await admin.auth.admin.deleteUser(authCreated.user.id);
+          return reply({ error: "Participant account setup failed; partial account was rolled back and payment remains pending." }, 500, origin);
+        }
+        const { data: registrationUpdate, error: registrationUpdateError } = await admin.schema("abacus").from("registrations")
+          .update({ student_user_id: authCreated.user.id, batch_no: chosenBatch, updated_at: new Date().toISOString() })
+          .eq("id", registration.id).is("student_user_id", null).select("id").maybeSingle();
+        if (registrationUpdateError || !registrationUpdate) {
+          await admin.schema("abacus").from("login_accounts").delete().eq("user_id", authCreated.user.id);
+          await admin.auth.admin.deleteUser(authCreated.user.id);
+          return reply({ error: "Participant account could not be linked; account was rolled back and payment remains pending." }, 500, origin);
+        }
+        createdParticipant = { id: authCreated.user.id, username, password, name: registration.student_display_name, phone: guardian?.whatsapp_phone ?? null };
+      }
+    }
+
     const now = new Date().toISOString();
     const patch = decision === "verified"
       ? { status: "verified", verified_by: user.id, verified_at: now, admin_note: note || null }
@@ -336,16 +392,32 @@ Deno.serve(async req => {
     const { data: updated, error: updateError } = await admin.schema("abacus").from("registration_payments")
       .update(patch).eq("id", paymentId).eq("status", "pending")
       .select("id,registration_id,payment_stage,amount_inr,status,verified_by,verified_at,admin_note").maybeSingle();
-    if (updateError) return reply({ error: "Could not save the payment review" }, 422, origin);
-    if (!updated) return reply({ error: "Payment was reviewed by another admin. Refresh the list." }, 409, origin);
+    if (updateError || !updated) {
+      if (createdParticipant) {
+        await admin.schema("abacus").from("registrations").update({ student_user_id: null, batch_no: null }).eq("id", current.registration_id).eq("student_user_id", createdParticipant.id);
+        await admin.schema("abacus").from("login_accounts").delete().eq("user_id", createdParticipant.id);
+        await admin.auth.admin.deleteUser(createdParticipant.id);
+      }
+      return reply({ error: "Could not save the payment review. Any newly created Participant account was rolled back." }, 422, origin);
+    }
     const { error: auditError } = await admin.schema("abacus").from("audit_events").insert({
       actor_user_id: user.id, actor_kind: "staff",
       action: decision === "verified" ? "registration_payment_verified" : "registration_payment_rejected",
       entity_type: "registration_payment", entity_id: paymentId,
-      metadata: { registration_id: current.registration_id, payment_stage: current.payment_stage, amount_inr: current.amount_inr, provider_reference: current.provider_reference, admin_note: note || null }
+      metadata: { registration_id: current.registration_id, payment_stage: current.payment_stage, amount_inr: current.amount_inr, provider_reference: current.provider_reference, admin_note: note || null, participant_account_created: !!createdParticipant }
     });
     if (auditError) return reply({ error: "Payment status was updated, but the audit record could not be saved. Contact the super admin." }, 500, origin);
-    return reply({ ok: true, result: updated, message: decision === "verified" ? "Payment verified successfully." : "Payment rejected. The participant must contact support before resubmitting." }, 200, origin);
+    const credentialLink = createdParticipant ? whatsappCredentialLink(createdParticipant.phone, createdParticipant.name, createdParticipant.username, createdParticipant.password) : null;
+    return reply({
+      ok: true, result: updated,
+      participant_account_created: !!createdParticipant,
+      participant_username: createdParticipant?.username ?? null,
+      participant_batch_no: createdParticipant ? (await admin.schema("abacus").from("registrations").select("batch_no").eq("id", current.registration_id).single()).data?.batch_no ?? null : null,
+      guardian_whatsapp_credentials_link: credentialLink,
+      message: decision === "verified"
+        ? (createdParticipant ? "Payment verified. Participant account created and batch allocated. Send the credentials to the Guardian through WhatsApp." : "Payment verified successfully.")
+        : "Payment rejected. The Guardian must contact support before resubmitting."
+    }, 200, origin);
   }
 
   if (action === "list_registration_support_leads") {
