@@ -453,8 +453,17 @@ function AdminConsole() {
       setWhatsappLink(data?.result?.whatsapp_link ?? "");
       setMessage(data?.result?.message ?? "Password reset.");
     } else if (action === "save_account_contact") {
-      setMessage(`${item.username}: WhatsApp number saved.`);
-      await loadUserAccounts();
+      const saved = data?.result;
+      if (!saved?.user_id && !saved?.username) {
+        setError("Save was not confirmed by the server. Please try again.");
+        return;
+      }
+      setUserAccounts(current => current.map(account => account.user_id === item.user_id
+        ? { ...account, display_name: saved.display_name, whatsapp_phone: saved.whatsapp_phone }
+        : account));
+      setContactNames(current => ({ ...current, [item.user_id]: saved.display_name }));
+      setContactPhones(current => ({ ...current, [item.user_id]: saved.whatsapp_phone }));
+      setMessage(`${item.username}: name and WhatsApp number saved successfully.`);
     } else {
       setMessage(`${item.username}: account ${data?.result?.is_active ? "activated" : "deactivated"}.`);
       await loadUserAccounts();
