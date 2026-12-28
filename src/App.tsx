@@ -283,7 +283,7 @@ function RegisterInfo() {
   useEffect(() => { const timer = window.setInterval(() => setPaymentClock(Date.now()), 15000); return () => window.clearInterval(timer); }, []);
   const prebookingPayment = registrationStatus?.payments.find(p => p.payment_stage === "prebooking");
   const balancePayment = registrationStatus?.payments.find(p => p.payment_stage === "balance");
-  const balanceUnlocked = registrationStatus?.registration.eligibility_status === "approved" && prebookingPayment?.status === "verified";
+  const balanceUnlocked = registrationStatus?.registration.eligibility_status === "approved" && registrationStatus?.registration.registration_status === "confirmed" && prebookingPayment?.status === "verified";
   const paymentStage = balanceUnlocked ? "balance" : "prebooking";
   const paymentAmount = balanceUnlocked
     ? Number(registrationStatus?.competition.competition_fee_inr ?? 1198) - Number(registrationStatus?.competition.prebooking_fee_inr ?? 399)
