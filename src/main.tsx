@@ -7,18 +7,77 @@ import { useEffect, useState } from "react";
 function PwaInstallPrompt() {
   const [installEvent, setInstallEvent] = useState<any>(null);
   const [installed, setInstalled] = useState(false);
+  const [network, setNetwork] = useState<"online" | "offline" | "slow">(
+    navigator.onLine ? "online" : "offline"
+  );
+
   useEffect(() => {
     const onPrompt = (event: Event) => { event.preventDefault(); setInstallEvent(event); };
     const onInstalled = () => { setInstalled(true); setInstallEvent(null); };
+    const updateNetwork = () => {
+      if (!navigator.onLine) { setNetwork("offline"); return; }
+      const connection = (navigator as Navigator & { connection?: { effectiveType?: string; saveData?: boolean } }).connection;
+      setNetwork(connection?.saveData || connection?.effectiveType === "slow-2g" || connection?.effectiveType === "2g" ? "slow" : "online");
+    };
     window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("appinstalled", onInstalled);
-    if ("serviceWorker" in navigator) window.addEventListener("load", () => { void navigator.serviceWorker.register("/sw.js").catch(error => console.error("PWA service worker registration failed", error)); }, { once: true });
-    return () => { window.removeEventListener("beforeinstallprompt", onPrompt); window.removeEventListener("appinstalled", onInstalled); };
-  }, []);
-  if (!installEvent || installed) return null;
-  return <aside className="pwa-install-prompt" aria-label="Install VATTAMS app"><span><strong>Install VATTAMS App</strong><small>Quick access from your home screen</small></span><button onClick={async () => { await installEvent.prompt(); setInstallEvent(null); }}>Install</button></aside>;
-}
+    window.addEventListener("online", updateNetwork);
+    window.addEventListener("offline", updateNetwork);
+    const connection = (navigator as Navigator & { connection?: EventTarget }).connection;
+    connection?.addEventListener("change", updateNetwork);
 
+    let refreshing = false;
+    const onControllerChange = () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    };
+
+    let registration: ServiceWorkerRegistration | undefined;
+    const registerWorker = async () => {
+      if (!("serviceWorker" in navigator)) return;
+      try {
+        registration = await navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" });
+        navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
+        if (registration.waiting) registration.waiting.postMessage({ type: "SKIP_WAITING" });
+        const checkForUpdate = () => { if (document.visibilityState === "visible") void registration?.update(); };
+        window.addEventListener("focus", checkForUpdate);
+        document.addEventListener("visibilitychange", checkForUpdate);
+        window.setInterval(() => { if (document.visibilityState === "visible") void registration?.update(); }, 6 * 60 * 60 * 1000);
+      } catch (error) {
+        console.error("PWA service worker registration failed", error);
+      }
+    };
+    if (document.readyState === "complete") void registerWorker();
+    else window.addEventListener("load", () => { void registerWorker(); }, { once: true });
+
+    updateNetwork();
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
+      window.removeEventListener("online", updateNetwork);
+      window.removeEventListener("offline", updateNetwork);
+      connection?.removeEventListener("change", updateNetwork);
+      navigator.serviceWorker?.removeEventListener("controllerchange", onControllerChange);
+    };
+  }, []);
+
+  return (
+    <>
+      {network !== "online" && (
+        <aside role="status" aria-live="polite" className="network-status-banner">
+          {network === "offline" ? "You are offline · reconnect to continue safely" : "Low data connection · loading may take longer"}
+        </aside>
+      )}
+      {installEvent && !installed && (
+        <aside className="pwa-install-prompt" aria-label="Install VATTAMS app">
+          <span><strong>Install VATTAMS App</strong><small>Quick access from your home screen</small></span>
+          <button onClick={async () => { await installEvent.prompt(); setInstallEvent(null); }}>Install</button>
+        </aside>
+      )}
+    </>
+  );
+}
 
 class AppErrorBoundary extends React.Component<
   React.PropsWithChildren,
