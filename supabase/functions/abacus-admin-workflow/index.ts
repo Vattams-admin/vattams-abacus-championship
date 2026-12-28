@@ -123,10 +123,102 @@ Deno.serve(async req => {
   if (roleError) return reply({ error: "Unable to verify staff authorization" }, 500, origin);
   const action = body.action;
   if (action === "check_access") {
-    const allowed = ["super_admin", "competition_admin", "reviewer"].includes(role);
+    const allowed = ["super_admin", "competition_admin", "reviewer", "account_creator"].includes(role);
     return reply({ ok: true, authorized: Boolean(allowed), role: allowed ? role : null, username: account.username }, 200, origin);
   }
-  if (!role || !["super_admin", "competition_admin", "reviewer"].includes(role)) return reply({ error: "Staff authorization required" }, 403, origin);
+  if (!role || !["super_admin", "competition_admin", "reviewer", "account_creator"].includes(role)) return reply({ error: "Staff authorization required" }, 403, origin);
+
+
+  if (action === "create_pending_account") {
+    if (role !== "account_creator") return reply({ error: "Only an account creator can submit staff or participant requests" }, 403, origin);
+    const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "";
+    const type = typeof body.account_type === "string" ? body.account_type : "";
+    const phone = normalizeWhatsapp(body.whatsapp_phone);
+    if (!validUsername(username) || !["staff", "participant"].includes(type) || !phone) {
+      return reply({ error: "Enter a valid username, Staff or Participant type, and WhatsApp number." }, 400, origin);
+    }
+    const { data: existing } = await admin.schema("abacus").from("login_accounts").select("user_id").eq("username", username).maybeSingle();
+    if (existing) return reply({ error: "That username is already in use. Choose another username." }, 409, origin);
+    const { data: duplicate } = await admin.schema("abacus").from("pending_accounts").select("id").eq("username", username).eq("status", "pending").maybeSingle();
+    if (duplicate) return reply({ error: "A request for that username is already pending." }, 409, origin);
+    const { data, error } = await admin.schema("abacus").from("pending_accounts").insert({
+      username, account_type: type, whatsapp_phone: phone, created_by: user.id
+    }).select("id,username,account_type,whatsapp_phone,status,created_at").single();
+    if (error || !data) return reply({ error: "Could not save the account request." }, 422, origin);
+    return reply({ ok: true, result: data, message: "Request submitted. A Super Admin must approve it before login credentials are created." }, 200, origin);
+  }
+
+  if (action === "list_pending_accounts") {
+    if (role !== "super_admin") return reply({ error: "Only super admin can view pending account requests" }, 403, origin);
+    const { data, error } = await admin.schema("abacus").from("pending_accounts")
+      .select("id,username,account_type,whatsapp_phone,created_by,created_at,status")
+      .eq("status", "pending").order("created_at", { ascending: true }).limit(200);
+    if (error) return reply({ error: "Unable to load pending account requests" }, 500, origin);
+    return reply({ ok: true, result: data ?? [] }, 200, origin);
+  }
+
+  if (action === "approve_pending_account") {
+    if (role !== "super_admin") return reply({ error: "Only super admin can approve account requests" }, 403, origin);
+    const pendingId = typeof body.pending_id === "string" ? body.pending_id : "";
+    if (!pendingId) return reply({ error: "Pending request ID is required" }, 400, origin);
+    const { data: pending, error: pendingError } = await admin.schema("abacus").from("pending_accounts")
+      .select("id,username,account_type,whatsapp_phone,status,created_by")
+      .eq("id", pendingId).maybeSingle();
+    if (pendingError || !pending) return reply({ error: "Pending account request not found" }, 404, origin);
+    if (pending.status !== "pending") return reply({ error: "This request has already been processed" }, 409, origin);
+    const { data: existing } = await admin.schema("abacus").from("login_accounts").select("user_id").eq("username", pending.username).maybeSingle();
+    if (existing) return reply({ error: "Username is already in use. Reject this request and ask the creator to submit a different username." }, 409, origin);
+    const temporaryPassword = makeTemporaryPassword();
+    const { data: created, error: createError } = await admin.auth.admin.createUser({
+      email: emailFor(pending.username), password: temporaryPassword, email_confirm: true,
+      user_metadata: { username: pending.username, account_type: pending.account_type }
+    });
+    if (createError || !created.user) return reply({ error: createError?.message ?? "Account creation failed" }, 422, origin);
+    const { error: mapError } = await admin.schema("abacus").from("login_accounts").insert({
+      user_id: created.user.id, username: pending.username, account_type: pending.account_type,
+      whatsapp_phone: pending.whatsapp_phone, created_by: pending.created_by, is_active: true
+    });
+    if (mapError) {
+      await admin.auth.admin.deleteUser(created.user.id);
+      return reply({ error: "Account setup failed; the partial Auth account was removed." }, 500, origin);
+    }
+    if (pending.account_type === "staff") {
+      const { error: staffRoleError } = await admin.schema("abacus").from("staff_roles").insert({
+        user_id: created.user.id, role: "support", granted_by: user.id
+      });
+      if (staffRoleError) {
+        await admin.schema("abacus").from("login_accounts").delete().eq("user_id", created.user.id);
+        await admin.auth.admin.deleteUser(created.user.id);
+        return reply({ error: "Staff role setup failed; the partial account was removed." }, 500, origin);
+      }
+    }
+    const { error: updateError } = await admin.schema("abacus").from("pending_accounts")
+      .update({ status: "approved", approved_by: user.id, approved_at: new Date().toISOString() })
+      .eq("id", pendingId).eq("status", "pending");
+    if (updateError) {
+      await admin.schema("abacus").from("staff_roles").delete().eq("user_id", created.user.id);
+      await admin.schema("abacus").from("login_accounts").delete().eq("user_id", created.user.id);
+      await admin.auth.admin.deleteUser(created.user.id);
+      return reply({ error: "Could not finalize approval; the new account was rolled back." }, 500, origin);
+    }
+    return reply({ ok: true, result: {
+      username: pending.username, account_type: pending.account_type, temporary_password: temporaryPassword,
+      whatsapp_phone: pending.whatsapp_phone,
+      whatsapp_link: whatsappCredentialLink(pending.whatsapp_phone, pending.username, pending.username, temporaryPassword),
+      message: "Approved. Copy or send the generated credentials securely."
+    } }, 200, origin);
+  }
+
+  if (action === "reject_pending_account") {
+    if (role !== "super_admin") return reply({ error: "Only super admin can reject account requests" }, 403, origin);
+    const pendingId = typeof body.pending_id === "string" ? body.pending_id : "";
+    if (!pendingId) return reply({ error: "Pending request ID is required" }, 400, origin);
+    const { data, error } = await admin.schema("abacus").from("pending_accounts")
+      .update({ status: "rejected", approved_by: user.id, approved_at: new Date().toISOString() })
+      .eq("id", pendingId).eq("status", "pending").select("id,username,status").maybeSingle();
+    if (error || !data) return reply({ error: "Request not found or already processed" }, 409, origin);
+    return reply({ ok: true, result: data, message: "Account request rejected." }, 200, origin);
+  }
 
   if (action === "create_account") {
     if (role !== "super_admin") return reply({ error: "Only super admin can create accounts" }, 403, origin);
@@ -222,6 +314,7 @@ Deno.serve(async req => {
     return reply({ ok: true, result: data }, 200, origin);
   }
   if (action === "review_registration") {
+    if (!["super_admin", "competition_admin", "reviewer"].includes(role)) return reply({ error: "Registration review permission required" }, 403, origin);
     const id = body.registration_id, decision = body.decision, note = body.note;
     if (typeof id !== "string" || !["approved", "rejected", "needs_information"].includes(String(decision)) || (note !== undefined && typeof note !== "string")) return reply({ error: "Invalid eligibility review payload" }, 400, origin);
     const { data, error } = await admin.schema("abacus").rpc("admin_review_registration", { p_registration_id: id, p_actor_user_id: user.id, p_decision: decision, p_note: typeof note === "string" ? note.slice(0, 1000) : null });
