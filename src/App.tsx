@@ -1703,7 +1703,7 @@ function ExamQuestionCard({ item, answer, waiting, disabled, onAnswer }: {
 
 
 type PracticeQuestion = { question_id: string; sequence_no: number; question: { question?: string; options?: string[] } };
-type DailyPracticeSession = { attempt_id: string; practice_date: string; status: string; questions: PracticeQuestion[] };
+type DailyPracticeSession = { attempt_id: string; practice_date: string; status: string; score?: number | null; total_marks?: number; saved_answers?: Record<string, string>; questions: PracticeQuestion[] };
 function StudentDailyPractice({ competitionId }: { competitionId: string }) {
   const [practice, setPractice] = useState<DailyPracticeSession | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -1735,8 +1735,10 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
     try {
       const value = await call("start_daily_practice", { competition_id: competitionId });
       if (!value?.attempt_id || !Array.isArray(value.questions) || value.questions.length !== 10) throw new Error("Today's practice set is not ready. Please contact the competition team.");
-      setPractice(value as DailyPracticeSession);
-      setAnswers({});
+      const session = value as DailyPracticeSession;
+      setPractice(session);
+      setAnswers(session.saved_answers ?? {});
+      if (session.status === "submitted") setResult({ score: Number(session.score ?? 0), total_marks: Number(session.total_marks ?? 10) });
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to start today's practice."); }
     finally { setBusy(false); }
   }
