@@ -454,6 +454,19 @@ Deno.serve(async req => {
     if (error) return reply({ error: error.message }, 422, origin);
     return reply({ ok: true, result: data }, 200, origin);
   }
+  if (action === "list_eligibility_candidates") {
+    if (!["super_admin", "competition_admin", "reviewer"].includes(role)) return reply({ error: "Registration review permission required" }, 403, origin);
+    const { data, error } = await admin.schema("abacus").from("registrations")
+      .select("id,student_display_name,public_registration_id,date_of_birth,eligibility_status,registration_status,batch_no,registration_payments!inner(status,payment_stage)")
+      .eq("competition_id", "0e9bd1aa-9380-41e7-81fb-94b094448a72")
+      .eq("registration_payments.status", "verified")
+      .eq("registration_payments.payment_stage", "prebooking")
+      .neq("eligibility_status", "approved")
+      .order("created_at", { ascending: true }).limit(500);
+    if (error) return reply({ error: "Unable to load verified-payment eligibility candidates: " + error.message }, 500, origin);
+    return reply({ ok: true, result: data ?? [] }, 200, origin);
+  }
+
   if (action === "review_registration") {
     if (!["super_admin", "competition_admin", "reviewer"].includes(role)) return reply({ error: "Registration review permission required" }, 403, origin);
     const id = body.registration_id, decision = body.decision, note = body.note;
