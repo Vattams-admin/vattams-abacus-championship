@@ -257,7 +257,7 @@ function RegisterInfo() {
           date_of_birth: dob
         }
       });
-      if (invokeError || data?.error) setError(invokeError?.message ?? data.error);
+      if (invokeError || data?.error) setError(t("consentFailed"));
       else if (typeof data?.registration_id !== "string") setError(t("noRegistrationRef"));
       else {
         setMessage(t("consentRecorded"));
@@ -353,7 +353,7 @@ function RegisterInfo() {
           });
           if (paymentInvokeError || data?.error) setPaymentError(t("paymentFailed"));
           else if (!data?.ok) setPaymentError(t("paymentSaveFailed"));
-          else { setPaymentMessage(data.message ?? t("paymentSaved")); setUpiReference(""); }
+          else { setPaymentMessage(t("paymentSaved")); setUpiReference(""); }
         } catch (e) {
           setPaymentError(t("paymentFailed"));
         } finally {
