@@ -305,6 +305,49 @@ Deno.serve(async req => {
     return reply({ ok: true, result: data }, 200, origin);
   }
 
+  if (action === "list_pending_registration_payments") {
+    if (!["super_admin", "competition_admin"].includes(role)) return reply({ error: "Only Super Admin or Competition Admin can review payments" }, 403, origin);
+    const { data, error } = await admin.schema("abacus").from("registration_payments")
+      .select("id,registration_id,payment_stage,amount_inr,provider_reference,status,submitted_at,registrations!inner(student_display_name,date_of_birth,batch_no)")
+      .eq("competition_id", "0e9bd1aa-9380-41e7-81fb-94b094448a72")
+      .eq("status", "pending").order("submitted_at", { ascending: true }).limit(300);
+    if (error) return reply({ error: "Unable to load pending payment submissions" }, 500, origin);
+    return reply({ ok: true, result: data ?? [] }, 200, origin);
+  }
+
+  if (action === "review_registration_payment") {
+    if (!["super_admin", "competition_admin"].includes(role)) return reply({ error: "Only Super Admin or Competition Admin can verify payments" }, 403, origin);
+    const paymentId = typeof body.payment_id === "string" ? body.payment_id : "";
+    const decision = body.decision;
+    const note = typeof body.note === "string" ? body.note.trim().slice(0, 500) : "";
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(paymentId) || !["verified", "rejected"].includes(String(decision))) {
+      return reply({ error: "A valid payment ID and verify/reject decision are required" }, 400, origin);
+    }
+    const { data: current, error: currentError } = await admin.schema("abacus").from("registration_payments")
+      .select("id,registration_id,competition_id,payment_stage,amount_inr,provider_reference,status")
+      .eq("id", paymentId).maybeSingle();
+    if (currentError || !current) return reply({ error: "Payment submission not found" }, 404, origin);
+    if (current.competition_id !== "0e9bd1aa-9380-41e7-81fb-94b094448a72") return reply({ error: "This payment does not belong to R2" }, 409, origin);
+    if (current.status !== "pending") return reply({ error: "This payment has already been reviewed" }, 409, origin);
+    const now = new Date().toISOString();
+    const patch = decision === "verified"
+      ? { status: "verified", verified_by: user.id, verified_at: now, admin_note: note || null }
+      : { status: "rejected", admin_note: note || "Payment reference could not be verified." };
+    const { data: updated, error: updateError } = await admin.schema("abacus").from("registration_payments")
+      .update(patch).eq("id", paymentId).eq("status", "pending")
+      .select("id,registration_id,payment_stage,amount_inr,status,verified_by,verified_at,admin_note").maybeSingle();
+    if (updateError) return reply({ error: "Could not save the payment review" }, 422, origin);
+    if (!updated) return reply({ error: "Payment was reviewed by another admin. Refresh the list." }, 409, origin);
+    const { error: auditError } = await admin.schema("abacus").from("audit_events").insert({
+      actor_user_id: user.id, actor_kind: "staff",
+      action: decision === "verified" ? "registration_payment_verified" : "registration_payment_rejected",
+      entity_type: "registration_payment", entity_id: paymentId,
+      metadata: { registration_id: current.registration_id, payment_stage: current.payment_stage, amount_inr: current.amount_inr, provider_reference: current.provider_reference, admin_note: note || null }
+    });
+    if (auditError) return reply({ error: "Payment status was updated, but the audit record could not be saved. Contact the super admin." }, 500, origin);
+    return reply({ ok: true, result: updated, message: decision === "verified" ? "Payment verified successfully." : "Payment rejected. The participant must contact support before resubmitting." }, 200, origin);
+  }
+
   if (action === "list_registration_support_leads") {
     if (!["super_admin", "competition_admin", "reviewer", "support"].includes(role)) return reply({ error: "Support lead access denied" }, 403, origin);
     const { data, error } = await admin.schema("abacus").from("registration_support_leads")
