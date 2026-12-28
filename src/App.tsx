@@ -423,8 +423,22 @@ function AdminConsole() {
   }
   async function createKarthika(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    await callAdmin("create_account_creator", { username: "karthika", password: creatorPassword });
-    setCreatorPassword("");
+    if (!supabase) return;
+    setBusy(true); setError(""); setMessage(""); setWhatsappLink("");
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
+    const bytes = new Uint8Array(22); crypto.getRandomValues(bytes);
+    const password = Array.from(bytes, b => alphabet[b % alphabet.length]).join("");
+    const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", {
+      body: { action: "create_account_creator", username: "karthika", password }
+    });
+    setBusy(false);
+    if (invokeError) setError(invokeError.message);
+    else if (data?.error) setError(data.error);
+    else {
+      const messageText = "VATTAMS Abacus Staff Account\nUsername: karthika\nPassword: " + password + "\nLogin: https://abacus.vattams.net\nPermission: Create Staff and Participant accounts only. All new accounts require main Admin approval.";
+      setWhatsappLink("https://wa.me/919786211982?text=" + encodeURIComponent(messageText));
+      setMessage("Karthika account created. Send her login credentials using WhatsApp.");
+    }
   }
   async function submitPendingAccount(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -524,8 +538,7 @@ function AdminConsole() {
       <form className="auth-form" onSubmit={createKarthika}>
         <h3>Create Karthika · Account Creator</h3>
         <label htmlFor="karthika-username">Username</label><input id="karthika-username" value="karthika" readOnly />
-        <label htmlFor="karthika-password">Temporary password (12+ characters)</label>
-        <input id="karthika-password" type="password" minLength={12} required value={creatorPassword} onChange={e => setCreatorPassword(e.target.value)} />
+        <p className="form-note">A strong temporary password will be generated automatically and shared through WhatsApp after account creation.</p>
         <button className="primary" type="submit" disabled={busy}>{busy ? "Creating…" : "Create Karthika account"}</button>
         <p className="form-note">Only Staff and Participant account requests. No approval, configuration, or answer-key permissions.</p>
       </form>
