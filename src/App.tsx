@@ -1580,7 +1580,7 @@ function PracticeCenter() {
     <div className="practice-video-library">
       <div><p className="eyebrow">VIDEO LEARNING</p><h3>Practice & Learning Videos</h3></div>
       {videoLoading ? <p className="form-note">Loading videos…</p> : videoError ? <p className="form-error">{videoError}</p> : videos.length === 0 ? <p className="form-note">புதிய learning videos விரைவில் இங்கே வரும்.</p> :
-        <div className="practice-video-grid">{videos.map(video => <article className="practice-video-card" key={video.id}><video controls preload="metadata" playsInline src={video.signed_url}>Your browser does not support video playback.</video><h4>{video.title}</h4>{video.description && <p>{video.description}</p>}</article>)}</div>}
+        <div className="practice-video-grid">{videos.map(video => <article className="practice-video-card" key={video.id}><video controls preload="metadata" playsInline src={video.signed_url}>Your browser does not support video playback.</video><h4>{video.title}</h4>{video.description && <p>{video.description}</p>}</article>)}</div></>}
     </div>
   </section>;
 }
