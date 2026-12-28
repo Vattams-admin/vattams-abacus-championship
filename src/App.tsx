@@ -1843,7 +1843,16 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
         <div className="learning-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={10} aria-valuenow={answeredCount}><i style={{width:progressPercent+"%"}}/></div>
       </section>
       {!result && remainingSeconds !== null && <p className="practice-timer" role="timer" aria-live="off">Time remaining: {String(Math.floor(remainingSeconds / 60)).padStart(2, "0")}:{String(remainingSeconds % 60).padStart(2, "0")}</p>}
-      {practice.questions.map(q => <article className="exam-question" key={q.question_id}>
+      {!result && <nav className="daily-question-nav" aria-label="Question navigator">
+        <strong>Jump to question</strong>
+        <div>{practice.questions.map(q => <button key={q.question_id} type="button"
+          className={answers[q.question_id] ? "daily-question-nav-item answered" : "daily-question-nav-item"}
+          aria-label={"Go to question "+q.sequence_no+(answers[q.question_id] ? ", answered" : ", unanswered")}
+          onClick={() => document.getElementById("daily-question-"+q.question_id)?.scrollIntoView({behavior:"smooth",block:"center"})}>
+          {q.sequence_no}{answers[q.question_id] ? " ✓" : ""}
+        </button>)}</div>
+      </nav>}
+      {practice.questions.map(q => <article id={"daily-question-"+q.question_id} className="exam-question" key={q.question_id}>
         <div className="question-heading"><span>QUESTION {q.sequence_no}</span></div>
         <p className="question-prompt">{q.question?.question ?? "Question unavailable"}</p>
         <fieldset className="exam-options" disabled={busy || Boolean(result) || remainingSeconds === 0}>
