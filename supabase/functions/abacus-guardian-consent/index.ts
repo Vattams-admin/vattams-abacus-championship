@@ -1,6 +1,11 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-const allowedOrigins = (Deno.env.get("ABACUS_ALLOWED_ORIGINS") ?? "https://vattams-abacus-championship.pages.dev").split(",").map((v) => v.trim()).filter(Boolean);
-const isAllowedOrigin = (origin: string) => allowedOrigins.includes(origin) || origin === "https://abacus.vattams.net";
+const allowedOrigins = new Set(["https://abacus.vattams.net", ...(Deno.env.get("ABACUS_ALLOWED_ORIGINS") ?? "").split(",").map(v => v.trim()).filter(Boolean)]);
+const isAllowedOrigin = (origin: string) => {
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === "https:" && parsed.origin === origin && allowedOrigins.has(origin);
+  } catch { return false; }
+};
 function corsHeaders(origin: string) {
   return {
     "Access-Control-Allow-Origin": origin,
