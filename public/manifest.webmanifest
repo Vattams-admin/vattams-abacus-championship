@@ -1,13 +1,16 @@
 {
+  "id": "/",
   "name": "VATTAMS International Abacus Competition",
   "short_name": "VATTAMS Abacus",
-  "description": "Official VATTAMS International Abacus Competition portal",
+  "description": "Official VATTAMS International Abacus Competition portal for participants across India.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#0b1220",
   "theme_color": "#101827",
   "orientation": "portrait-primary",
+  "categories": ["education", "learning"],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "/icons/icon.svg",
