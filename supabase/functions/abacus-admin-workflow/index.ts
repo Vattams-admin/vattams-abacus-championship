@@ -134,7 +134,7 @@ Deno.serve(async req => {
     const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "";
     const type = typeof body.account_type === "string" ? body.account_type : "";
     const phone = normalizeWhatsapp(body.whatsapp_phone);
-    if (type === "participant") return reply({ error: "Participant accounts are created automatically only after Guardian pre-booking payment is verified." }, 403, origin);
+    if (["participant", "student"].includes(type)) return reply({ error: "Student / Participant accounts are created automatically only after Guardian pre-booking payment is verified." }, 403, origin);
     if (!validUsername(username) || !["staff", "participant"].includes(type) || !phone) {
       return reply({ error: "Enter a valid username, Staff or Participant type, and WhatsApp number." }, 400, origin);
     }
