@@ -301,3 +301,8 @@ button,a{font:inherit}.shell{max-width:1180px;margin:auto;padding:0 30px}.topbar
 .question-bank-item>div strong{font-size:14px;line-height:1.6}
 .question-bank-item ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 22px;margin:10px 0 0;padding-left:22px;font-size:12px}
 @media(max-width:600px){.insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.insight-columns,.insight-expense-form{grid-template-columns:1fr}.admin-insights-head{align-items:center}.question-bank-item>div{display:block}.question-bank-item small{margin-top:5px}}
+
+
+/* PWA connectivity feedback */
+.network-status-banner{position:fixed;z-index:10000;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);padding:11px 16px;border:1px solid #e3bd6d88;border-radius:12px;background:#17243aee;color:#f6d990;box-shadow:0 12px 35px #0008;text-align:center;font-size:12px;font-weight:700;backdrop-filter:blur(14px)}
+@media(max-width:480px){.network-status-banner{top:7px;font-size:11px;padding:10px 12px}}
