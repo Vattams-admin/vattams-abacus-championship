@@ -245,6 +245,7 @@ function RegisterInfo() {
   const [paymentError, setPaymentError] = useState("");
   const [registrationStatus, setRegistrationStatus] = useState<{
     registration: { batch_no: number | null; eligibility_status: string; registration_status: string };
+    competition: { prebooking_fee_inr: number; competition_fee_inr: number };
     payments: Array<{ payment_stage: string; amount_inr: number; status: string; submitted_at: string }>;
   } | null>(null);
   const [statusLoading, setStatusLoading] = useState(false);
@@ -284,7 +285,9 @@ function RegisterInfo() {
   const balancePayment = registrationStatus?.payments.find(p => p.payment_stage === "balance");
   const balanceUnlocked = registrationStatus?.registration.eligibility_status === "approved" && prebookingPayment?.status === "verified";
   const paymentStage = balanceUnlocked ? "balance" : "prebooking";
-  const paymentAmount = balanceUnlocked ? 499 : 400;
+  const paymentAmount = balanceUnlocked
+    ? Number(registrationStatus?.competition.competition_fee_inr ?? 1198) - Number(registrationStatus?.competition.prebooking_fee_inr ?? 399)
+    : Number(registrationStatus?.competition.prebooking_fee_inr ?? 399);
   const activeStagePayment = balanceUnlocked ? balancePayment : prebookingPayment;
   const canSubmitPayment = !activeStagePayment || activeStagePayment.status === "rejected";
   const upiLink = paymentRegistrationId ? "upi://pay?pa=karthika.abl%40oksbi&pn=VATTAMS%20International%20Abacus%20Competition&am=" + paymentAmount + "&cu=INR&tn=" + encodeURIComponent((paymentStage === "balance" ? "R2 Balance " : "R2 Prebooking ") + paymentRegistrationId) : "";
