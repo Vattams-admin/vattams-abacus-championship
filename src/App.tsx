@@ -361,17 +361,35 @@ function AdminConsole() {
 
   async function bootstrapAdmin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!supabase) return;
+    if (!supabase) { setError("Supabase client is not configured in this build."); return; }
     setAuthBusy(true); setError(""); setMessage("");
+    const endpoint = "https://barghfaltgyopknnxmsv.supabase.co/functions/v1/abacus-admin-workflow";
     try {
-      const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", {
-        body: { action: "bootstrap_admin", bootstrap_secret: bootstrapSecret, username: bootstrapUsername.trim().toLowerCase(), password: bootstrapPassword }
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": "sb_publishable_XJ-psGSE_6M9LYCxmeMg0g_hIKp_0Jk",
+          "Authorization": "Bearer sb_publishable_XJ-psGSE_6M9LYCxmeMg0g_hIKp_0Jk"
+        },
+        body: JSON.stringify({
+          action: "bootstrap_admin",
+          bootstrap_secret: bootstrapSecret,
+          username: bootstrapUsername.trim().toLowerCase(),
+          password: bootstrapPassword
+        })
       });
-      if (invokeError) setError(invokeError.message);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) setError(data?.error || data?.message || `Setup request failed (HTTP ${response.status}).`);
       else if (data?.error) setError(data.error);
-      else { setMessage("First Admin created. Sign in below using the credentials you just created."); setBootstrapSecret(""); setBootstrapPassword(""); setSignInUsername(bootstrapUsername); }
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Initial setup failed."); }
-    finally { setAuthBusy(false); }
+      else {
+        setMessage("First Admin created. Sign in below using the credentials you just created.");
+        setBootstrapSecret(""); setBootstrapPassword(""); setSignInUsername(bootstrapUsername);
+      }
+    } catch (cause) {
+      const detail = cause instanceof Error ? cause.message : String(cause);
+      setError("Browser could not reach the setup service: " + detail + ". The browser blocked the request before it reached the server.");
+    } finally { setAuthBusy(false); }
   }
 
   async function staffSignOut() {
