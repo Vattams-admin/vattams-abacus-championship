@@ -279,7 +279,6 @@ function RegisterInfo() {
             <div className="consent-summary"><strong>Guardian consent summary</strong><p>I confirm that I am the parent or legal guardian of this participant. I authorise VATTAMS Abacus Beads Championship to process the participant details supplied for competition registration, age-group eligibility review, participant support and competition administration under the published competition rules and privacy notice.</p><small>Consent / rules version: {consentVersion || "Version is checked by the server"}</small></div><p className="form-note">Your signed-in email must exactly match the guardian email on the request. The full privacy notice and final consent wording must be published before public registration opens. A successful confirmation submits the entry for eligibility review; it does not grant exam access.</p>
           </form>
         )}
-        </>}
       </>
     )}
     {message && <p role="status" className="form-success">{message}{intentId && mode === "student" ? <><br /><strong>Request reference:</strong> <code>{intentId}</code><br /><strong>Consent version:</strong> {consentVersion}</> : null}</p>}
