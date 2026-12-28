@@ -358,3 +358,11 @@ img, video, canvas, svg { max-width: 100%; }
 .learning-progress-track{height:7px;overflow:hidden;border-radius:8px;background:#ffffff16}
 .learning-progress-track i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#b88a3e,#f2d58f)}
 @media(max-width:600px){.learning-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.learning-badge-grid{grid-template-columns:1fr}.learning-badge-grid article{grid-template-columns:26px 1fr auto}.learning-dashboard-head{align-items:center}}
+
+/* Thirty-day daily practice calendar */
+.practice-calendar{margin-top:18px;padding:13px;border:1px solid #ffffff1a;border-radius:12px;background:#ffffff05}
+.practice-calendar h4{margin:0 0 11px;color:#f1d48e;font:700 13px Manrope}
+.practice-calendar-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.practice-day{display:grid;place-items:center;aspect-ratio:1;min-width:0;border:1px solid #ffffff20;border-radius:6px;background:#ffffff08;color:#8794a8;font-size:11px}
+.practice-day.completed{border-color:#d7b66c88;background:#d7b66c24;color:#f5d991;font-weight:800}
+@media(max-width:420px){.practice-calendar-grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.practice-day{font-size:9px;border-radius:4px}}
