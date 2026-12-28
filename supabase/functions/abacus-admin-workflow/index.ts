@@ -173,7 +173,7 @@ Deno.serve(async req => {
     const temporaryPassword = makeTemporaryPassword();
     const { data: created, error: createError } = await admin.auth.admin.createUser({
       email: emailFor(pending.username), password: temporaryPassword, email_confirm: true,
-      user_metadata: { username: pending.username, account_type: pending.account_type }
+      user_metadata: { username: pending.username, account_type: pending.account_type, must_change_password: true }
     });
     if (createError || !created.user) return reply({ error: createError?.message ?? "Account creation failed" }, 422, origin);
     const { error: mapError } = await admin.schema("abacus").from("login_accounts").insert({
@@ -243,7 +243,7 @@ Deno.serve(async req => {
     }
     if (!username) return reply({ error: "Could not generate a unique username. Try again." }, 409, origin);
     const password = makeTemporaryPassword();
-    const { data: created, error: createError } = await admin.auth.admin.createUser({ email: emailFor(username), password, email_confirm: true, user_metadata: { username, display_name: displayName, account_type: type } });
+    const { data: created, error: createError } = await admin.auth.admin.createUser({ email: emailFor(username), password, email_confirm: true, user_metadata: { username, display_name: displayName, account_type: type, must_change_password: true } });
     if (createError || !created.user) return reply({ error: createError?.message ?? "Account creation failed" }, 422, origin);
     const { error: mapError } = await admin.schema("abacus").from("login_accounts").insert({ user_id: created.user.id, username, display_name: displayName, whatsapp_phone: phone, account_type: type, contact_email: type === "guardian" ? contactEmail : null, created_by: user.id, is_active: true });
     let roleInsertError: { message: string } | null = null;
@@ -366,7 +366,7 @@ Deno.serve(async req => {
         const password = makeTemporaryPassword();
         const { data: authCreated, error: authCreateError } = await admin.auth.admin.createUser({
           email: emailFor(username), password, email_confirm: true,
-          user_metadata: { username, display_name: registration.student_display_name, account_type: "participant" }
+          user_metadata: { username, display_name: registration.student_display_name, account_type: "participant", must_change_password: true }
         });
         if (authCreateError || !authCreated.user) return reply({ error: "Participant account creation failed; payment remains pending verification." }, 422, origin);
         const { error: accountInsertError } = await admin.schema("abacus").from("login_accounts").insert({
