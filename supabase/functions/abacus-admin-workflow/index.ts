@@ -288,7 +288,7 @@ Deno.serve(async req => {
     const { data: target, error: targetError } = await admin.schema("abacus").from("login_accounts").select("user_id,username,display_name,whatsapp_phone,is_active").eq("user_id", targetUserId).maybeSingle();
     if (targetError || !target) return reply({ error: "Account not found" }, 404, origin);
     if (!target.is_active) return reply({ error: "Activate the account before resetting its password" }, 409, origin);
-    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
     const random = new Uint8Array(24);
     crypto.getRandomValues(random);
     const temporaryPassword = Array.from(random, value => alphabet[value % alphabet.length]).join("");
