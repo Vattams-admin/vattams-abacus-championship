@@ -228,6 +228,7 @@ function RegisterInfo() {
   const [displayName, setDisplayName] = useState("");
   const [dob, setDob] = useState("");
   const [guardianEmail, setGuardianEmail] = useState("");
+  const [guardianWhatsappPhone, setGuardianWhatsappPhone] = useState("");
   const [intentId, setIntentId] = useState("");
   const [guardianToken, setGuardianToken] = useState("");
   const [guardianLink, setGuardianLink] = useState("");
@@ -343,6 +344,7 @@ function RegisterInfo() {
         body: {
           competition_slug: competitionSlug.trim(),
           guardian_email: guardianEmail.trim().toLowerCase(),
+          guardian_whatsapp_phone: guardianWhatsappPhone.replace(/\\D/g, ""),
           preferred_batch_no: Number(preferredBatchNo)
         }
       });
@@ -510,7 +512,9 @@ function RegisterInfo() {
             <input id="competition-slug" required maxLength={80} value={competitionSlug} onChange={e => setCompetitionSlug(e.target.value)} placeholder={t("officialCode")} />
             <label htmlFor="guardian-email">{t("guardianEmail")}</label>
             <input id="guardian-email" type="email" required maxLength={254} value={guardianEmail} onChange={e => setGuardianEmail(e.target.value)} placeholder="parent@example.com" />
-            <p className="form-note">இந்த email, Admin உருவாக்கிய Guardian account-இல் உள்ள contact email-உடன் சரியாகப் பொருந்த வேண்டும்.</p>
+            <p className="form-note">இந்த email Guardian account-இல் பயன்படுத்தப்படும். WhatsApp எண்ணும் பெற்றோர் வழங்கும் எண்ணாக இருக்க வேண்டும்.</p>
+            <label htmlFor="guardian-whatsapp">Parent / Guardian WhatsApp Number · பெற்றோர் WhatsApp எண்</label>
+            <input id="guardian-whatsapp" type="tel" inputMode="numeric" autoComplete="tel" required maxLength={10} minLength={10} pattern="[6-9][0-9]{9}" value={guardianWhatsappPhone} onChange={e => setGuardianWhatsappPhone(e.target.value.replace(/\\D/g, "").slice(0, 10))} placeholder="9876543210" />
             <label htmlFor="preferred-batch">{t("preferredBatchLabel")}</label>
             <select id="preferred-batch" required value={preferredBatchNo} onChange={e => setPreferredBatchNo(e.target.value)}>
               <option value="1">Batch 1 · 10:30 AM IST</option>
