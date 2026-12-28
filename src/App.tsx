@@ -525,13 +525,16 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
     if (newGuardianPassword !== confirmGuardianPassword) { setError("The new passwords do not match."); return; }
     setBusy(true); setError(""); setMessage("");
     try {
-      const { data: authData } = await supabase.auth.getUser();
-      const metadata = authData.user?.user_metadata ?? {};
+      const { data: authData, error: userError } = await supabase.auth.getUser();
+      if (userError) throw userError;
+      if (!authData.user) throw new Error("Your login session expired. Please sign in again.");
+      const metadata = authData.user.user_metadata ?? {};
       const { error: updateError } = await supabase.auth.updateUser({ password: newGuardianPassword, data: { ...metadata, must_change_password: false } });
       if (updateError) throw updateError;
       setMustChangePassword(false); setNewGuardianPassword(""); setConfirmGuardianPassword("");
       setMessage("Password changed successfully. Your account password has been updated.");
-      await loadDashboard();
+      // Do not keep the password button in a loading state while dashboard data refreshes.
+      void loadDashboard();
     } catch (e) { setError(e instanceof Error ? e.message : "Password could not be changed. Please retry."); }
     finally { setBusy(false); }
   }
