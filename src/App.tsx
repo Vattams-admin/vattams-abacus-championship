@@ -1844,6 +1844,15 @@ const learningLabels: Record<Language, Record<string,string>> = {
  ml:{journey:"നിങ്ങളുടെ പഠനയാത്ര",title:"വ്യക്തിഗത പഠന ഡാഷ്ബോർഡ്",subtitle:"ദൈനംദിന പരിശീലന ഫലങ്ങൾ · ഏറ്റവും പുതിയ 30 രേഖകൾ",refresh:"പുതുക്കുക",loading:"നിങ്ങളുടെ പുരോഗതി സുരക്ഷിതമായി ലോഡ് ചെയ്യുന്നു…",completed:"പൂർത്തിയാക്കിയ പരിശീലനങ്ങൾ",days:"പരിശീലന ദിവസങ്ങൾ",average:"ശരാശരി സ്കോർ",best:"മികച്ച സ്കോർ",milestones:"നേട്ടങ്ങളുടെ ഘട്ടങ്ങൾ",first:"ആദ്യ ചുവട്",firstDesc:"ആദ്യ ദൈനംദിന പരിശീലനം പൂർത്തിയാക്കുക",consistency:"തുടർച്ച",consistencyDesc:"5 ദിവസം പരിശീലിക്കുക",dedicated:"അർപ്പണബോധമുള്ള പഠിതാവ്",dedicatedDesc:"10 പരിശീലനങ്ങൾ പൂർത്തിയാക്കുക",perfect:"മികച്ച പരിശീലനം",perfectDesc:"100% സ്കോർ നേടുക",earned:"നേടി",progress:"പുരോഗതിയിൽ",history:"സമീപകാല പരിശീലന ചരിത്രം",empty:"ഇതുവരെ പരിശീലനം പൂർത്തിയാക്കിയിട്ടില്ല. ഇന്നത്തെ പരിശീലനം ആരംഭിക്കുക.",disclaimer:"ഇവ പഠന നേട്ടങ്ങൾ മാത്രമാണ്; ഔദ്യോഗിക മത്സര റാങ്കോ സർട്ടിഫിക്കറ്റ് യോഗ്യതയോ അല്ല.",guardianTitle:"വിദ്യാർത്ഥിയുടെ പഠന പുരോഗതി",guardianNote:"നിങ്ങളുടെ Guardian അക്കൗണ്ടുമായി ബന്ധിപ്പിച്ച വിദ്യാർത്ഥികളുടെ പുരോഗതി മാത്രം. ഇത് ഔദ്യോഗിക മത്സരഫലമല്ല.",recent:"സമീപകാല പരിശീലനം",noPractice:"ഇതുവരെ പരിശീലനം പൂർത്തിയാക്കിയിട്ടില്ല."}
 };
 
+const performanceInsightLabels: Record<Language, {title:string; improving:string; steady:string; focus:string; strong:string; insufficient:string}> = {
+ en:{title:"Performance insight",improving:"Your recent scores are improving. Keep daily practice going.",steady:"Your scores are steady. Improve accuracy before increasing speed.",focus:"Your recent scores show room to improve. Review methods and practise carefully.",strong:"Excellent consistency. Keep challenging yourself daily.",insufficient:"Complete at least 3 practices to unlock performance insights."},
+ ta:{title:"செயல்திறன் பார்வை",improving:"சமீபத்திய மதிப்பெண்கள் உயர்கின்றன. தினசரி பயிற்சியைத் தொடருங்கள்.",steady:"மதிப்பெண்கள் நிலையாக உள்ளன. வேகத்திற்கு முன் துல்லியத்தை மேம்படுத்துங்கள்.",focus:"மேம்படுத்த வாய்ப்பு உள்ளது. கணக்கிடும் முறைகளை மீண்டும் பயிற்சி செய்யுங்கள்.",strong:"சிறந்த தொடர்ச்சி. தினசரி பயிற்சியைத் தொடருங்கள்.",insufficient:"செயல்திறன் பார்வைக்கு குறைந்தது 3 பயிற்சிகளை முடிக்கவும்."},
+ hi:{title:"प्रदर्शन जानकारी",improving:"हाल के अंक बेहतर हो रहे हैं। दैनिक अभ्यास जारी रखें।",steady:"अंक स्थिर हैं। गति से पहले सटीकता सुधारें।",focus:"सुधार की गुंजाइश है। हल करने की विधियों का अभ्यास करें।",strong:"बहुत अच्छी निरंतरता। रोज़ अभ्यास जारी रखें।",insufficient:"प्रदर्शन जानकारी के लिए कम से कम 3 अभ्यास पूरे करें।"},
+ te:{title:"పనితీరు విశ్లేషణ",improving:"ఇటీవలి స్కోర్లు మెరుగవుతున్నాయి. రోజువారీ అభ్యాసం కొనసాగించండి.",steady:"స్కోర్లు స్థిరంగా ఉన్నాయి. వేగం కంటే ఖచ్చితత్వాన్ని మెరుగుపరచండి.",focus:"మెరుగుదలకు అవకాశం ఉంది. పరిష్కార పద్ధతులను అభ్యసించండి.",strong:"చాలా మంచి స్థిరత్వం. రోజువారీ అభ్యాసం కొనసాగించండి.",insufficient:"కనీసం 3 అభ్యాసాలు పూర్తి చేయండి."},
+ kn:{title:"ಕಾರ್ಯಕ್ಷಮತೆ ಒಳನೋಟ",improving:"ಇತ್ತೀಚಿನ ಅಂಕಗಳು ಸುಧಾರಿಸುತ್ತಿವೆ. ದೈನಂದಿನ ಅಭ್ಯಾಸ ಮುಂದುವರಿಸಿ.",steady:"ಅಂಕಗಳು ಸ್ಥಿರವಾಗಿವೆ. ವೇಗಕ್ಕಿಂತ ನಿಖರತೆಯನ್ನು ಸುಧಾರಿಸಿ.",focus:"ಸುಧಾರಣೆಗೆ ಅವಕಾಶವಿದೆ. ಪರಿಹಾರ ವಿಧಾನಗಳನ್ನು ಅಭ್ಯಾಸ ಮಾಡಿ.",strong:"ಅತ್ಯುತ್ತಮ ಸ್ಥಿರತೆ. ಪ್ರತಿದಿನ ಅಭ್ಯಾಸ ಮುಂದುವರಿಸಿ.",insufficient:"ಕನಿಷ್ಠ 3 ಅಭ್ಯಾಸಗಳನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ."},
+ ml:{title:"പ്രകടന അവലോകനം",improving:"സമീപകാല സ്കോറുകൾ മെച്ചപ്പെടുന്നു. ദിവസേന പരിശീലനം തുടരുക.",steady:"സ്കോറുകൾ സ്ഥിരമാണ്. വേഗത്തിന് മുമ്പ് കൃത്യത മെച്ചപ്പെടുത്തുക.",focus:"മെച്ചപ്പെടുത്താൻ അവസരമുണ്ട്. പരിഹാരരീതികൾ പരിശീലിക്കുക.",strong:"മികച്ച സ്ഥിരത. ദിവസേന പരിശീലനം തുടരുക.",insufficient:"കുറഞ്ഞത് 3 പരിശീലനങ്ങൾ പൂർത്തിയാക്കുക."}
+};
+
 function StudentLearningDashboard() {
   const { language } = useLanguage();
   const L = learningLabels[language];
@@ -1863,6 +1872,19 @@ function StudentLearningDashboard() {
     }
     void load();return ()=>{active=false;};
   },[refresh]);
+  const insight = (() => {
+    const records = progress?.recent ?? [];
+    const LInsight = performanceInsightLabels[language];
+    if (records.length < 3) return LInsight.insufficient;
+    const latest = records.slice(0, Math.min(5, records.length));
+    const previous = records.slice(latest.length, Math.min(latest.length * 2, records.length));
+    const average = (items: typeof records) => items.reduce((sum, item) => sum + Number(item.percent || 0), 0) / items.length;
+    const latestAverage = average(latest);
+    if (latestAverage >= 90) return LInsight.strong;
+    if (!previous.length) return latestAverage >= 70 ? LInsight.steady : LInsight.focus;
+    const change = latestAverage - average(previous);
+    return change >= 5 ? LInsight.improving : change <= -5 ? LInsight.focus : LInsight.steady;
+  })();
   const badges = progress ? [
     {name:L.first,description:L.firstDesc,earned:progress.completed_practices>=1},
     {name:L.consistency,description:L.consistencyDesc,earned:progress.practice_days>=5},
@@ -1878,6 +1900,7 @@ function StudentLearningDashboard() {
         <article><small>{L.average}</small><strong>{progress.average_percent}%</strong></article>
         <article><small>{L.best}</small><strong>{progress.best_score}/{progress.best_total}</strong></article>
       </div>
+      <article className="info-card learning-insight" aria-live="polite"><h4>{performanceInsightLabels[language].title}</h4><p>{insight}</p><small>Based on recent daily practice scores · not an official competition assessment.</small></article>
       <div className="learning-badges"><h4>{L.milestones}</h4><div className="learning-badge-grid">{badges.map(b=><article key={b.name} className={b.earned?"earned":""}><span aria-hidden="true">{b.earned?"★":"☆"}</span><div><strong>{b.name}</strong><small>{b.description}</small></div><b>{b.earned?L.earned:L.progress}</b></article>)}</div></div>
       <div className="learning-history"><h4>{L.history}</h4>{progress.recent.length?progress.recent.map((item,i)=><article key={item.date+"-"+i}><span>{item.date}</span><div className="learning-progress-track"><i style={{width:Math.max(0,Math.min(100,item.percent))+"%"}}/></div><strong>{item.score}/{item.total} · {item.percent}%</strong></article>):<p>{L.empty}</p>}</div>
       <p className="form-note">{L.disclaimer}</p>
