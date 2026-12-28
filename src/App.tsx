@@ -120,6 +120,9 @@ function RegisterInfo() {
   const [upiReference, setUpiReference] = useState("");
   const [paymentMessage, setPaymentMessage] = useState("");
   const [paymentError, setPaymentError] = useState("");
+  const paymentOpensAt = "2026-12-29T12:00:00+05:30";
+  const [paymentClock, setPaymentClock] = useState(Date.now());
+  useEffect(() => { const timer = window.setInterval(() => setPaymentClock(Date.now()), 15000); return () => window.clearInterval(timer); }, []);
   const upiLink = paymentRegistrationId ? "upi://pay?pa=karthika.abl%40oksbi&pn=VATTAMS%20Abacus%20Championship&am=400&cu=INR&tn=" + encodeURIComponent("R2 Prebooking " + paymentRegistrationId) : "";
 
   useEffect(() => {
@@ -182,7 +185,7 @@ function RegisterInfo() {
   return <div className="panel">
     <p className="eyebrow">SECURE STUDENT / GUARDIAN REGISTRATION</p>
     <h2>Start your championship entry.</h2>
-    <div className="notice"><strong>R2 Competition fee · ₹899 total</strong><p>Pay ₹400 now as pre-booking. Pay the remaining ₹499 before the hall ticket is issued.</p><p>Registration closes 9 January 2027 · Competition date: 14 February 2027.</p></div>
+    <div className="notice"><strong>R2 Competition fee · ₹899 total</strong><p>Registration and guardian verification can be completed before payment opens. ₹400 pre-booking payment is the final step and opens 29 December 2026 at 12:00 PM IST. Pay the remaining ₹499 before the hall ticket is issued.</p><p>Registration closes 9 January 2027 · Competition date: 14 February 2027.</p></div>
     {!supabaseConfigured || !supabase ? (
       <><p>The registration service is not available in this deployment until the dedicated Abacus Supabase URL and publishable key are configured.</p><span className="status-tag">Deployment configuration required</span></>
     ) : !signedInEmail ? (
@@ -219,7 +222,8 @@ function RegisterInfo() {
       </>
     )}
     {message && <p role="status" className="form-success">{message}{intentId && mode === "student" ? <><br /><strong>Request reference:</strong> <code>{intentId}</code><br /><strong>Consent version:</strong> {consentVersion}</> : null}</p>}
-    {paymentRegistrationId && <section className="notice payment-panel">
+    {paymentRegistrationId && paymentClock < Date.parse(paymentOpensAt) && <section className="notice"><strong>Registration process completed · Payment not open yet</strong><p>Your registration reference is saved. UPI QR and payment link will open on 29 December 2026 at 12:00 PM IST.</p><p>Complete all registration and account steps now. Payment is the final step.</p></section>}
+    {paymentRegistrationId && paymentClock >= Date.parse(paymentOpensAt) && <section className="notice payment-panel">
       <strong>R2 pre-booking payment · ₹400</strong>
       <p>Total fee ₹899 · Pay ₹400 now. Balance ₹499 is due before Hall Ticket issuance.</p>
       <p><strong>UPI ID:</strong> karthika.abl@oksbi</p>
@@ -249,7 +253,7 @@ function CompetitionInfo() {
   return <div className="panel">
     <p className="eyebrow">R2 CHAMPIONSHIP FORMAT</p>
     <h2>Age-wise challenge schedule</h2>
-    <div className="notice"><strong>Registration opens 29 December 2026</strong><p>Total competition fee: ₹899 · Pre-booking now: ₹400 · Balance before hall ticket: ₹499.</p><p>Last date: 9 January 2027 · Championship: 14 February 2027.</p></div>
+    <div className="notice"><strong>Registration opens 29 December 2026</strong><p>Pre-booking payment opens separately on 29 December at 12:00 PM IST. Total fee: ₹899 · ₹400 pre-booking · ₹499 balance before hall ticket.</p><p>Last date: 9 January 2027 · Championship: 14 February 2027.</p></div>
     <h3>Batch timings · 14 February 2027 (IST)</h3>
     <div className="cards">{["10:30 AM", "12:30 PM", "3:30 PM", "4:30 PM", "5:30 PM", "6:30 PM"].map((time, i) => <article className="info-card" key={time}><span className="card-number">BATCH {i + 1}</span><h3>{time}</h3></article>)}</div>
     <p>Each age band receives 30 questions. The durations below follow the R2 pilot timing record.</p>
