@@ -450,14 +450,14 @@ function AdminConsole() {
       setMessage("Karthika account created. Send her login credentials using WhatsApp.");
     }
   }
-  async function resetKarthikaPassword() {
-    if (!supabase || !window.confirm("Reset Karthika's password and prepare her WhatsApp credentials?")) return;
+  async function recreateKarthikaAccount() {
+    if (!supabase || !window.confirm("Permanently replace the existing Karthika account with a new Admin Account Creator login?")) return;
     setBusy(true); setError(""); setMessage(""); setWhatsappLink("");
-    const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "reset_karthika_password" } });
+    const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "recreate_karthika_account" } });
     setBusy(false);
     if (invokeError) setError(invokeError.message);
     else if (data?.error) setError(data.error);
-    else { setMessage(data?.result?.message ?? "Password reset."); setWhatsappLink(data?.result?.whatsapp_link ?? ""); }
+    else { setMessage(data?.result?.message ?? "New Karthika account created."); setWhatsappLink(data?.result?.whatsapp_link ?? ""); }
   }
   async function submitPendingAccount(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -562,8 +562,9 @@ function AdminConsole() {
         <p className="form-note">Only Staff and Participant account requests. No approval, configuration, or answer-key permissions.</p>
       </form>
       <section className="auth-form">
-        <h3>Karthika password</h3>
-        <button className="primary" type="button" disabled={busy} onClick={resetKarthikaPassword}>{busy ? "Resetting…" : "Reset password & prepare WhatsApp"}</button>
+        <h3>Replace Karthika account</h3>
+        <p className="form-note">Replaces the existing Karthika login with a fresh Admin · Account Creator account. The new password is generated securely and prepared for her WhatsApp number.</p>
+        <button className="primary" type="button" disabled={busy} onClick={recreateKarthikaAccount}>{busy ? "Creating new account…" : "Remove old & create new Karthika account"}</button>
         {whatsappLink && <p><a href={whatsappLink} target="_blank" rel="noreferrer">Open WhatsApp credential message →</a></p>}
       </section>
       <section className="auth-form">
