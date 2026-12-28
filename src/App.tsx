@@ -116,6 +116,11 @@ function RegisterInfo() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
+  const [paymentRegistrationId, setPaymentRegistrationId] = useState("");
+  const [upiReference, setUpiReference] = useState("");
+  const [paymentMessage, setPaymentMessage] = useState("");
+  const [paymentError, setPaymentError] = useState("");
+  const upiLink = paymentRegistrationId ? "upi://pay?pa=karthika.abl%40oksbi&pn=VATTAMS%20Abacus%20Championship&am=400&cu=INR&tn=" + encodeURIComponent("R2 Prebooking " + paymentRegistrationId) : "";
 
   useEffect(() => {
     if (!supabase) return;
@@ -167,6 +172,7 @@ function RegisterInfo() {
     if (invokeError) setError(invokeError.message);
     else {
       setMessage(data.message ?? "Guardian consent recorded. Registration is awaiting eligibility review.");
+      setPaymentRegistrationId(typeof data.registration_id === "string" ? data.registration_id : "");
       setIntentId("");
       setConsentVersion("");
       setConsentAccepted(false);
@@ -213,6 +219,28 @@ function RegisterInfo() {
       </>
     )}
     {message && <p role="status" className="form-success">{message}{intentId && mode === "student" ? <><br /><strong>Request reference:</strong> <code>{intentId}</code><br /><strong>Consent version:</strong> {consentVersion}</> : null}</p>}
+    {paymentRegistrationId && <section className="notice payment-panel">
+      <strong>R2 pre-booking payment · ₹400</strong>
+      <p>Total fee ₹899 · Pay ₹400 now. Balance ₹499 is due before Hall Ticket issuance.</p>
+      <p><strong>UPI ID:</strong> karthika.abl@oksbi</p>
+      <img src={"https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" + encodeURIComponent(upiLink)} alt="Scan to pay ₹400 by UPI" width="220" height="220" />
+      <p><a className="primary" href={upiLink}>Pay ₹400 using UPI app ↗</a></p>
+      <label htmlFor="upi-transaction-reference">UPI transaction ID / UTR</label>
+      <input id="upi-transaction-reference" value={upiReference} onChange={e => setUpiReference(e.target.value)} maxLength={80} placeholder="Enter transaction reference after payment" />
+      <button className="primary" type="button" disabled={busy || upiReference.trim().length < 6} onClick={async () => {
+        if (!supabase) return;
+        setBusy(true); setPaymentError(""); setPaymentMessage("");
+        const { data, error: paymentInvokeError } = await supabase.functions.invoke("abacus-registration-payment", {
+          body: { registration_id: paymentRegistrationId, payment_stage: "prebooking", provider_reference: upiReference.trim() }
+        });
+        setBusy(false);
+        if (paymentInvokeError || data?.error) setPaymentError(paymentInvokeError?.message ?? data.error);
+        else { setPaymentMessage(data.message ?? "Payment reference submitted for admin verification."); setUpiReference(""); }
+      }}>{busy ? "Submitting…" : "Submit payment reference"}</button>
+      <p className="form-note">Do not submit until payment is completed. Payment is not confirmed until an admin verifies the UPI transaction.</p>
+      {paymentMessage && <p className="form-success">{paymentMessage}</p>}
+      {paymentError && <p className="form-error">{paymentError}</p>}
+    </section>}
     {error && <p role="alert" className="form-error">{error}</p>}
   </div>;
 }
