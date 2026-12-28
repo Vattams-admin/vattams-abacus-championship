@@ -1,0 +1,1 @@
+alter table abacus.registration_intents alter column preferred_batch_no set not null;
