@@ -34,9 +34,14 @@ const makeTemporaryPassword = () => {
 const normalizeWhatsapp = (value: unknown) => {
   const raw = typeof value === "string" ? value.trim() : "";
   let digits = raw.replace(/\D/g, "");
+  // Accept common Indian formats: 9876543210, +91 9876543210,
+  // 0091 9876543210, and 09876543210.
+  if (digits.startsWith("0091")) digits = digits.slice(2);
+  if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
   if (digits.length === 10) digits = "91" + digits;
-  if (digits.length < 11 || digits.length > 15 || digits.startsWith("0")) return null;
-  return digits;
+  if (digits.length === 12 && digits.startsWith("91") && !/^91[0-5]/.test(digits)) return digits;
+  if (digits.length >= 11 && digits.length <= 15 && !digits.startsWith("0")) return digits;
+  return null;
 };
 const whatsappCredentialLink = (phone: string | null, name: string, username: string, password: string) => {
   if (!phone) return null;
