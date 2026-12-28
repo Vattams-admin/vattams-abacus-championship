@@ -1,7 +1,12 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const allowedOrigins = (Deno.env.get("ABACUS_ALLOWED_ORIGINS") ?? "https://vattams-abacus-championship.pages.dev").split(",").map(v => v.trim()).filter(Boolean);
-const isAllowedOrigin = (origin: string) => allowedOrigins.includes(origin) || origin === "https://abacus.vattams.net";
+const allowedOrigins = new Set(["https://abacus.vattams.net", ...(Deno.env.get("ABACUS_ALLOWED_ORIGINS") ?? "").split(",").map(v => v.trim()).filter(Boolean)]);
+const isAllowedOrigin = (origin: string) => {
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === "https:" && parsed.origin === origin && allowedOrigins.has(origin);
+  } catch { return false; }
+};
 const cors = (origin: string) => ({
   "Access-Control-Allow-Origin": origin,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -16,7 +21,7 @@ Deno.serve(async req => {
   const origin = req.headers.get("origin") ?? "";
   if (req.method === "OPTIONS") return isAllowedOrigin(origin)
     ? new Response("ok", { headers: cors(origin) }) : new Response("Origin not allowed", { status: 403 });
-  if (req.method !== "POST" || !isAllowedOrigin(origin)) return reply({ error: "Origin or method not allowed" }, 403, allowedOrigins[0] ?? "null");
+  if (req.method !== "POST" || !isAllowedOrigin(origin)) return reply({ error: "Origin or method not allowed" }, 403, "null");
 
   const url = Deno.env.get("SUPABASE_URL");
   const anon = Deno.env.get("SUPABASE_ANON_KEY");
@@ -31,8 +36,15 @@ Deno.serve(async req => {
   const user = auth.user;
   if (authError || !user?.email_confirmed_at) return reply({ error: "Verified sign-in required" }, 401, origin);
 
+  const contentLength = Number(req.headers.get("content-length") ?? "0");
+  if (contentLength > 8192) return reply({ error: "Request is too large." }, 413, origin);
   let body: Record<string, unknown>;
-  try { body = await req.json(); } catch { return reply({ error: "Invalid request" }, 400, origin); }
+  try {
+    const raw = await req.text();
+    if (new TextEncoder().encode(raw).byteLength > 8192) return reply({ error: "Request is too large." }, 413, origin);
+    body = JSON.parse(raw);
+    if (!body || typeof body !== "object" || Array.isArray(body)) return reply({ error: "Invalid request" }, 400, origin);
+  } catch { return reply({ error: "Invalid request" }, 400, origin); }
   const registrationId = typeof body.registration_id === "string" ? body.registration_id : "";
   const stage = body.payment_stage;
   const reference = typeof body.provider_reference === "string" ? body.provider_reference.trim() : "";
@@ -51,7 +63,7 @@ Deno.serve(async req => {
   const { data: registration, error: registrationError } = await admin.schema("abacus").from("registrations")
     .select("id,competition_id,student_user_id,guardian_user_id,eligibility_status,registration_status")
     .eq("id", registrationId).maybeSingle();
-  if (registrationError || !registration) return reply({ error: "Registration not found." }, 404, origin);
+  if (registrationError || !registration || registration.guardian_user_id !== user.id) return reply({ error: "Registration not found or not linked to this Guardian account." }, 404, origin);
   if (registration.competition_id !== "0e9bd1aa-9380-41e7-81fb-94b094448a72") return reply({ error: "This is not an R2 registration." }, 409, origin);
   const { data: competition, error: competitionError } = await admin.schema("abacus").from("competitions")
     .select("prebooking_payment_opens_at,prebooking_fee_inr,competition_fee_inr")
@@ -77,8 +89,6 @@ Deno.serve(async req => {
       return reply({ error: "The ₹399 pre-booking payment must be verified before paying the balance." }, 423, origin);
     }
   }
-  if (user.id !== registration.guardian_user_id) return reply({ error: "Only the linked Guardian account can make this registration payment." }, 403, origin);
-
   const { data: existing, error: existingError } = await admin.schema("abacus").from("registration_payments")
     .select("id,status").eq("registration_id", registrationId).eq("payment_stage", stage).maybeSingle();
   if (existingError) return reply({ error: "Could not check existing payment status." }, 500, origin);
@@ -96,7 +106,7 @@ Deno.serve(async req => {
   if (write.error || !write.data) return reply({ error: "Could not save payment submission." }, 422, origin);
 
   await admin.schema("abacus").from("audit_events").insert({
-    actor_user_id: user.id, actor_kind: "participant", action: "registration_payment_submitted",
+    actor_user_id: user.id, actor_kind: "guardian", action: "registration_payment_submitted",
     entity_type: "registration", entity_id: registrationId,
     metadata: { payment_id: write.data.id, payment_stage: stage, amount_inr: amount, method: "upi_manual" }
   });
