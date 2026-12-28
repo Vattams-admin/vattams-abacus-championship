@@ -439,6 +439,15 @@ function AdminConsole() {
       setMessage("Karthika account created. Send her login credentials using WhatsApp.");
     }
   }
+  async function resetKarthikaPassword() {
+    if (!supabase || !window.confirm("Reset Karthika's password and prepare her WhatsApp credentials?")) return;
+    setBusy(true); setError(""); setMessage(""); setWhatsappLink("");
+    const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "reset_karthika_password" } });
+    setBusy(false);
+    if (invokeError) setError(invokeError.message);
+    else if (data?.error) setError(data.error);
+    else { setMessage(data?.result?.message ?? "Password reset."); setWhatsappLink(data?.result?.whatsapp_link ?? ""); }
+  }
   async function submitPendingAccount(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     await callAdmin("create_pending_account", { username: pendingUsername.trim().toLowerCase(), account_type: pendingType, whatsapp_phone: pendingPhone });
@@ -541,6 +550,11 @@ function AdminConsole() {
         <button className="primary" type="submit" disabled={busy}>{busy ? "Creating…" : "Create Karthika account"}</button>
         <p className="form-note">Only Staff and Participant account requests. No approval, configuration, or answer-key permissions.</p>
       </form>
+      <section className="auth-form">
+        <h3>Karthika password</h3>
+        <button className="primary" type="button" disabled={busy} onClick={resetKarthikaPassword}>{busy ? "Resetting…" : "Reset password & prepare WhatsApp"}</button>
+        {whatsappLink && <p><a href={whatsappLink} target="_blank" rel="noreferrer">Open WhatsApp credential message →</a></p>}
+      </section>
       <section className="auth-form">
         <h3>Pending account approvals</h3>
         <button className="secondary" type="button" onClick={loadPendingAccounts}>Refresh pending list</button>
