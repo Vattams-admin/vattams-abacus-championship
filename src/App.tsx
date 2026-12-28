@@ -153,7 +153,7 @@ function RegisterInfo() {
     setBusy(true); setError(""); setMessage("");
     try {
       const { data, error: invokeError } = await supabase.functions.invoke("abacus-registration-lead", {
-        body: { full_name: leadName.trim(), mobile_number: leadMobile.replace(/\\D/g, ""), age_years: Number(leadAge), email: leadEmail.trim().toLowerCase(), contact_consent: leadConsent, website: "" }
+        body: { full_name: leadName.trim(), mobile_number: leadMobile.replace(/\D/g, ""), age_years: Number(leadAge), email: leadEmail.trim().toLowerCase(), contact_consent: leadConsent, website: "" }
       });
       if (invokeError || data?.error) setError(data?.error ?? invokeError?.message ?? "Unable to save your details.");
       else if (!data?.ok || typeof data?.lead_id !== "string") setError("Your details were not confirmed as saved. Please retry.");
@@ -230,7 +230,7 @@ function RegisterInfo() {
         <label htmlFor="lead-full-name">Student / participant full name</label>
         <input id="lead-full-name" required minLength={2} maxLength={120} value={leadName} onChange={e => setLeadName(e.target.value)} placeholder="Enter full name" autoComplete="name" />
         <label htmlFor="lead-mobile">Mobile number</label>
-        <input id="lead-mobile" type="tel" inputMode="numeric" required pattern="[6-9][0-9]{9}" maxLength={10} value={leadMobile} onChange={e => setLeadMobile(e.target.value.replace(/\\D/g, "").slice(0,10))} placeholder="10-digit mobile number" autoComplete="tel-national" />
+        <input id="lead-mobile" type="tel" inputMode="numeric" required pattern="[6-9][0-9]{9}" maxLength={10} value={leadMobile} onChange={e => setLeadMobile(e.target.value.replace(/\D/g, "").slice(0,10))} placeholder="10-digit mobile number" autoComplete="tel-national" />
         <label htmlFor="lead-age">Age (in completed years)</label>
         <input id="lead-age" type="number" inputMode="numeric" min="3" max="99" required value={leadAge} onChange={e => setLeadAge(e.target.value)} placeholder="Participant age" />
         <label htmlFor="lead-email">Email address</label>
