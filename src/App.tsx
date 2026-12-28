@@ -323,6 +323,7 @@ function AdminConsole() {
   const [pendingType, setPendingType] = useState("participant");
   const [pendingPhone, setPendingPhone] = useState("");
   const [pendingAccounts, setPendingAccounts] = useState<Array<{id:string;username:string;account_type:string;whatsapp_phone:string}>>([]);
+  const [userAccounts, setUserAccounts] = useState<Array<{username:string;account_type:string;created_at:string|null;is_active:boolean}>>([]);
   const [whatsappLink, setWhatsappLink] = useState("");
 
 
@@ -419,6 +420,16 @@ function AdminConsole() {
     const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "list_pending_accounts" } });
     if (invokeError) setError(invokeError.message);
     else setPendingAccounts(Array.isArray(data?.result) ? data.result : []);
+  }
+
+  async function loadUserAccounts() {
+    if (!supabase) return;
+    setBusy(true); setError("");
+    const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "list_accounts" } });
+    setBusy(false);
+    if (invokeError) setError(invokeError.message);
+    else if (data?.error) setError(data.error);
+    else setUserAccounts(Array.isArray(data?.result) ? data.result : []);
   }
   async function createKarthika(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -554,6 +565,16 @@ function AdminConsole() {
         <h3>Karthika password</h3>
         <button className="primary" type="button" disabled={busy} onClick={resetKarthikaPassword}>{busy ? "Resetting…" : "Reset password & prepare WhatsApp"}</button>
         {whatsappLink && <p><a href={whatsappLink} target="_blank" rel="noreferrer">Open WhatsApp credential message →</a></p>}
+      </section>
+      <section className="auth-form">
+        <h3>All User Accounts</h3>
+        <p className="form-note">Only Super Admin can view the complete account directory.</p>
+        <button className="secondary" type="button" disabled={busy} onClick={loadUserAccounts}>{busy ? "Loading…" : "View / Refresh all user accounts"}</button>
+        {userAccounts.length > 0 ? userAccounts.map((item, index) => <article className="info-card" key={item.username + "-" + index}>
+          <strong>{item.username}</strong>
+          <p>{item.account_type.replaceAll("_", " ")} · {item.is_active ? "Active" : "Inactive"}</p>
+          <small>Created: {item.created_at ? new Date(item.created_at).toLocaleString() : "Date unavailable"}</small>
+        </article>) : <p className="form-note">Tap “View / Refresh all user accounts” to load the account list.</p>}
       </section>
       <section className="auth-form">
         <h3>Pending account approvals</h3>
