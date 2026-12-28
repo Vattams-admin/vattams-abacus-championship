@@ -60,7 +60,7 @@ Deno.serve(async req => {
       admin.schema("abacus").from("registration_payments").select("amount_inr,status,created_at,verified_at").limit(5000),
       admin.schema("abacus").from("registrations").select("id,eligibility_status,registration_status,created_at").limit(5000),
       admin.schema("abacus").from("registration_support_leads").select("id,status,created_at").limit(5000),
-      admin.schema("abacus").from("question_bank").select("id,question_code,sequence_no,question_payload,marks,review_status,age_group_id,content_version").eq("review_status", "approved").order("sequence_no").limit(500)
+      admin.schema("abacus").from("question_bank").select("id,question_code,sequence_no,question_payload,marks,review_status,age_group_id,content_version").order("sequence_no").limit(500)
     ]);
     for (const q of [eventsQ, expensesQ, paymentsQ, registrationsQ, leadsQ, questionsQ]) if (q.error) return reply({ error: "Dashboard data could not be loaded" }, 500, origin);
     const events = eventsQ.data ?? [], expenses = expensesQ.data ?? [], payments = paymentsQ.data ?? [], registrations = registrationsQ.data ?? [], leads = leadsQ.data ?? [], questions = questionsQ.data ?? [];
