@@ -1979,6 +1979,19 @@ function getPracticePerformanceInsight(records: Array<{percent:number}>, languag
   return change >= 5 ? labels.improving : change <= -5 ? labels.focus : labels.steady;
 }
 
+function downloadStudentWeeklyPdf(progress:PracticeProgress,language:Language) {
+ const report=getWeeklyPracticeSummary(progress.recent),L=weeklyReportLabels[language];
+ const esc=(value:unknown)=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char] as string));
+ const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const end=Date.parse(today+"T00:00:00Z");
+ const items=progress.recent.filter(item=>{const d=Date.parse(item.date+"T00:00:00Z");return d>=end-13*86400000&&d<=end;});
+ const rows=items.map(item=>"<tr><td>"+esc(item.date)+"</td><td>"+esc(item.score)+" / "+esc(item.total)+"</td><td>"+esc(item.percent)+"%</td></tr>").join("");
+ const change=report.change===null?"—":(report.change>0?"+":"")+report.change+"%";
+ const insight=report.change===null?L.notEnough:report.change>=5?L.improved:report.change<=-5?L.declined:L.steady;
+ const html="<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>"+esc(L.title)+"</title><style>body{font-family:Arial,'Noto Sans Tamil',sans-serif;color:#172033;padding:28px;max-width:760px;margin:auto}h1{font-size:22px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{border:1px solid #d8dee8;border-radius:10px;padding:12px}.metric b{display:block;font-size:22px;margin-top:6px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{text-align:left;padding:8px;border-bottom:1px solid #d8dee8}.muted{color:#596579}@media print{body{padding:0}@page{margin:16mm}}</style></head><body><h1>VATTAMS International Abacus Competition</h1><h2>"+esc(L.title)+"</h2><div class='grid'><div class='metric'>"+esc(L.thisWeek)+"<b>"+report.currentCount+"</b><span>"+esc(L.average)+": "+(report.currentAverage===null?"—":report.currentAverage+"%")+"</span></div><div class='metric'>"+esc(L.lastWeek)+"<b>"+report.previousCount+"</b><span>"+esc(L.average)+": "+(report.previousAverage===null?"—":report.previousAverage+"%")+"</span></div><div class='metric'>"+esc(L.change)+"<b>"+esc(change)+"</b></div></div><p><b>"+esc(insight)+"</b></p><h2>Practice history · 14 days</h2><table><thead><tr><th>Date</th><th>Score</th><th>Accuracy</th></tr></thead><tbody>"+(rows||"<tr><td colspan='3'>"+esc("No submitted practice in this period.")+"</td></tr>")+"</tbody></table><p class='muted'>Learning progress only; not an official competition result or certificate.</p><script>window.onload=()=>setTimeout(()=>window.print(),250);</script></body></html>";
+ const w=window.open("","_blank");if(!w){window.alert("Please allow pop-ups to create the PDF report.");return;}w.document.open();w.document.write(html);w.document.close();
+}
+
 function downloadStudentMonthlyPdf(progress:PracticeProgress,language:Language) {
  const report=getMonthlyPracticeSummary(progress.recent),L=monthlyReportLabels[language];
  const esc=(value:unknown)=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char] as string));
@@ -2031,7 +2044,7 @@ function StudentLearningDashboard() {
     {name:L.perfect,description:L.perfectDesc,earned:progress.recent.some(x=>x.percent===100)}
   ] : [];
   return <section className="learning-dashboard" aria-labelledby="learning-dashboard-title">
-    <div className="learning-dashboard-head"><div><p className="eyebrow">{L.journey}</p><h3 id="learning-dashboard-title">{L.title}</h3><p>{L.subtitle}</p></div><div className="learning-dashboard-actions">{progress&&<button type="button" className="secondary" onClick={()=>downloadStudentMonthlyPdf(progress,language)}>{language==="ta"?"மாதாந்திர PDF பதிவிறக்கு":language==="hi"?"मासिक PDF डाउनलोड करें":language==="te"?"నెలవారీ PDF డౌన్‌లోడ్":language==="kn"?"ಮಾಸಿಕ PDF ಡೌನ್‌ಲೋಡ್":"Monthly PDF report"}</button>}<button type="button" className="secondary" onClick={()=>setRefresh(v=>v+1)} disabled={loading}>{L.refresh}</button></div></div>
+    <div className="learning-dashboard-head"><div><p className="eyebrow">{L.journey}</p><h3 id="learning-dashboard-title">{L.title}</h3><p>{L.subtitle}</p></div><div className="learning-dashboard-actions">{progress&&<><button type="button" className="secondary" onClick={()=>downloadStudentWeeklyPdf(progress,language)}>{language==="ta"?"வாராந்திர PDF அறிக்கை":language==="hi"?"साप्ताहिक PDF रिपोर्ट":language==="te"?"వారపు PDF నివేదిక":language==="kn"?"ವಾರದ PDF ವರದಿ":language==="ml"?"പ്രതിവാര PDF റിപ്പോർട്ട്":"Weekly PDF report"}</button><button type="button" className="secondary" onClick={()=>downloadStudentMonthlyPdf(progress,language)}>{language==="ta"?"மாதாந்திர PDF பதிவிறக்கு":language==="hi"?"मासिक PDF डाउनलोड करें":language==="te"?"నెలవారీ PDF డౌన్‌లోడ్":language==="kn"?"ಮಾಸಿಕ PDF ಡೌನ್‌లోಡ್":"Monthly PDF report"}</button></>}<button type="button" className="secondary" onClick={()=>setRefresh(v=>v+1)} disabled={loading}>{L.refresh}</button></div></div>
     {loading?<p>{L.loading}</p>:error?<p role="alert" className="form-error">{error}</p>:progress&&<>
       <div className="learning-stats">
         <article><small>{L.completed}</small><strong>{progress.completed_practices}</strong></article>
