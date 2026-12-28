@@ -281,7 +281,6 @@ function AccountAccess() {
         <button className="primary" type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
         <p className="form-note">Accounts are created and issued directly by the competition admin. Public sign-up is disabled.</p>
       </form>}
-    {whatsappLink && <p className="form-success"><a href={whatsappLink} target="_blank" rel="noreferrer">Send approved credentials on WhatsApp →</a></p>}
     {message && <p role="status" className="form-success">{message}</p>}
     {error && <p role="alert" className="form-error">{error}</p>}
   </div>;
