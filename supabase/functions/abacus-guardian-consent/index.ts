@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-const allowedOrigins = [...new Set(["https://abacus.vattams.net", "https://vattams-abacus-championship.pages.dev", ...(Deno.env.get("ABACUS_ALLOWED_ORIGINS") ?? "").split(",").map((v) => v.trim()).filter(Boolean)])];
+const allowedOrigins = (Deno.env.get("ABACUS_ALLOWED_ORIGINS") ?? "https://vattams-abacus-championship.pages.dev").split(",").map((v) => v.trim()).filter(Boolean);
+const isAllowedOrigin = (origin: string) => allowedOrigins.includes(origin) || origin === "https://abacus.vattams.net";
 function corsHeaders(origin: string) {
   return {
     "Access-Control-Allow-Origin": origin,
@@ -27,11 +28,11 @@ async function verifiedUser(req: Request, admin: ReturnType<typeof getAdmin>) {
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin") ?? "";
-  if (req.method === "OPTIONS") return allowedOrigins.includes(origin)
+  if (req.method === "OPTIONS") return isAllowedOrigin(origin)
     ? new Response("ok", { headers: corsHeaders(origin) })
     : new Response("Origin not allowed", { status: 403 });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
-  if (!origin || !allowedOrigins.includes(origin)) return reply({ error: "Origin not allowed" }, 403);
+  if (!origin || !isAllowedOrigin(origin)) return reply({ error: "Origin not allowed" }, 403);
   try {
     const admin = getAdmin();
     const user = await verifiedUser(req, admin);
@@ -49,7 +50,7 @@ Deno.serve(async (req: Request) => {
     if (body.consent_accepted !== true) return reply({ error: "Guardian must explicitly accept the consent statement" }, 400, origin);
     if (displayName.length < 2 || displayName.length > 120) return reply({ error: "Enter a valid participant name" }, 400, origin);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dob) || Number.isNaN(Date.parse(dob + "T00:00:00Z")) || new Date(dob + "T00:00:00Z").toISOString().slice(0, 10) !== dob) return reply({ error: "Enter date of birth in YYYY-MM-DD format" }, 400, origin);
-    const { data, error } = await admin.rpc("abacus_confirm_guardian_registration", {
+    const { data, error } = await admin.rpc("confirm_guardian_registration", {
       p_intent_id: intentId,
       p_guardian_user_id: user.id,
       p_guardian_email: guardianEmail,
