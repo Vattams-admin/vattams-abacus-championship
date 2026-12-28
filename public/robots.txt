@@ -4,5 +4,9 @@ Disallow: /exam
 Disallow: /account
 Disallow: /guardian
 Disallow: /admin
+Disallow: /student
+Disallow: /dashboard
+Disallow: /api/
+Disallow: /auth/
 
 Sitemap: https://abacus.vattams.net/sitemap.xml
