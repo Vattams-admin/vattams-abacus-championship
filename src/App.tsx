@@ -560,6 +560,7 @@ function AdminConsole() {
       </form>
       <hr />
       </>}
+      {staffRole !== "account_creator" && <>
       <form className="auth-form" onSubmit={saveConfiguration}>
         <h3>Competition configuration</h3>
         <label htmlFor="admin-competition-id">Existing competition ID (leave blank to create)</label>
@@ -604,6 +605,8 @@ function AdminConsole() {
         <textarea id="admin-review-note" maxLength={1000} value={reviewNote} onChange={e => setReviewNote(e.target.value)} />
         <button className="primary" type="submit" disabled={busy}>{busy ? "Submitting…" : "Submit eligibility decision"}</button>
       </form>
+      </>}
+
     </>}
     {message && <p role="status" className="form-success">{message}</p>}
     {error && <p role="alert" className="form-error">{error}</p>}
