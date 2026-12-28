@@ -513,7 +513,7 @@ function RegisterInfo() {
             <strong>Guardian consent requires the private WhatsApp link.</strong>
             <p>பாதுகாவலருக்கு அனுப்பப்பட்ட தனிப்பட்ட இணைப்பைத் திறந்து அங்கேயே ஒப்புதல் அளிக்க வேண்டும். UUID அல்லது account login தேவையில்லை.</p>
           </section>
-        )}}
+        )}
       </>
     )}
     {message && <p role="status" className="form-success">{message}{intentId && mode === "student" ? <><br /><strong>{t("requestReference")}:</strong> <code>{intentId}</code><br /><strong>{t("consentVersionLabel")}:</strong> {consentVersion}</> : null}</p>}
