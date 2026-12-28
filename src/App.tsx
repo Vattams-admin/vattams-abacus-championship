@@ -402,6 +402,8 @@ function AdminConsole() {
   const [decision, setDecision] = useState<"approved" | "rejected" | "needs_information">("approved");
   const [reviewNote, setReviewNote] = useState("");
   const [approvedRegistrations, setApprovedRegistrations] = useState<Array<{id:string;student_display_name:string;date_of_birth:string;batch_no:number|null;age_group?:{code:string;label:string}|null}>>([]);
+  const [registrationLeads, setRegistrationLeads] = useState<Array<{id:string;full_name:string;mobile_number:string;age_years:number;email:string;status:string;created_at:string}>>([]);
+  const [registrationLeadsLoaded, setRegistrationLeadsLoaded] = useState(false);
   const [batchListLoaded, setBatchListLoaded] = useState(false);
   const [selectedRegistrationId, setSelectedRegistrationId] = useState("");
   const [batchNo, setBatchNo] = useState("1");
@@ -520,6 +522,17 @@ function AdminConsole() {
     else setMessage(JSON.stringify(data));
   }
 
+
+  async function loadRegistrationLeads() {
+    if (!supabase) return;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "list_registration_support_leads" } });
+      if (invokeError || data?.error) setError(invokeError?.message ?? data?.error ?? "Unable to load enquiries.");
+      else { setRegistrationLeads(Array.isArray(data?.result) ? data.result : []); setRegistrationLeadsLoaded(true); }
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to load enquiries."); }
+    finally { setBusy(false); }
+  }
 
   async function loadApprovedRegistrations() {
     if (!supabase) { setError("Supabase is not configured."); return; }
@@ -842,6 +855,20 @@ function AdminConsole() {
           }}>{busy ? "Saving…" : "Save student batch"}</button>
         </>}
         {batchListLoaded && approvedRegistrations.length === 0 && <p className="form-note">No approved and confirmed students are available for batch allocation.</p>}
+      </section>
+      <hr />
+      <section className="auth-form">
+        <h3>Registration enquiries · Login support</h3>
+        <p className="form-note">People who saved their name, mobile, age and email before signing in.</p>
+        <button className="secondary" type="button" onClick={loadRegistrationLeads} disabled={busy}>{busy ? "Loading…" : "Load registration enquiries"}</button>
+        {registrationLeadsLoaded && registrationLeads.length === 0 && <p className="form-note">No enquiries received yet.</p>}
+        {registrationLeads.map(lead => <article className="info-card" key={lead.id}>
+          <h3>{lead.full_name} · Age {lead.age_years}</h3>
+          <p><strong>Mobile:</strong> <a href={"tel:" + lead.mobile_number}>{lead.mobile_number}</a></p>
+          <p><strong>Email:</strong> <a href={"mailto:" + lead.email}>{lead.email}</a></p>
+          <p><strong>Received:</strong> {new Date(lead.created_at).toLocaleString()}</p>
+          <span className="status-tag">{lead.status}</span>
+        </article>)}
       </section>
       <hr />
       <form className="auth-form" onSubmit={submitReview}>
