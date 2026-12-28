@@ -374,3 +374,11 @@ img, video, canvas, svg { max-width: 100%; }
 
 
 .weak-area-panel{margin:1.25rem 0;padding:1rem;border:1px solid var(--border,#e5e7eb);border-radius:1rem;background:var(--surface,#fff)}.weak-area-panel h4{margin:0 0 .35rem}.weak-area-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.75rem;margin-top:.75rem}.weak-area-grid article{padding:.85rem;border:1px solid var(--border,#e5e7eb);border-radius:.8rem;background:var(--card,#fff)}.weak-area-head{display:flex;justify-content:space-between;gap:.75rem;margin-bottom:.5rem}.weak-area-grid small{display:block;margin-top:.45rem;opacity:.78}
+
+
+.weekly-goal{border:1px solid var(--border-color,#d9dee8);border-radius:14px;padding:14px;margin:0 0 16px;background:var(--surface,#fff)}
+.weekly-goal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.weekly-goal-head h4{margin:0 0 4px}.weekly-goal-head small,.weekly-goal>small{color:var(--muted,#667085)}
+.weekly-goal-head>strong{font-size:1.2rem;white-space:nowrap}
+.weekly-goal .learning-progress-track{margin:12px 0 8px;height:9px}
+.weekly-goal p{margin:6px 0;font-weight:600}
