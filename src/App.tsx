@@ -39,6 +39,15 @@ extraTranslations.ml = { ...extraTranslations.en,
  competitionEyebrow:"R2 ചാമ്പ്യൻഷിപ്പ് രീതി", competitionTitle:"പ്രായവിഭാഗം അനുസരിച്ചുള്ള മത്സരക്രമം", competitionNotice:"ഇന്ത്യയിൽ ഉള്ളവർക്ക് മാത്രം · രജിസ്ട്രേഷൻ 29 ഡിസംബർ 2026 രാത്രി 12:00 IST-ന് ആരംഭിക്കും", competitionIntro:"അന്താരാഷ്ട്ര നിലവാരത്തിലുള്ള മത്സരരീതി. ഇന്ത്യയിൽ ഉള്ളവർക്ക് മാത്രമേ പങ്കെടുക്കാനാകൂ. ഇന്ത്യൻ മൊബൈൽ (+91), INR പേയ്മെന്റ്, IST സമയക്രമം എന്നിവ ബാധകം.", competitionFee:"മുൻകൂർ പേയ്മെന്റ് 29 ഡിസംബർ രാത്രി 12:00 IST-ന് ആരംഭിക്കും. ആകെ ₹899 · മുൻകൂർ ₹400 · ഹാൾ ടിക്കറ്റിന് മുമ്പ് ബാക്കി ₹499.", competitionDates:"അവസാന തീയതി: 9 ജനുവരി 2027 · മത്സരം: 14 ഫെബ്രുവരി 2027.", batchTimes:"ബാച്ച് സമയങ്ങൾ · 14 ഫെബ്രുവരി 2027 (IST)", ageQuestions:"ഓരോ പ്രായവിഭാഗത്തിനും 30 ചോദ്യങ്ങൾ. സമയക്രമം R2 പൈലറ്റ് രേഖ അനുസരിച്ചാണ്.", approvedOnly:"അംഗീകരിച്ച രജിസ്ട്രേഷനുകൾക്ക് മാത്രമേ പരീക്ഷ എഴുതാനാകൂ.", serverTiming:"ആരംഭസമയവും സമയപരിധിയും സർവർ നിശ്ചയിക്കുന്നു.", noKeys:"ഉത്തരസൂചികയോ സ്കോറിംഗ് വിവരങ്ങളോ ഇല്ലാതെയാണ് ചോദ്യങ്ങൾ നൽകുന്നത്.", recoverAnswers:"നെറ്റ്‌വർക്ക് തടസ്സത്തിന് ശേഷം ഉത്തരങ്ങൾ വീണ്ടെടുക്കാം.", finalSubmit:"അന്തിമ സമർപ്പണം സർവറിൽ ലോക്ക് ചെയ്ത് വിലയിരുത്തും.", resultsModerated:"പരിശോധനയ്ക്കും അംഗീകാരത്തിനും ശേഷമേ ഫലങ്ങൾ പ്രസിദ്ധീകരിക്കൂ.", noExam:"ഇപ്പോൾ ലൈവ് പരീക്ഷ തുറന്നിട്ടില്ല · സമയക്രമം പൈലറ്റ് അടിസ്ഥാനത്തിൽ", helpEyebrow:"നീതിയുക്ത മത്സരം & സഹായം", helpTitle:"നിയമങ്ങളും പങ്കാളികൾക്കുള്ള സഹായവും", helpIntro:"ഇത് അന്താരാഷ്ട്ര നിലവാരത്തിലുള്ള മത്സരരീതിയാണ്; ഇപ്പോൾ ഇന്ത്യയിൽ ഉള്ളവർക്കായി മാത്രമാണ്. രജിസ്ട്രേഷൻ സഹായത്തിന് ഇന്ത്യൻ 10 അക്ക മൊബൈൽ (+91) ആവശ്യമാണ്. ഫീസ് INR-ൽ, ഇന്ത്യൻ UPI വഴി; സമയക്രമം IST അനുസരിച്ച്.", helpRules:"മത്സര തീയതി, ഫീസ്, പ്രായവിഭാഗങ്ങൾ, അനുവദിച്ച ഉപകരണങ്ങൾ, പ്രവേശന സൗകര്യങ്ങൾ, ശ്രമനിയമങ്ങൾ എന്നിവ ഔദ്യോഗിക നിയമങ്ങളിൽ പ്രസിദ്ധീകരിക്കും.", helpPrivacy:"മത്സരസഹായം വാഗ്ദാനം ചെയ്യുന്നവരോടും പാസ്‌വേഡ്, OTP, സ്വകാര്യ ഉത്തരങ്ങൾ എന്നിവ പങ്കിടരുത്.", accountEyebrow:"പങ്കാളിയുടെ പ്രവേശനം", accountTitle:"ഉപയോക്തൃനാമവും പാസ്‌വേഡും ഉപയോഗിച്ച് ലോഗിൻ", accountConnection:"Supabase കണക്ഷൻ ആവശ്യമാണ്", accountSigned:"നിങ്ങൾ ലോഗിൻ ചെയ്തിട്ടുണ്ട്. രജിസ്ട്രേഷൻ യോഗ്യതയ്ക്കും പരീക്ഷാ പ്രവേശനത്തിനും അഡ്മിൻ അംഗീകാരം ആവശ്യമാണ്.", signOut:"ലോഗ് ഔട്ട്", username:"ഉപയോക്തൃനാമം", password:"പാസ്‌വേഡ്", usernamePlaceholder:"നിങ്ങളുടെ ഉപയോക്തൃനാമം", passwordPlaceholder:"അഡ്മിൻ നൽകിയ പാസ്‌വേഡ്", signIn:"ലോഗിൻ", signingIn:"ലോഗിൻ ചെയ്യുന്നു…", accountPolicy:"അക്കൗണ്ടുകൾ മത്സര അഡ്മിൻ മാത്രമാണ് സൃഷ്ടിച്ച് നൽകുന്നത്. പൊതുവായ സൈൻ-അപ്പ് പ്രവർത്തനരഹിതമാണ്.", signedInOk:"വിജയകരമായി ലോഗിൻ ചെയ്തു.", signedOut:"ലോഗ് ഔട്ട് ചെയ്തു.", invalidLogin:"ഉപയോക്തൃനാമമോ പാസ്‌വേഡോ തെറ്റാണ്, അല്ലെങ്കിൽ അക്കൗണ്ട് സജീവമല്ല.", examEyebrow:"ലൈവ് മത്സരം · പങ്കാളിയുടെ പരീക്ഷാമുറി", examTitle:"ഔദ്യോഗിക സോറോബൻ ചലഞ്ച്", examAuth:"ഈ ഡിപ്ലോയ്മെന്റിൽ മത്സരത്തിന്റെ ഓതന്റിക്കേഷൻ കണക്ഷൻ ക്രമീകരിച്ചിട്ടില്ല.", examSignIn:"പരീക്ഷാമുറിയിൽ പ്രവേശിക്കുന്നതിന് മുമ്പ് സ്ഥിരീകരിച്ച പങ്കാളി അക്കൗണ്ടിൽ ലോഗിൻ ചെയ്യുക.", examGoSignIn:"സുരക്ഷിത ലോഗിനിലേക്ക് പോകുക", examList:"നിങ്ങൾ രജിസ്റ്റർ ചെയ്ത മത്സരങ്ങൾ", examLoading:"നിങ്ങളുടെ സുരക്ഷിത മത്സരപ്പട്ടിക ലോഡ് ചെയ്യുന്നു…", examEmpty:"ഈ അക്കൗണ്ടുമായി സ്ഥിരീകരിച്ച മത്സര എൻട്രി ബന്ധിപ്പിച്ചിട്ടില്ല. പരീക്ഷ കാണുന്നതിന് മുമ്പ് യോഗ്യത അംഗീകരിക്കണം.", examStart:"പരീക്ഷ ആരംഭിക്കുക / തുടരുക", examClosed:"പരീക്ഷ ഇതുവരെ തുറന്നിട്ടില്ല", examSave:"ഇപ്പോൾ സേവ് ചെയ്യുക", examSubmit:"അന്തിമ ഉത്തരങ്ങൾ സമർപ്പിക്കുക", examSubmitting:"സമർപ്പിക്കുന്നു…", examSubmitted:"സമർപ്പിച്ചു", examOffline:"ഓഫ്‌ലൈൻ · ഉത്തരങ്ങൾ ക്യൂവിലാണ്", examConnected:"കണക്റ്റ് ചെയ്തു"
 };
 
+const adminTranslations: Record<Language, Record<string, string>> = {
+  en: { adminTitle:"Competition administration", adminIntro:"Only verified accounts with an active staff role can use these server-checked actions.", adminWorkspace:"{t("adminWorkspace")}", firstSetup:"First-time Admin setup", staffLogin:"Admin / Staff sign in", createFirst:"{t("createFirst")}", signIn:"Sign in", signOut:"Sign out", noRole:"Staff access not assigned", accountCreator:"Create Staff / Participant request", createKarthika:"Create Karthika · Account Creator", replaceKarthika:"Replace Karthika account", allAccounts:"All User Accounts", pendingApprovals:"Pending account approvals", createAccount:"Create user account · Auto credentials", configuration:"Competition configuration", batchAllocation:"Approved students · Batch allocation", enquiries:"Registration enquiries · Login support", pendingPayments:"UPI payment verification" },
+  ta: { adminTitle:"போட்டி நிர்வாகம்", adminIntro:"சரிபார்க்கப்பட்டு செயலில் உள்ள பணியாளர் அனுமதி பெற்ற கணக்குகள் மட்டுமே இந்தச் செயல்களைப் பயன்படுத்த முடியும்.", adminWorkspace:"கட்டுப்படுத்தப்பட்ட பணியாளர் பகுதி", firstSetup:"முதல் முறை நிர்வாகி அமைப்பு", staffLogin:"நிர்வாகி / பணியாளர் உள்நுழைவு", createFirst:"முதல் நிர்வாகியை உருவாக்கு", signIn:"உள்நுழை", signOut:"வெளியேறு", noRole:"பணியாளர் அனுமதி வழங்கப்படவில்லை", accountCreator:"பணியாளர் / பங்கேற்பாளர் கோரிக்கை உருவாக்கு", createKarthika:"கார்த்திகா · கணக்கு உருவாக்குநர்", replaceKarthika:"கார்த்திகா கணக்கை மாற்று", allAccounts:"அனைத்து பயனர் கணக்குகள்", pendingApprovals:"நிலுவை கணக்கு ஒப்புதல்கள்", createAccount:"பயனர் கணக்கு உருவாக்கு · தானியங்கி விவரங்கள்", configuration:"போட்டி அமைப்புகள்", batchAllocation:"ஒப்புதல் பெற்ற மாணவர்கள் · பேட்ச் ஒதுக்கீடு", enquiries:"பதிவு விசாரணைகள் · உள்நுழைவு உதவி", pendingPayments:"UPI கட்டண சரிபார்ப்பு" },
+  hi: { adminTitle:"प्रतियोगिता प्रशासन", adminIntro:"केवल सक्रिय स्टाफ अनुमति वाले सत्यापित खाते इन कार्यों का उपयोग कर सकते हैं।", adminWorkspace:"सीमित स्टाफ कार्यक्षेत्र", firstSetup:"पहली बार एडमिन सेटअप", staffLogin:"एडमिन / स्टाफ लॉगिन", createFirst:"पहला एडमिन बनाएँ", signIn:"लॉगिन", signOut:"लॉगआउट", noRole:"स्टाफ अनुमति नहीं दी गई", accountCreator:"स्टाफ / प्रतिभागी अनुरोध बनाएँ", createKarthika:"कार्तिका · खाता निर्माता", replaceKarthika:"कार्तिका खाता बदलें", allAccounts:"सभी उपयोगकर्ता खाते", pendingApprovals:"लंबित खाता अनुमोदन", createAccount:"उपयोगकर्ता खाता बनाएँ · स्वचालित विवरण", configuration:"प्रतियोगिता कॉन्फ़िगरेशन", batchAllocation:"स्वीकृत छात्र · बैच आवंटन", enquiries:"पंजीकरण पूछताछ · लॉगिन सहायता", pendingPayments:"UPI भुगतान सत्यापन" },
+  te: { adminTitle:"పోటీ నిర్వహణ", adminIntro:"క్రియాశీల సిబ్బంది అనుమతి ఉన్న ధృవీకరించిన ఖాతాలు మాత్రమే ఈ చర్యలను ఉపయోగించగలవు.", adminWorkspace:"పరిమిత సిబ్బంది విభాగం", firstSetup:"మొదటిసారి అడ్మిన్ సెటప్", staffLogin:"అడ్మిన్ / సిబ్బంది లాగిన్", createFirst:"మొదటి అడ్మిన్ సృష్టించండి", signIn:"లాగిన్", signOut:"లాగ్ అవుట్", noRole:"సిబ్బంది అనుమతి కేటాయించబడలేదు", accountCreator:"సిబ్బంది / పాల్గొనేవారి అభ్యర్థన సృష్టించండి", createKarthika:"కార్తిక · ఖాతా సృష్టికర్త", replaceKarthika:"కార్తిక ఖాతాను మార్చండి", allAccounts:"అన్ని వినియోగదారు ఖాతాలు", pendingApprovals:"పెండింగ్ ఖాతా ఆమోదాలు", createAccount:"వినియోగదారు ఖాతా సృష్టించండి · ఆటో వివరాలు", configuration:"పోటీ కాన్ఫిగరేషన్", batchAllocation:"ఆమోదించిన విద్యార్థులు · బ్యాచ్ కేటాయింపు", enquiries:"నమోదు విచారణలు · లాగిన్ సహాయం", pendingPayments:"UPI చెల్లింపు ధృవీకరణ" },
+  kn: { adminTitle:"ಸ್ಪರ್ಧೆಯ ನಿರ್ವಹಣೆ", adminIntro:"ಸಕ್ರಿಯ ಸಿಬ್ಬಂದಿ ಅನುಮತಿ ಹೊಂದಿರುವ ಪರಿಶೀಲಿತ ಖಾತೆಗಳು ಮಾತ್ರ ಈ ಕಾರ್ಯಗಳನ್ನು ಬಳಸಬಹುದು.", adminWorkspace:"ನಿರ್ಬಂಧಿತ ಸಿಬ್ಬಂದಿ ವಿಭಾಗ", firstSetup:"ಮೊದಲ ಬಾರಿಗೆ ನಿರ್ವಾಹಕ ಸೆಟಪ್", staffLogin:"ನಿರ್ವಾಹಕ / ಸಿಬ್ಬಂದಿ ಲಾಗಿನ್", createFirst:"ಮೊದಲ ನಿರ್ವಾಹಕರನ್ನು ರಚಿಸಿ", signIn:"ಲಾಗಿನ್", signOut:"ಲಾಗ್ ಔಟ್", noRole:"ಸಿಬ್ಬಂದಿ ಅನುಮತಿ ನೀಡಲಾಗಿಲ್ಲ", accountCreator:"ಸಿಬ್ಬಂದಿ / ಭಾಗವಹಿಸುವವರ ವಿನಂತಿ ರಚಿಸಿ", createKarthika:"ಕಾರ್ತಿಕಾ · ಖಾತೆ ರಚನೆಗಾರ", replaceKarthika:"ಕಾರ್ತಿಕಾ ಖಾತೆಯನ್ನು ಬದಲಾಯಿಸಿ", allAccounts:"ಎಲ್ಲಾ ಬಳಕೆದಾರ ಖಾತೆಗಳು", pendingApprovals:"ಬಾಕಿ ಖಾತೆ ಅನುಮೋದನೆಗಳು", createAccount:"ಬಳಕೆದಾರ ಖಾತೆ ರಚಿಸಿ · ಸ್ವಯಂ ವಿವರಗಳು", configuration:"ಸ್ಪರ್ಧೆಯ ಸಂರಚನೆ", batchAllocation:"ಅನುಮೋದಿತ ವಿದ್ಯಾರ್ಥಿಗಳು · ಬ್ಯಾಚ್ ಹಂಚಿಕೆ", enquiries:"ನೋಂದಣಿ ವಿಚಾರಣೆಗಳು · ಲಾಗಿನ್ ಸಹಾಯ", pendingPayments:"UPI ಪಾವತಿ ಪರಿಶೀಲನೆ" },
+  ml: { adminTitle:"മത്സര അഡ്മിനിസ്ട്രേഷൻ", adminIntro:"സജീവ സ്റ്റാഫ് അനുമതിയുള്ള പരിശോധിച്ച അക്കൗണ്ടുകൾക്ക് മാത്രമേ ഈ പ്രവർത്തനങ്ങൾ ഉപയോഗിക്കാനാകൂ.", adminWorkspace:"നിയന്ത്രിത സ്റ്റാഫ് വിഭാഗം", firstSetup:"ആദ്യ അഡ്മിൻ സജ്ജീകരണം", staffLogin:"അഡ്മിൻ / സ്റ്റാഫ് ലോഗിൻ", createFirst:"ആദ്യ അഡ്മിനെ സൃഷ്ടിക്കുക", signIn:"ലോഗിൻ", signOut:"ലോഗ് ഔട്ട്", noRole:"സ്റ്റാഫ് അനുമതി നൽകിയിട്ടില്ല", accountCreator:"സ്റ്റാഫ് / പങ്കാളി അഭ്യർത്ഥന സൃഷ്ടിക്കുക", createKarthika:"കാർത്തിക · അക്കൗണ്ട് ക്രിയേറ്റർ", replaceKarthika:"കാർത്തിക അക്കൗണ്ട് മാറ്റുക", allAccounts:"എല്ലാ ഉപയോക്തൃ അക്കൗണ്ടുകളും", pendingApprovals:"തീർപ്പാക്കാത്ത അക്കൗണ്ട് അംഗീകാരങ്ങൾ", createAccount:"ഉപയോക്തൃ അക്കൗണ്ട് സൃഷ്ടിക്കുക · ഓട്ടോ വിവരങ്ങൾ", configuration:"മത്സര ക്രമീകരണം", batchAllocation:"അംഗീകരിച്ച വിദ്യാർത്ഥികൾ · ബാച്ച് അലോട്ട്മെന്റ്", enquiries:"രജിസ്ട്രേഷൻ അന്വേഷണങ്ങൾ · ലോഗിൻ സഹായം", pendingPayments:"UPI പേയ്മെന്റ് പരിശോധന" }
+};
+
 const LanguageContext = createContext<{ t: (key: string) => string }>({ t: key => translations.en[key] ?? key });
 const useLanguage = () => useContext(LanguageContext);
 
@@ -57,7 +66,7 @@ const nav: { id: PortalView; label: string }[] = [
 function App() {
   const [view, setView] = useState<PortalView>("overview");
   const [language, setLanguage] = useState<Language>(() => { const saved = window.localStorage.getItem("vattams-abacus-language"); return saved === "ta" || saved === "hi" || saved === "te" || saved === "kn" || saved === "ml" ? saved : "en"; });
-  const t = (key: string) => extraTranslations[language]?.[key] ?? registrationTranslations[language]?.[key] ?? translations[language][key] ?? translations.en[key] ?? key;
+  const t = (key: string) => adminTranslations[language]?.[key] ?? extraTranslations[language]?.[key] ?? registrationTranslations[language]?.[key] ?? translations[language][key] ?? translations.en[key] ?? key;
   function changeLanguage(next: Language) { setLanguage(next); window.localStorage.setItem("vattams-abacus-language", next); }
 
   useEffect(() => {
@@ -434,7 +443,7 @@ function AccountAccess() {
   </div>;
 }
 
-function AdminConsole() {
+function AdminConsole() {\n  const { t } = useLanguage();
   const [competitionId, setCompetitionId] = useState("");
   const [slug, setSlug] = useState("");
   const [title, setTitle] = useState("");
@@ -754,12 +763,12 @@ function AdminConsole() {
 
   return <div className="panel">
     <p className="eyebrow">RESTRICTED STAFF WORKSPACE</p>
-    <h2>Competition administration</h2>
-    <p>Only verified accounts with an active staff role can use these server-checked actions. Access is never granted by a browser role setting.</p>
+    <h2>{t("adminTitle")}</h2>
+    <p>{t("adminIntro")} Access is never granted by a browser role setting.</p>
     {!supabaseConfigured || !supabase ? <span className="status-tag">Supabase configuration required</span> :
       !authReady ? <p>Checking secure staff access…</p> :
       !signedInEmail ? <>
-        <h3>First-time Admin setup</h3>
+        <h3>{t("firstSetup")}</h3>
         <form className="auth-form" onSubmit={bootstrapAdmin}>
           <label htmlFor="bootstrap-secret">One-time setup secret</label>
           <input id="bootstrap-secret" type="password" required minLength={24} value={bootstrapSecret} onChange={e => setBootstrapSecret(e.target.value)} placeholder="Secret configured in Supabase" />
@@ -770,7 +779,7 @@ function AdminConsole() {
           <button className="secondary" type="submit" disabled={authBusy}>{authBusy ? "Creating…" : "Create first Admin"}</button>
         </form>
         <hr />
-        <h3>Admin / Staff sign in</h3>
+        <h3>{t("staffLogin")}</h3>
         <form className="auth-form" onSubmit={sendStaffSignIn}>
           <label htmlFor="staff-signin-username">Username</label>
           <input id="staff-signin-username" autoComplete="username" required value={signInUsername} onChange={e => setSignInUsername(e.target.value.toLowerCase())} />
@@ -780,15 +789,15 @@ function AdminConsole() {
         </form>
       </> : !staffRole ? <>
         <p>Signed in as <strong>{signedInEmail}</strong>.</p>
-        <span className="status-tag">Staff access not assigned</span>
+        <span className="status-tag">{t("noRole")}</span>
         <p>Your account is authenticated, but it has no active staff role. Contact the super admin to request access.</p>
-        <button className="secondary" type="button" onClick={staffSignOut}>Sign out</button>
+        <button className="secondary" type="button" onClick={staffSignOut}>{t("signOut")}</button>
       </> : <>
       <p>Signed in as <strong>{signedInEmail}</strong> · <strong>{staffRole.replaceAll("_", " ")}</strong></p>
       <button className="secondary" type="button" onClick={staffSignOut}>Sign out</button>
 
       {staffRole === "account_creator" && <form className="auth-form" onSubmit={submitPendingAccount}>
-        <h3>Create Staff / Participant request</h3>
+        <h3>{t("accountCreator")}</h3>
         <label htmlFor="pending-username">Username</label>
         <input id="pending-username" required minLength={3} maxLength={32} pattern="[a-zA-Z0-9][a-zA-Z0-9._-]{2,31}" value={pendingUsername} onChange={e => setPendingUsername(e.target.value.toLowerCase())} />
         <label htmlFor="pending-type">Account type</label>
@@ -800,20 +809,20 @@ function AdminConsole() {
       </form>}
       {staffRole === "super_admin" && <>
       <form className="auth-form" onSubmit={createKarthika}>
-        <h3>Create Karthika · Account Creator</h3>
+        <h3>{t("createKarthika")}</h3>
         <label htmlFor="karthika-username">Username</label><input id="karthika-username" value="karthika" readOnly />
         <p className="form-note">A strong temporary password will be generated automatically and shared through WhatsApp after account creation.</p>
         <button className="primary" type="submit" disabled={busy}>{busy ? "Creating…" : "Create Karthika account"}</button>
         <p className="form-note">Only Staff and Participant account requests. No approval, configuration, or answer-key permissions.</p>
       </form>
       <section className="auth-form">
-        <h3>Replace Karthika account</h3>
+        <h3>{t("replaceKarthika")}</h3>
         <p className="form-note">Replaces the existing Karthika login with a fresh Admin · Account Creator account. The new password is generated securely and prepared for her WhatsApp number.</p>
         <button className="primary" type="button" disabled={busy} onClick={recreateKarthikaAccount}>{busy ? "Creating new account…" : "Remove old & create new Karthika account"}</button>
         {whatsappLink && <p><a href={whatsappLink} target="_blank" rel="noreferrer">Open WhatsApp credential message →</a></p>}
       </section>
       <section className="auth-form">
-        <h3>All User Accounts</h3>
+        <h3>{t("allAccounts")}</h3>
         <p className="form-note">Only Super Admin can view the complete account directory.</p>
         <button className="secondary" type="button" disabled={busy} onClick={loadUserAccounts}>{busy ? "Loading…" : "View / Refresh all user accounts"}</button>
         {userAccounts.length > 0 ? userAccounts.map(item => <article className="info-card" key={item.user_id}>
@@ -833,7 +842,7 @@ function AdminConsole() {
         {temporaryCredential && <div className="notice"><strong>Temporary password · copy now</strong><p><code>{temporaryCredential}</code></p><div className="hero-actions"><button className="secondary" type="button" onClick={() => void navigator.clipboard.writeText(temporaryCredential)}>Copy password</button>{whatsappLink && <a className="primary" href={whatsappLink} target="_blank" rel="noreferrer">Send via WhatsApp →</a>}</div><p className="form-note">WhatsApp opens with the username and new temporary password. Review and tap Send. This password is shown only once.</p></div>}
       </section>
       <section className="auth-form">
-        <h3>Pending account approvals</h3>
+        <h3>{t("pendingApprovals")}</h3>
         <button className="secondary" type="button" onClick={loadPendingAccounts}>Refresh pending list</button>
         {pendingAccounts.map(item => <article className="info-card" key={item.id}>
           <strong>{item.username}</strong><p>{item.account_type} · WhatsApp {item.whatsapp_phone}</p>
@@ -860,7 +869,7 @@ function AdminConsole() {
           await loadUserAccounts();
         }
       }}>
-        <h3>Create user account · Auto credentials</h3>
+        <h3>{t("createAccount")}</h3>
         <label htmlFor="new-account-name">Full name</label>
         <input id="new-account-name" required minLength={2} maxLength={100} value={newDisplayName} onChange={e => setNewDisplayName(e.target.value)} placeholder="Enter user's full name" />
         <label htmlFor="new-account-phone">WhatsApp number</label>
@@ -886,7 +895,7 @@ function AdminConsole() {
       </>}
       {staffRole !== "account_creator" && <>
       <form className="auth-form" onSubmit={saveConfiguration}>
-        <h3>Competition configuration</h3>
+        <h3>{t("configuration")}</h3>
         <label htmlFor="admin-competition-id">Existing competition ID (leave blank to create)</label>
         <input id="admin-competition-id" value={competitionId} onChange={e => setCompetitionId(e.target.value)} placeholder="UUID for an existing competition" />
         <label htmlFor="admin-slug">Competition slug</label>
@@ -916,7 +925,7 @@ function AdminConsole() {
       </form>
       <hr />
       <section className="auth-form">
-        <h3>Approved students · Batch allocation</h3>
+        <h3>{t("batchAllocation")}</h3>
         <button className="secondary" type="button" onClick={loadApprovedRegistrations} disabled={busy}>{busy ? "Loading…" : "Load approved students"}</button>
         {batchListLoaded && approvedRegistrations.length > 0 && <>
           <label htmlFor="approved-registration-select">Choose student</label>
@@ -936,7 +945,7 @@ function AdminConsole() {
       </section>
       <hr />
       <section className="auth-form">
-        <h3>Registration enquiries · Login support</h3>
+        <h3>{t("enquiries")}</h3>
         <p className="form-note">People who saved their name, mobile, age and email before signing in.</p>
         <button className="secondary" type="button" onClick={loadRegistrationLeads} disabled={busy}>{busy ? "Loading…" : "Load registration enquiries"}</button>
         {registrationLeadsLoaded && registrationLeads.length === 0 && <p className="form-note">No enquiries received yet.</p>}
