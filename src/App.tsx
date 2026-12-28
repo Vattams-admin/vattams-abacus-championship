@@ -1677,6 +1677,69 @@ function ExamQuestionCard({ item, answer, waiting, disabled, onAnswer }: {
   </article>;
 }
 
+
+type PracticeQuestion = { question_id: string; sequence_no: number; question: { question?: string; options?: string[] } };
+type DailyPracticeSession = { attempt_id: string; practice_date: string; status: string; questions: PracticeQuestion[] };
+function StudentDailyPractice({ competitionId }: { competitionId: string }) {
+  const [practice, setPractice] = useState<DailyPracticeSession | null>(null);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [result, setResult] = useState<{ score: number; total_marks: number } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function call(action: string, extra: Record<string, unknown> = {}) {
+    if (!supabase) throw new Error("Participant sign-in is required.");
+    const { data, error: invokeError } = await supabase.functions.invoke("abacus-exam-engine", { body: { action, ...extra } });
+    if (invokeError) throw new Error(invokeError.message);
+    if (data?.error) throw new Error(data.error);
+    return data?.result;
+  }
+  async function start() {
+    setBusy(true); setError(""); setResult(null);
+    try {
+      const value = await call("start_daily_practice", { competition_id: competitionId });
+      if (!value?.attempt_id || !Array.isArray(value.questions) || value.questions.length !== 10) throw new Error("Today's practice set is not ready. Please contact the competition team.");
+      setPractice(value as DailyPracticeSession);
+      setAnswers({});
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to start today's practice."); }
+    finally { setBusy(false); }
+  }
+  async function submit() {
+    if (!practice) return;
+    setBusy(true); setError("");
+    try {
+      for (const q of practice.questions) {
+        if (answers[q.question_id]) await call("save_practice_response", { attempt_id: practice.attempt_id, question_id: q.question_id, response: answers[q.question_id] });
+      }
+      const value = await call("submit_daily_practice", { attempt_id: practice.attempt_id });
+      setResult({ score: Number(value.score ?? 0), total_marks: Number(value.total_marks ?? 10) });
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to submit practice."); }
+    finally { setBusy(false); }
+  }
+  return <section className="info-card daily-practice-card">
+    <span className="card-number">DAILY PRACTICE · 10 QUESTIONS</span>
+    <h3>Today's Abacus Practice</h3>
+    {!practice ? <button className="secondary" type="button" disabled={busy} onClick={() => void start()}>{busy ? "Loading…" : "Start today's practice"}</button> : <>
+      <p>{practice.practice_date} · Questions are selected for your age group.</p>
+      {practice.questions.map(q => <article className="exam-question" key={q.question_id}>
+        <div className="question-heading"><span>QUESTION {q.sequence_no}</span></div>
+        <p className="question-prompt">{q.question?.question ?? "Question unavailable"}</p>
+        <fieldset className="exam-options" disabled={busy || Boolean(result)}>
+          <legend>Choose your answer</legend>
+          {(q.question?.options ?? []).map((option, index) => <button key={index} type="button"
+            className={"exam-option" + (answers[q.question_id] === option ? " selected" : "")}
+            aria-pressed={answers[q.question_id] === option}
+            onClick={() => setAnswers(current => ({ ...current, [q.question_id]: option }))}>
+            <span className="option-letter">{String.fromCharCode(65 + index)}</span>{option}
+          </button>)}
+        </fieldset>
+      </article>)}
+      {!result ? <button className="primary" type="button" disabled={busy} onClick={() => void submit()}>{busy ? "Submitting…" : "Submit practice"}</button>
+        : <p className="form-success">Practice completed · Score: {result.score}/{result.total_marks}</p>}
+    </>}
+    {error && <p role="alert" className="form-error">{error}</p>}
+  </section>;
+}
+
 function StudentExamRoom() {
   const { t } = useLanguage();
   const [competitionId, setCompetitionId] = useState("");
@@ -1879,6 +1942,7 @@ function StudentExamRoom() {
             <button className="primary" disabled={busy || !online || !entry.can_start} onClick={() => { setCompetitionId(entry.competition_id); void startOrResumeFor(entry.competition_id); }}>
               {entry.can_start ? t("examStart") : t("examClosed")}
             </button>
+            <StudentDailyPractice competitionId={entry.competition_id} />
           </article>)}</div>}
         <p className="form-note">{t("examServerListNote")}</p>
       </div> :
