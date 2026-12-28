@@ -1740,6 +1740,51 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
   </section>;
 }
 
+
+type PracticeProgress = {
+  completed_practices: number; average_percent: number; best_score: number;
+  best_total: number; practice_days: number;
+  recent: Array<{date:string;score:number;total:number;percent:number;status:string;submitted_at:string|null}>;
+};
+function StudentLearningDashboard() {
+  const [progress,setProgress]=useState<PracticeProgress|null>(null);
+  const [loading,setLoading]=useState(true),[error,setError]=useState("");
+  const [refresh,setRefresh]=useState(0);
+  useEffect(()=>{
+    let active=true;
+    async function load(){
+      if(!supabase){if(active){setError("Sign in to view your learning progress.");setLoading(false);}return;}
+      setLoading(true);setError("");
+      const {data,error:invokeError}=await supabase.functions.invoke("abacus-exam-engine",{body:{action:"get_practice_progress"}});
+      if(!active)return;
+      if(invokeError||data?.error){setError(data?.error??invokeError?.message??"Progress is temporarily unavailable.");setProgress(null);}
+      else setProgress(data?.result as PracticeProgress);
+      setLoading(false);
+    }
+    void load();return ()=>{active=false;};
+  },[refresh]);
+  const badges = progress ? [
+    {name:"First Step",description:"Complete your first daily practice",earned:progress.completed_practices>=1},
+    {name:"Consistency",description:"Complete 5 practice days",earned:progress.practice_days>=5},
+    {name:"Dedicated Learner",description:"Complete 10 practice sessions",earned:progress.completed_practices>=10},
+    {name:"Perfect Practice",description:"Achieve a 100% practice score",earned:progress.recent.some(x=>x.percent===100)}
+  ] : [];
+  return <section className="learning-dashboard" aria-labelledby="learning-dashboard-title">
+    <div className="learning-dashboard-head"><div><p className="eyebrow">YOUR LEARNING JOURNEY</p><h3 id="learning-dashboard-title">Personal Learning Dashboard</h3><p>Daily practice results and milestones · latest 30 records</p></div><button type="button" className="secondary" onClick={()=>setRefresh(v=>v+1)} disabled={loading}>Refresh</button></div>
+    {loading?<p>Loading your progress securely…</p>:error?<p role="alert" className="form-error">{error}</p>:progress&&<>
+      <div className="learning-stats">
+        <article><small>Completed practices</small><strong>{progress.completed_practices}</strong></article>
+        <article><small>Practice days</small><strong>{progress.practice_days}</strong></article>
+        <article><small>Average score</small><strong>{progress.average_percent}%</strong></article>
+        <article><small>Best score</small><strong>{progress.best_score}/{progress.best_total}</strong></article>
+      </div>
+      <div className="learning-badges"><h4>Achievement milestones</h4><div className="learning-badge-grid">{badges.map(b=><article key={b.name} className={b.earned?"earned":""}><span aria-hidden="true">{b.earned?"★":"☆"}</span><div><strong>{b.name}</strong><small>{b.description}</small></div><b>{b.earned?"Earned":"In progress"}</b></article>)}</div></div>
+      <div className="learning-history"><h4>Recent practice history</h4>{progress.recent.length?progress.recent.map((item,i)=><article key={item.date+"-"+i}><span>{item.date}</span><div className="learning-progress-track"><i style={{width:Math.max(0,Math.min(100,item.percent))+"%"}}/></div><strong>{item.score}/{item.total} · {item.percent}%</strong></article>):<p>No completed practice yet. Start today's practice to begin your learning record.</p>}</div>
+      <p className="form-note">Practice milestones are learning achievements, not official competition ranks or certificate eligibility.</p>
+    </>}
+  </section>;
+}
+
 function StudentExamRoom() {
   const { t } = useLanguage();
   const [competitionId, setCompetitionId] = useState("");
@@ -1933,7 +1978,7 @@ function StudentExamRoom() {
       !session ? <div className="auth-form">
         <h3>{t("examList")}</h3>
         {loadingCompetitions ? <p>{t("examLoading")}</p> : competitions.length === 0 ? <p>{t("examEmpty")}</p> :
-          <div className="competition-entry-list">{competitions.map(entry => <article className="info-card" key={entry.competition_id}>
+          <StudentLearningDashboard />\n          <div className="competition-entry-list">{competitions.map(entry => <article className="info-card" key={entry.competition_id}>
             <span className="card-number">{entry.age_group ?? t("examParticipant")}</span>
             <h3>{entry.title}</h3>
             {entry.description && <p>{entry.description}</p>}
