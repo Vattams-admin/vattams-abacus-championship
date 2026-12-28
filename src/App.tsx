@@ -141,7 +141,7 @@ function App() {
           </div>
           <div className="visual-caption">{t("homeCount")} <i>·</i> {t("homeCalculate")} <i>·</i> {t("homeExcel")}</div>
         </div>
-      </section>
+      </section>}
 
       <nav className="nav-tabs" aria-label="Main navigation">
         {nav.map(item => <button key={item.id} className={view === item.id ? "active" : ""} onClick={() => navigateTo(item.id)}>{t(item.id)}</button>)}
