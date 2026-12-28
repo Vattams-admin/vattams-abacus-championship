@@ -62,7 +62,7 @@ Deno.serve(async req => {
     });
     if(mapError){await admin.auth.admin.deleteUser(guardianId);return reply({error:"Guardian account setup failed; partial account was removed."},500,origin);}
   }
-  const {data:intent,error:intentError}=await admin.rpc("abacus_create_guardian_registration_intent",{
+  const {data:intent,error:intentError}=await admin.schema("abacus").rpc("abacus_create_guardian_registration_intent",{
     p_competition_slug:slug,p_guardian_email:email,p_guardian_whatsapp_phone:phone,p_token_hash:tokenHash
   });
   if(intentError||!intent?.intent_id){
