@@ -1,0 +1,19 @@
+{
+  "name": "VATTAMS International Abacus Competition",
+  "short_name": "VATTAMS Abacus",
+  "description": "Official VATTAMS International Abacus Competition portal",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#101827",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
