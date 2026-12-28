@@ -1725,6 +1725,14 @@ function ExamQuestionCard({ item, answer, waiting, disabled, onAnswer }: {
 
 type PracticeQuestion = { question_id: string; sequence_no: number; question: { question?: string; options?: string[] } };
 type DailyPracticeSession = { attempt_id: string; practice_date: string; status: string; score?: number | null; total_marks?: number; saved_answers?: Record<string, string>; question_seconds?: number; remaining_seconds?: number; questions: PracticeQuestion[] };
+const dailyProgressLabels:Record<Language,{answered:string;remaining:string;of:string}> = {
+ en:{answered:"Answered",remaining:"Still to answer",of:"of 10 questions"},
+ ta:{answered:"பதிலளித்தவை",remaining:"இன்னும் பதிலளிக்க வேண்டியவை",of:"10 கேள்விகளில்"},
+ hi:{answered:"उत्तर दिए",remaining:"उत्तर देना बाकी",of:"10 प्रश्नों में से"},
+ te:{answered:"సమాధానమిచ్చినవి",remaining:"ఇంకా సమాధానం ఇవ్వాల్సినవి",of:"10 ప్రశ్నల్లో"},
+ kn:{answered:"ಉತ್ತರಿಸಿದವು",remaining:"ಉತ್ತರಿಸಬೇಕಾದವು",of:"10 ಪ್ರಶ್ನೆಗಳಲ್ಲಿ"},
+ ml:{answered:"ഉത്തരം നൽകിയവ",remaining:"ഉത്തരം നൽകാനുള്ളവ",of:"10 ചോദ്യങ്ങളിൽ"}
+};
 function StudentDailyPractice({ competitionId }: { competitionId: string }) {
   const [practice, setPractice] = useState<DailyPracticeSession | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -1821,11 +1829,18 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
     window.addEventListener("online", retryTimedOutSubmission);
     return () => window.removeEventListener("online", retryTimedOutSubmission);
   }, [practice?.attempt_id, timeoutTriggered, remainingSeconds, result, busy, answers]);
+  const { language } = useLanguage();
+  const answeredCount = practice ? practice.questions.filter(q => Boolean(answers[q.question_id])).length : 0;
+  const progressPercent = Math.round(answeredCount / 10 * 100);
   return <section className="info-card daily-practice-card">
     <span className="card-number">DAILY PRACTICE · 10 QUESTIONS</span>
     <h3>Today's Abacus Practice</h3>
     {!practice ? <button className="secondary" type="button" disabled={busy} onClick={() => void start()}>{busy ? "Loading…" : "Start today's practice"}</button> : <>
       <p>{practice.practice_date} · Questions are selected for your age group.</p>
+      <section className="daily-answer-progress" aria-label={dailyProgressLabels[language].answered+" "+answeredCount+" "+dailyProgressLabels[language].of}>
+        <div><strong>{dailyProgressLabels[language].answered}: {answeredCount}/10</strong><span>{dailyProgressLabels[language].remaining}: {10-answeredCount}</span></div>
+        <div className="learning-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={10} aria-valuenow={answeredCount}><i style={{width:progressPercent+"%"}}/></div>
+      </section>
       {!result && remainingSeconds !== null && <p className="practice-timer" role="timer" aria-live="off">Time remaining: {String(Math.floor(remainingSeconds / 60)).padStart(2, "0")}:{String(remainingSeconds % 60).padStart(2, "0")}</p>}
       {practice.questions.map(q => <article className="exam-question" key={q.question_id}>
         <div className="question-heading"><span>QUESTION {q.sequence_no}</span></div>
