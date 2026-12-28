@@ -61,11 +61,12 @@ Deno.serve(async req => {
     const username = typeof body.username === "string" ? body.username.toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
     const type = typeof body.account_type === "string" ? body.account_type : "";
-    const validTypes = ["competition_admin", "reviewer", "support", "staff", "student", "participant"];
-    if (!validUsername(username) || password.length < 12 || !validTypes.includes(type)) return reply({ error: "Invalid account details. Password must be at least 12 characters." }, 400, origin);
+    const validTypes = ["competition_admin", "reviewer", "support", "staff", "student", "participant", "guardian"];
+    const contactEmail = typeof body.contact_email === "string" ? body.contact_email.trim().toLowerCase() : null;
+    if (!validUsername(username) || password.length < 12 || !validTypes.includes(type) || (type === "guardian" && (!contactEmail || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contactEmail)))) return reply({ error: "Invalid account details. Guardian accounts require a valid contact email; password must be at least 12 characters." }, 400, origin);
     const { data: created, error: createError } = await admin.auth.admin.createUser({ email: emailFor(username), password, email_confirm: true, user_metadata: { username, account_type: type } });
     if (createError || !created.user) return reply({ error: createError?.message ?? "Account creation failed" }, 422, origin);
-    const { error: mapError } = await admin.schema("abacus").from("login_accounts").insert({ user_id: created.user.id, username, account_type: type, created_by: user.id, is_active: true });
+    const { error: mapError } = await admin.schema("abacus").from("login_accounts").insert({ user_id: created.user.id, username, account_type: type, contact_email: type === "guardian" ? contactEmail : null, created_by: user.id, is_active: true });
     let roleInsertError: { message: string } | null = null;
     if (["competition_admin", "reviewer", "support"].includes(type)) {
       const { error } = await admin.schema("abacus").from("staff_roles").insert({ user_id: created.user.id, role: type, granted_by: user.id });

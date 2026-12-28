@@ -21,7 +21,7 @@ async function verifiedUser(req: Request, admin: ReturnType<typeof getAdmin>) {
   const match = (req.headers.get("Authorization") ?? "").match(/^Bearer\s+(.+)$/i);
   if (!match) throw new Error("Authentication required");
   const { data, error } = await admin.auth.getUser(match[1]);
-  if (error || !data.user?.email || !data.user.email_confirmed_at) throw new Error("A verified email sign-in is required");
+  if (error || !data.user?.email || !data.user.email_confirmed_at) throw new Error("A valid username/password sign-in is required");
   return data.user;
 }
 
@@ -35,6 +35,12 @@ Deno.serve(async (req: Request) => {
   try {
     const admin = getAdmin();
     const user = await verifiedUser(req, admin);
+    const { data: guardianAccount, error: accountError } = await admin.schema("abacus").from("login_accounts")
+      .select("account_type,contact_email,is_active").eq("user_id", user.id).maybeSingle();
+    if (accountError || !guardianAccount?.is_active || guardianAccount.account_type !== "guardian" || !guardianAccount.contact_email) {
+      return reply({ error: "An active guardian account issued by the competition admin is required." }, 403, origin);
+    }
+    const guardianEmail = guardianAccount.contact_email.toLowerCase();
     const body = await req.json();
     const intentId = typeof body.intent_id === "string" ? body.intent_id : "";
     const displayName = typeof body.student_display_name === "string" ? body.student_display_name.trim() : "";
@@ -46,7 +52,7 @@ Deno.serve(async (req: Request) => {
     const { data, error } = await admin.rpc("abacus_confirm_guardian_registration", {
       p_intent_id: intentId,
       p_guardian_user_id: user.id,
-      p_guardian_email: user.email!.toLowerCase(),
+      p_guardian_email: guardianEmail,
       p_student_display_name: displayName,
       p_date_of_birth: dob,
     });
