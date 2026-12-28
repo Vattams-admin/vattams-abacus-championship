@@ -9,8 +9,8 @@ const nav: { id: PortalView; label: string }[] = [
   { id: "register", label: "Registration" },
   { id: "schedule", label: "Competition" },
   { id: "exam", label: "Exam room" },
-  { id: "account", label: "Sign in" },
-  { id: "admin", label: "Admin" },
+  { id: "account", label: "Participant sign in" },
+  { id: "admin", label: "Admin / Staff sign in" },
   { id: "help", label: "Help & rules" }
 ];
 
@@ -319,6 +319,56 @@ function AdminConsole() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
+  const [staffRole, setStaffRole] = useState<string | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [signInEmail, setSignInEmail] = useState("");
+  const [authBusy, setAuthBusy] = useState(false);
+
+  useEffect(() => {
+    if (!supabase) { setAuthReady(true); return; }
+    const client = supabase;
+    let alive = true;
+    const verify = async (email: string | null) => {
+      setSignedInEmail(email);
+      setStaffRole(null);
+      if (!email) { setAuthReady(true); return; }
+      setAuthReady(false);
+      const { data, error: accessError } = await client.functions.invoke("abacus-admin-workflow", {
+        body: { action: "check_access" }
+      });
+      if (!alive) return;
+      if (accessError) setError(accessError.message);
+      else if (data?.authorized && typeof data.role === "string") setStaffRole(data.role);
+      else setError("This account has no active Admin / Staff role. Contact the super admin.");
+      setAuthReady(true);
+    };
+    client.auth.getUser().then(({ data }) => verify(data.user?.email ?? null));
+    const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
+      void verify(session?.user?.email ?? null);
+    });
+    return () => { alive = false; listener.subscription.unsubscribe(); };
+  }, []);
+
+  async function sendStaffSignIn(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase) return;
+    setAuthBusy(true); setError(""); setMessage("");
+    const { error: authError } = await supabase.auth.signInWithOtp({
+      email: signInEmail.trim().toLowerCase(),
+      options: { emailRedirectTo: window.location.origin }
+    });
+    setAuthBusy(false);
+    if (authError) setError(authError.message);
+    else setMessage("Secure sign-in link sent. Only pre-authorized Admin / Staff accounts can enter this workspace.");
+  }
+
+  async function staffSignOut() {
+    if (!supabase) return;
+    const { error: authError } = await supabase.auth.signOut();
+    if (authError) setError(authError.message);
+    else { setStaffRole(null); setMessage("Signed out successfully."); }
+  }
 
   async function callAdmin(action: string, payload: Record<string, unknown>) {
     if (!supabase) { setError("Supabase is not configured in this deployment."); return; }
@@ -365,7 +415,24 @@ function AdminConsole() {
     <p className="eyebrow">RESTRICTED STAFF WORKSPACE</p>
     <h2>Competition administration</h2>
     <p>Only verified accounts with an active staff role can use these server-checked actions. Access is never granted by a browser role setting.</p>
-    {!supabaseConfigured || !supabase ? <span className="status-tag">Supabase configuration required</span> : <>
+    {!supabaseConfigured || !supabase ? <span className="status-tag">Supabase configuration required</span> :
+      !authReady ? <p>Checking secure staff access…</p> :
+      !signedInEmail ? <>
+        <h3>Admin / Staff secure sign in</h3>
+        <form className="auth-form" onSubmit={sendStaffSignIn}>
+          <label htmlFor="staff-signin-email">Authorized work email</label>
+          <input id="staff-signin-email" type="email" autoComplete="email" required value={signInEmail} onChange={e => setSignInEmail(e.target.value)} placeholder="admin@example.com" />
+          <button className="primary" type="submit" disabled={authBusy}>{authBusy ? "Sending secure link…" : "Send Admin / Staff sign-in link"}</button>
+          <p className="form-note">Staff accounts are provisioned by the super admin. Public staff sign-up is disabled.</p>
+        </form>
+      </> : !staffRole ? <>
+        <p>Signed in as <strong>{signedInEmail}</strong>.</p>
+        <span className="status-tag">Staff access not assigned</span>
+        <p>Your account is authenticated, but it has no active staff role. Contact the super admin to request access.</p>
+        <button className="secondary" type="button" onClick={staffSignOut}>Sign out</button>
+      </> : <>
+      <p>Signed in as <strong>{signedInEmail}</strong> · <strong>{staffRole.replaceAll("_", " ")}</strong></p>
+      <button className="secondary" type="button" onClick={staffSignOut}>Sign out</button>
       <form className="auth-form" onSubmit={saveConfiguration}>
         <h3>Competition configuration</h3>
         <label htmlFor="admin-competition-id">Existing competition ID (leave blank to create)</label>
