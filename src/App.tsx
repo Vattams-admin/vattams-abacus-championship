@@ -418,6 +418,26 @@ function RegisterInfo() {
   return <div className="panel">
     <p className="eyebrow">{t("registerEyebrow")}</p>
     <h1>{t("registerTitle")}</h1>
+    <section className="registration-overview" aria-label="Registration process and fee">
+      <div className="registration-overview-head">
+        <span>VATTAMS · R2</span>
+        <span>INDIA · ONLINE</span>
+      </div>
+      <h2>Your registration, clearly guided.</h2>
+      <p className="registration-lead">A secure, guardian-led process from consent to participant access.</p>
+      <ol className="registration-steps">
+        <li><span>01</span><div><strong>Guardian details</strong><small>Enter guardian email and WhatsApp number.</small></div></li>
+        <li><span>02</span><div><strong>Consent & participant details</strong><small>Guardian confirms the participant’s name, date of birth and declaration.</small></div></li>
+        <li><span>03</span><div><strong>₹399 pre-booking payment</strong><small>Guardian signs in and submits payment details for admin verification.</small></div></li>
+        <li><span>04</span><div><strong>Participant access</strong><small>After verification and registration checks, participant login and batch are created.</small></div></li>
+        <li><span>05</span><div><strong>Eligibility & balance</strong><small>After eligibility approval, guardian completes the ₹799 balance payment.</small></div></li>
+      </ol>
+      <div className="registration-fee">
+        <div><small>TOTAL COMPETITION FEE</small><strong>₹1,198</strong></div>
+        <span><b>₹399</b> Pre-booking <i>+</i> <b>₹799</b> Balance</span>
+      </div>
+      <p className="registration-footnote">Participant account is not created at the first form step. Payments remain subject to admin verification.</p>
+    </section>
     <div className="notice">
       <strong>{t("registerNoticeTitle")}</strong>
       <p>{t("registerIntro")}</p>
