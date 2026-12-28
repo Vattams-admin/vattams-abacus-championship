@@ -52,7 +52,7 @@ Deno.serve(async req => {
     password=makePassword();
     const {data:created,error:createError}=await admin.auth.admin.createUser({
       email:emailFor(username),password,email_confirm:true,
-      user_metadata:{username,display_name:"Guardian",account_type:"guardian"}
+      user_metadata:{username,display_name:"Guardian",account_type:"guardian",must_change_password:true}
     });
     if(createError||!created.user) return reply({error:"Guardian account creation failed."},422,origin);
     guardianId=created.user.id; createdUserId=created.user.id;
