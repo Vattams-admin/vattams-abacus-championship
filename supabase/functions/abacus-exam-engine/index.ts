@@ -34,6 +34,8 @@ Deno.serve(async (req: Request) => {
     rpcArgs = { p_user_id: userId };
   } else if (action === "get_guardian_practice_progress") {
     rpcName = "guardian_practice_progress"; rpcArgs = { p_guardian_user_id: userId };
+  } else if (action === "get_guardian_practice_weak_areas") {
+    rpcName = "guardian_practice_weak_areas"; rpcArgs = { p_guardian_user_id: userId };
   } else if (action === "get_practice_progress") {
     rpcName = "participant_practice_progress"; rpcArgs = { p_user_id: userId };
   } else if (action === "get_practice_weak_areas") {
