@@ -319,6 +319,8 @@ function AdminConsole() {
   const [reviewId, setReviewId] = useState("");
   const [decision, setDecision] = useState<"approved" | "rejected" | "needs_information">("approved");
   const [reviewNote, setReviewNote] = useState("");
+  const [batchRegistrationId, setBatchRegistrationId] = useState("");
+  const [batchNo, setBatchNo] = useState("1");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -397,6 +399,26 @@ function AdminConsole() {
         <textarea id="admin-age-groups" rows={8} required value={ageGroupsJson} onChange={e => setAgeGroupsJson(e.target.value)} />
         <p className="form-note">The example age band is a draft placeholder only. Replace it with competition-owner-approved age boundaries before saving. Saving creates a draft; it does not open registration.</p>
         <button className="primary" type="submit" disabled={busy}>{busy ? "Saving securely…" : "Save draft configuration"}</button>
+      </form>
+      <hr />
+      <form className="auth-form" onSubmit={async event => {
+        event.preventDefault();
+        await callAdmin("assign_registration_batch", { registration_id: batchRegistrationId.trim(), batch_no: Number(batchNo) });
+      }}>
+        <h3>Assign competition batch</h3>
+        <label htmlFor="batch-registration-id">Approved registration ID</label>
+        <input id="batch-registration-id" required value={batchRegistrationId} onChange={e => setBatchRegistrationId(e.target.value)} placeholder="Paste registration UUID" />
+        <label htmlFor="batch-number">Competition batch</label>
+        <select id="batch-number" value={batchNo} onChange={e => setBatchNo(e.target.value)}>
+          <option value="1">Batch 1 · 10:30 AM</option>
+          <option value="2">Batch 2 · 12:30 PM</option>
+          <option value="3">Batch 3 · 3:30 PM</option>
+          <option value="4">Batch 4 · 4:30 PM</option>
+          <option value="5">Batch 5 · 5:30 PM</option>
+          <option value="6">Batch 6 · 6:30 PM</option>
+        </select>
+        <p className="form-note">Only R2 registrations with approved eligibility and confirmed status can be assigned. Reassignment updates the saved batch and records an audit event.</p>
+        <button className="primary" type="submit" disabled={busy}>{busy ? "Saving batch…" : "Save batch allocation"}</button>
       </form>
       <hr />
       <form className="auth-form" onSubmit={submitReview}>
