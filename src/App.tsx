@@ -833,6 +833,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
                 <article><small>{L.best}</small><strong>{student.best_score}/{student.best_total}</strong></article>
               </div>
               <article className="info-card learning-insight"><h4>{performanceInsightLabels[language].title}</h4><p>{getPracticePerformanceInsight(student.recent, language)}</p><small>Based on recent practice scores · not an official competition assessment.</small></article>
+              <section className="practice-calendar"><h4>{practiceCalendarLabels[language]}</h4><div className="practice-calendar-grid" role="group" aria-label={practiceCalendarLabels[language]}>{getPracticeCalendarDays(student.recent).map(day=><span key={day.date} className={day.record?"practice-day completed":"practice-day"} title={day.date+(day.record?" · "+day.record.score+"/"+day.record.total:" · No practice")} aria-label={day.date+(day.record?" · completed":" · no practice")}>{day.record?"✓":""}</span>)}</div></section>
               <div className="learning-history"><h4>{L.recent}</h4>
                 {student.recent.length ? student.recent.slice(0,7).map((item,index)=><article key={item.date+"-"+index}><span>{item.date}</span><div className="learning-progress-track"><i style={{width:Math.max(0,Math.min(100,item.percent))+"%"}}/></div><strong>{item.score}/{item.total} · {item.percent}%</strong></article>) : <p>{L.noPractice}</p>}
               </div>
@@ -1854,6 +1855,20 @@ const performanceInsightLabels: Record<Language, {title:string; improving:string
  ml:{title:"പ്രകടന അവലോകനം",improving:"സമീപകാല സ്കോറുകൾ മെച്ചപ്പെടുന്നു. ദിവസേന പരിശീലനം തുടരുക.",steady:"സ്കോറുകൾ സ്ഥിരമാണ്. വേഗത്തിന് മുമ്പ് കൃത്യത മെച്ചപ്പെടുത്തുക.",focus:"മെച്ചപ്പെടുത്താൻ അവസരമുണ്ട്. പരിഹാരരീതികൾ പരിശീലിക്കുക.",strong:"മികച്ച സ്ഥിരത. ദിവസേന പരിശീലനം തുടരുക.",insufficient:"കുറഞ്ഞത് 3 പരിശീലനങ്ങൾ പൂർത്തിയാക്കുക."}
 };
 
+const practiceCalendarLabels: Record<Language, string> = {
+ en:"30-day practice calendar",ta:"30 நாள் பயிற்சி நாட்காட்டி",hi:"30-दिन अभ्यास कैलेंडर",
+ te:"30 రోజుల అభ్యాస క్యాలెండర్",kn:"30 ದಿನಗಳ ಅಭ್ಯಾಸ ಕ್ಯಾಲೆಂಡರ್",ml:"30 ദിവസത്തെ പരിശീലന കലണ്ടർ"
+};
+function getPracticeCalendarDays(records: Array<{date:string;score:number;total:number;percent:number}>) {
+ const byDate = new Map(records.map(item => [item.date,item]));
+ const todayText = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const today = new Date(todayText + "T00:00:00Z");
+ return Array.from({length:30},(_,index)=>{
+  const date = new Date(today.getTime()-(29-index)*86400000).toISOString().slice(0,10);
+  return {date,record:byDate.get(date) ?? null};
+ });
+}
+
 function getPracticePerformanceInsight(records: Array<{percent:number}>, language: Language): string {
   const labels = performanceInsightLabels[language];
   if (records.length < 3) return labels.insufficient;
@@ -1916,6 +1931,7 @@ function StudentLearningDashboard() {
       </div>
       <article className="info-card learning-insight" aria-live="polite"><h4>{performanceInsightLabels[language].title}</h4><p>{insight}</p><small>Based on recent daily practice scores · not an official competition assessment.</small></article>
       <div className="learning-badges"><h4>{L.milestones}</h4><div className="learning-badge-grid">{badges.map(b=><article key={b.name} className={b.earned?"earned":""}><span aria-hidden="true">{b.earned?"★":"☆"}</span><div><strong>{b.name}</strong><small>{b.description}</small></div><b>{b.earned?L.earned:L.progress}</b></article>)}</div></div>
+      <section className="practice-calendar"><h4>{practiceCalendarLabels[language]}</h4><div className="practice-calendar-grid" role="group" aria-label={practiceCalendarLabels[language]}>{getPracticeCalendarDays(progress.recent).map(day=><span key={day.date} className={day.record?"practice-day completed":"practice-day"} title={day.date+(day.record?" · "+day.record.score+"/"+day.record.total:" · No practice")} aria-label={day.date+(day.record?" · completed":" · no practice")}>{day.record?"✓":""}</span>)}</div><p className="form-note">Completed days are marked. Empty days mean no submitted practice was recorded.</p></section>
       <div className="learning-history"><h4>{L.history}</h4>{progress.recent.length?progress.recent.map((item,i)=><article key={item.date+"-"+i}><span>{item.date}</span><div className="learning-progress-track"><i style={{width:Math.max(0,Math.min(100,item.percent))+"%"}}/></div><strong>{item.score}/{item.total} · {item.percent}%</strong></article>):<p>{L.empty}</p>}</div>
       <p className="form-note">{L.disclaimer}</p>
     </>}
