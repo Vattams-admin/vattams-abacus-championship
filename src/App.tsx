@@ -832,6 +832,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
                 <article><small>{L.average}</small><strong>{student.average_percent}%</strong></article>
                 <article><small>{L.best}</small><strong>{student.best_score}/{student.best_total}</strong></article>
               </div>
+              <article className="info-card learning-insight"><h4>{performanceInsightLabels[language].title}</h4><p>{getPracticePerformanceInsight(student.recent, language)}</p><small>Based on recent practice scores · not an official competition assessment.</small></article>
               <div className="learning-history"><h4>{L.recent}</h4>
                 {student.recent.length ? student.recent.slice(0,7).map((item,index)=><article key={item.date+"-"+index}><span>{item.date}</span><div className="learning-progress-track"><i style={{width:Math.max(0,Math.min(100,item.percent))+"%"}}/></div><strong>{item.score}/{item.total} · {item.percent}%</strong></article>) : <p>{L.noPractice}</p>}
               </div>
@@ -1852,6 +1853,19 @@ const performanceInsightLabels: Record<Language, {title:string; improving:string
  kn:{title:"ಕಾರ್ಯಕ್ಷಮತೆ ಒಳನೋಟ",improving:"ಇತ್ತೀಚಿನ ಅಂಕಗಳು ಸುಧಾರಿಸುತ್ತಿವೆ. ದೈನಂದಿನ ಅಭ್ಯಾಸ ಮುಂದುವರಿಸಿ.",steady:"ಅಂಕಗಳು ಸ್ಥಿರವಾಗಿವೆ. ವೇಗಕ್ಕಿಂತ ನಿಖರತೆಯನ್ನು ಸುಧಾರಿಸಿ.",focus:"ಸುಧಾರಣೆಗೆ ಅವಕಾಶವಿದೆ. ಪರಿಹಾರ ವಿಧಾನಗಳನ್ನು ಅಭ್ಯಾಸ ಮಾಡಿ.",strong:"ಅತ್ಯುತ್ತಮ ಸ್ಥಿರತೆ. ಪ್ರತಿದಿನ ಅಭ್ಯಾಸ ಮುಂದುವರಿಸಿ.",insufficient:"ಕನಿಷ್ಠ 3 ಅಭ್ಯಾಸಗಳನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ."},
  ml:{title:"പ്രകടന അവലോകനം",improving:"സമീപകാല സ്കോറുകൾ മെച്ചപ്പെടുന്നു. ദിവസേന പരിശീലനം തുടരുക.",steady:"സ്കോറുകൾ സ്ഥിരമാണ്. വേഗത്തിന് മുമ്പ് കൃത്യത മെച്ചപ്പെടുത്തുക.",focus:"മെച്ചപ്പെടുത്താൻ അവസരമുണ്ട്. പരിഹാരരീതികൾ പരിശീലിക്കുക.",strong:"മികച്ച സ്ഥിരത. ദിവസേന പരിശീലനം തുടരുക.",insufficient:"കുറഞ്ഞത് 3 പരിശീലനങ്ങൾ പൂർത്തിയാക്കുക."}
 };
+
+function getPracticePerformanceInsight(records: Array<{percent:number}>, language: Language): string {
+  const labels = performanceInsightLabels[language];
+  if (records.length < 3) return labels.insufficient;
+  const latest = records.slice(0, Math.min(5, records.length));
+  const previous = records.slice(latest.length, Math.min(latest.length * 2, records.length));
+  const average = (items: typeof records) => items.reduce((sum, item) => sum + Number(item.percent || 0), 0) / items.length;
+  const current = average(latest);
+  if (current >= 90) return labels.strong;
+  if (!previous.length) return current >= 70 ? labels.steady : labels.focus;
+  const change = current - average(previous);
+  return change >= 5 ? labels.improving : change <= -5 ? labels.focus : labels.steady;
+}
 
 function StudentLearningDashboard() {
   const { language } = useLanguage();
