@@ -593,6 +593,30 @@ function StudentExamRoom() {
     return () => window.clearTimeout(timer);
   }, [session, online, pending, submitted]);
 
+  useEffect(() => {
+    if (!session || remaining !== 0 || !online || submitted || busy) return;
+    let active = true;
+    setBusy(true);
+    setError("");
+    setMessage("Time is up. Sending saved answers to the competition server…");
+    (async () => {
+      try {
+        await flushPending();
+        await invokeExam({ action: "submit", attempt_id: session.attempt_id });
+        if (!active) return;
+        setSubmitted(true);
+        setMessage("Time expired. Your attempt was submitted to the competition server for moderation.");
+        try { localStorage.removeItem("vattams-abacus-exam-" + session.attempt_id); } catch { /* no-op */ }
+      } catch (e) {
+        if (!active) return;
+        setError(e instanceof Error ? e.message : "Automatic submission could not be confirmed. Reconnect and contact competition support.");
+      } finally {
+        if (active) setBusy(false);
+      }
+    })();
+    return () => { active = false; };
+  }, [session, remaining, online, submitted, busy]);
+
   async function submitExam() {
     if (!session || !online || submitted || remaining === 0) return;
     if (!window.confirm("Submit your answers now? You cannot change them after submission.")) return;
