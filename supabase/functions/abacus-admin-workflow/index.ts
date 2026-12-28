@@ -171,6 +171,16 @@ Deno.serve(async req => {
     return reply({ ok: true, result: { username: target.username, display_name: target.display_name ?? target.username, temporary_password: temporaryPassword, whatsapp_phone: target.whatsapp_phone, whatsapp_link: whatsappCredentialLink(target.whatsapp_phone, target.display_name ?? target.username, target.username, temporaryPassword), message: "Temporary password generated. Copy it now and share it securely; it will not be shown again." } }, 200, origin);
   }
 
+  if (action === "save_account_contact") {
+    if (role !== "super_admin") return reply({ error: "Only super admin can update account contact details" }, 403, origin);
+    const targetUserId = typeof body.target_user_id === "string" ? body.target_user_id : "";
+    const phone = normalizeWhatsapp(body.whatsapp_phone);
+    if (!targetUserId || !phone) return reply({ error: "Enter a valid WhatsApp number with country code" }, 400, origin);
+    const { data, error } = await admin.schema("abacus").from("login_accounts").update({ whatsapp_phone: phone }).eq("user_id", targetUserId).select("username,whatsapp_phone").maybeSingle();
+    if (error || !data) return reply({ error: "Could not update account WhatsApp number" }, 422, origin);
+    return reply({ ok: true, result: data }, 200, origin);
+  }
+
   if (action === "save_configuration") {
     if (!["super_admin", "competition_admin"].includes(role)) return reply({ error: "Competition administrator permission required" }, 403, origin);
     const config = body.config, competitionId = body.competition_id ?? null;
