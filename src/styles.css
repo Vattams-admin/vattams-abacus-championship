@@ -113,3 +113,5 @@ button,a{font:inherit}.shell{max-width:1180px;margin:auto;padding:0 30px}.topbar
 .language-picker select{max-width:150px;min-height:38px;padding:7px 30px 7px 10px;border:1px solid rgba(255,255,255,.18);border-radius:9px;background:#111a2a;color:#fff;font:inherit}
 .language-picker select:focus-visible{outline:2px solid #f0a33a;outline-offset:2px}
 @media(max-width:640px){.topbar-tools{gap:8px;flex-wrap:wrap;justify-content:flex-end}.language-picker{gap:4px}.language-picker span{display:none}.language-picker select{max-width:118px;min-height:36px}.online-pill{font-size:10px}}
+
+.eligibility-candidate-list{max-height:62vh;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;padding:4px 6px 4px 0;scrollbar-gutter:stable}.eligibility-candidate-list .info-card{flex:0 0 auto}.eligibility-candidate-list .primary{width:100%;margin-top:10px}details>summary{cursor:pointer;color:#d9b86e;padding:12px 0}
