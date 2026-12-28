@@ -614,6 +614,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
   const [guardianForms, setGuardianForms] = useState<Record<string, GuardianRequestForm>>({});
   const [guardianRegistrations, setGuardianRegistrations] = useState<GuardianRegistration[]>([]);
   const [guardianPaymentRefs, setGuardianPaymentRefs] = useState<Record<string, string>>({});
+  const [guardianPracticeSummaries, setGuardianPracticeSummaries] = useState<GuardianPracticeSummary[]>([]);
 
   async function loadDashboard() {
     if (!supabase) return;
@@ -640,6 +641,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
       const requests = Array.isArray(data?.guardian_requests) ? data.guardian_requests as GuardianRequest[] : [];
       setGuardianRequests(requests);
       setGuardianRegistrations(Array.isArray(data?.guardian_registrations) ? data.guardian_registrations as GuardianRegistration[] : []);
+      setGuardianPracticeSummaries(Array.isArray(data?.practice_progress) ? data.practice_progress as GuardianPracticeSummary[] : []);
       setGuardianForms(current => {
         const next = { ...current };
         for (const request of requests) if (!next[request.id]) next[request.id] = { studentName: request.student_name || "", dob: "", accepted: false };
@@ -813,6 +815,22 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
                 <button className="primary" type="button" disabled={busy || !form.accepted || !form.dob || form.studentName.trim().length < 2} onClick={() => void confirmGuardianRequest(request.id)}>{busy ? "Submitting…" : "Confirm Guardian consent"}</button>
               </article>;
             })}
+{guardianPracticeSummaries.length > 0 && <section className="auth-form guardian-learning-section">
+            <h3>Student learning progress · மாணவர் பயிற்சி முன்னேற்றம்</h3>
+            <p className="form-note">உங்கள் Guardian account-க்கு இணைக்கப்பட்ட மாணவர்களின் daily practice summary மட்டும் இங்கே காட்டப்படும். இது official competition result அல்ல.</p>
+            {guardianPracticeSummaries.map(student => <article className="info-card" key={student.registration_id}>
+              <span className="card-number">{student.public_registration_id}</span><h3>{student.student_name}</h3>
+              <div className="learning-stats">
+                <article><small>Completed</small><strong>{student.completed_practices}</strong></article>
+                <article><small>Practice days</small><strong>{student.practice_days}</strong></article>
+                <article><small>Average</small><strong>{student.average_percent}%</strong></article>
+                <article><small>Best</small><strong>{student.best_score}/{student.best_total}</strong></article>
+              </div>
+              <div className="learning-history"><h4>Recent practice</h4>
+                {student.recent.length ? student.recent.slice(0,7).map((item,index)=><article key={item.date+"-"+index}><span>{item.date}</span><div className="learning-progress-track"><i style={{width:Math.max(0,Math.min(100,item.percent))+"%"}}/></div><strong>{item.score}/{item.total} · {item.percent}%</strong></article>) : <p>No completed practice yet.</p>}
+              </div>
+            </article>)}
+          </section>}
           {!dashboardLoading && guardianRegistrations.length > 0 && (<section className="auth-form guardian-payment-section">
             <h3>Guardian payments · பாதுகாவலர் கட்டணம்</h3>
             <p className="form-note">போட்டிக் கட்டணத்தை Guardian account மூலமாக மட்டுமே செலுத்த முடியும். Student account-ல் payment வசதி கிடையாது.</p>
@@ -1741,6 +1759,7 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
 }
 
 
+type GuardianPracticeSummary = { registration_id:string; student_name:string; public_registration_id:string; completed_practices:number; practice_days:number; average_percent:number; best_score:number; best_total:number; recent:Array<{date:string;score:number;total:number;percent:number}> };
 type PracticeProgress = {
   completed_practices: number; average_percent: number; best_score: number;
   best_total: number; practice_days: number;
