@@ -1725,13 +1725,13 @@ function ExamQuestionCard({ item, answer, waiting, disabled, onAnswer }: {
 
 type PracticeQuestion = { question_id: string; sequence_no: number; question: { question?: string; options?: string[] } };
 type DailyPracticeSession = { attempt_id: string; practice_date: string; status: string; score?: number | null; total_marks?: number; saved_answers?: Record<string, string>; question_seconds?: number; remaining_seconds?: number; questions: PracticeQuestion[] };
-const dailyProgressLabels:Record<Language,{answered:string;remaining:string;of:string}> = {
- en:{answered:"Answered",remaining:"Still to answer",of:"of 10 questions"},
- ta:{answered:"பதிலளித்தவை",remaining:"இன்னும் பதிலளிக்க வேண்டியவை",of:"10 கேள்விகளில்"},
- hi:{answered:"उत्तर दिए",remaining:"उत्तर देना बाकी",of:"10 प्रश्नों में से"},
- te:{answered:"సమాధానమిచ్చినవి",remaining:"ఇంకా సమాధానం ఇవ్వాల్సినవి",of:"10 ప్రశ్నల్లో"},
- kn:{answered:"ಉತ್ತರಿಸಿದವು",remaining:"ಉತ್ತರಿಸಬೇಕಾದವು",of:"10 ಪ್ರಶ್ನೆಗಳಲ್ಲಿ"},
- ml:{answered:"ഉത്തരം നൽകിയവ",remaining:"ഉത്തരം നൽകാനുള്ളവ",of:"10 ചോദ്യങ്ങളിൽ"}
+const dailyProgressLabels:Record<Language,{answered:string;remaining:string;of:string;confirmPartial:string}> = {
+ en:{answered:"Answered",remaining:"Still to answer",of:"of 10 questions",confirmPartial:"Some questions are unanswered. Submit anyway?"},
+ ta:{answered:"பதிலளித்தவை",remaining:"இன்னும் பதிலளிக்க வேண்டியவை",of:"10 கேள்விகளில்",confirmPartial:"சில கேள்விகளுக்கு பதிலளிக்கவில்லை. இப்போதே சமர்ப்பிக்கவா?"},
+ hi:{answered:"उत्तर दिए",remaining:"उत्तर देना बाकी",of:"10 प्रश्नों में से",confirmPartial:"कुछ प्रश्नों के उत्तर नहीं दिए गए हैं। फिर भी जमा करें?"},
+ te:{answered:"సమాధానమిచ్చినవి",remaining:"ఇంకా సమాధానం ఇవ్వాల్సినవి",of:"10 ప్రశ్నల్లో",confirmPartial:"కొన్ని ప్రశ్నలకు సమాధానం ఇవ్వలేదు. అయినా సమర్పించాలా?"},
+ kn:{answered:"ಉತ್ತರಿಸಿದವು",remaining:"ಉತ್ತರಿಸಬೇಕಾದವು",of:"10 ಪ್ರಶ್ನೆಗಳಲ್ಲಿ",confirmPartial:"ಕೆಲವು ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿಲ್ಲ. ಆದರೂ ಸಲ್ಲಿಸಬೇಕೇ?"},
+ ml:{answered:"ഉത്തരം നൽകിയവ",remaining:"ഉത്തരം നൽകാനുള്ളവ",of:"10 ചോദ്യങ്ങളിൽ",confirmPartial:"ചില ചോദ്യങ്ങൾക്ക് ഉത്തരം നൽകിയിട്ടില്ല. എന്നിട്ടും സമർപ്പിക്കണോ?"}
 };
 function StudentDailyPractice({ competitionId }: { competitionId: string }) {
   const [practice, setPractice] = useState<DailyPracticeSession | null>(null);
@@ -1805,6 +1805,7 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
   }
   async function submit() {
     if (!practice || busy || result) return;
+    if (remainingSeconds !== 0 && practice.questions.some(q => !answers[q.question_id]) && !window.confirm(dailyProgressLabels[language].confirmPartial)) return;
     if (!navigator.onLine) { setError("Connection unavailable. Your answers are still on this screen. Reconnect and submit again."); return; }
     setBusy(true); setError("");
     try {
