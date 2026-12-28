@@ -232,6 +232,7 @@ function RegisterInfo() {
   const [intentId, setIntentId] = useState("");
   const [guardianToken, setGuardianToken] = useState("");
   const [guardianLink, setGuardianLink] = useState("");
+  const [guardianCredentialsLink, setGuardianCredentialsLink] = useState("");
   const [guardianCompleted, setGuardianCompleted] = useState(false);
   const [guardianRequestStatus, setGuardianRequestStatus] = useState("awaiting_guardian");
   const [consentVersion, setConsentVersion] = useState("");
@@ -364,6 +365,7 @@ function RegisterInfo() {
       else {
         setIntentId(data.intent_id);
         setGuardianLink(typeof data.guardian_consent_url === "string" ? data.guardian_consent_url : "");
+        setGuardianCredentialsLink(typeof data.guardian_whatsapp_link === "string" ? data.guardian_whatsapp_link : "");
         setGuardianRequestStatus("awaiting_guardian");
         setConsentVersion(data.consent_version ?? "");
         setStudentUserId(authData.user.id);
@@ -533,6 +535,8 @@ function RegisterInfo() {
             <strong>Guardian account login required · பாதுகாவலர் கணக்கு உள்நுழைவு</strong>
             <p>Admin உருவாக்கி WhatsApp மூலம் அனுப்பிய Guardian username/password-ஐ பயன்படுத்தி பாதுகாவலர் <a href="/account" onClick={event => { event.preventDefault(); window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: "account" })); }}>Account Sign In</a> பக்கத்தில் login செய்து consent வழங்க வேண்டும்.</p>
             <p><strong>{t("requestReference")}:</strong> <code>{intentId}</code></p>
+            {guardianCredentialsLink && <p><a className="primary" href={guardianCredentialsLink} target="_blank" rel="noopener noreferrer">Send Guardian login details on WhatsApp</a></p>}
+            {!guardianCredentialsLink && <p className="form-note">Existing Guardian account detected. Use the existing username and password; no password reset was made.</p>}
             <p><strong>Guardian status:</strong> {guardianRequestStatus.replaceAll("_", " ")}</p>
             <button type="button" className="secondary" disabled={busy} onClick={() => void refreshGuardianConsent()}>{busy ? "Checking…" : "Refresh guardian consent status"}</button>
           </section>
