@@ -143,6 +143,7 @@ function App() {
 }
 
 function Overview({ onRegister }: { onRegister: () => void }) {
+  const { t } = useLanguage();
   return <>
     <div className="section-heading"><div><p className="eyebrow">{t("homeJourney")}</p><h2>{t("homeTitle")}</h2></div><span className="status-tag">{t("homeStatus")}</span></div>
     <div className="cards">
