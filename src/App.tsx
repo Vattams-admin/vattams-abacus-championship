@@ -511,6 +511,10 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
       } else {
         setSignedIn(true); setPassword("");
         setMustChangePassword(Boolean(authData.user?.user_metadata?.must_change_password));
+        // The password form becomes visible as soon as signedIn is set. Release
+        // the login spinner before loading dashboard data so it never shows
+        // "Updating password…" before the user enters a new password.
+        setBusy(false);
         await loadDashboard();
         setMessage(authData.user?.user_metadata?.must_change_password ? "First login: create your own password to continue." : "Login successful.");
       }
