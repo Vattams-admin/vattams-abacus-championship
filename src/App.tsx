@@ -504,7 +504,11 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
     <h2>{guardianOnly ? "Guardian Login · பாதுகாவலர்" : t("accountTitle")}</h2>
     {!supabaseConfigured || !supabase ? <span className="status-tag">{t("accountConnection")}</span> :
       signedIn ? <>
-        {guardianOnly && accountType && accountType !== "guardian" ? <p role="alert">Guardian account required. Sign out and use your Guardian credentials.</p> : accountType === "guardian" ? <>
+        {guardianOnly && accountType && accountType !== "guardian" ? <>
+          <p role="alert">இந்த account Participant account. Guardian Login-க்கு Guardian credentials தேவை.</p>
+          <p className="form-note">புதிய Guardian account உருவாக்க Registration பக்கத்தில் Guardian email மற்றும் WhatsApp number கொடுத்து தொடரவும்.</p>
+          <p><a href="/registration" onClick={event => { event.preventDefault(); void signOut(); window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: "register" })); }}>Start Guardian registration →</a></p>
+        </> : accountType === "guardian" ? <>
           <h3>Guardian consent dashboard · பாதுகாவலர் ஒப்புதல்</h3>
           <p>உங்கள் Guardian account-க்கு ஒதுக்கப்பட்டுள்ள மாணவர் பதிவு கோரிக்கைகள் இங்கே தெரியும்.</p>
           <button className="secondary" type="button" disabled={dashboardLoading} onClick={() => void loadDashboard()}>{dashboardLoading ? "Loading…" : "Refresh consent requests"}</button>
@@ -572,6 +576,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
         <input id="participant-password" type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} placeholder={t("passwordPlaceholder")} />
         <button className="primary" type="submit" disabled={busy}>{busy ? t("signingIn") : t("signIn")}</button>
         <p className="form-note">{t("accountPolicy")}</p>
+        {guardianOnly && <p className="form-note">புதிய Guardian account வேண்டுமா? <a href="/registration" onClick={event => { event.preventDefault(); window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: "register" })); }}>Registration தொடங்கவும் →</a></p>}
       </form>}
     {message && <p role="status" className="form-success">{message}</p>}
     {error && <p role="alert" className="form-error">{error}</p>}
