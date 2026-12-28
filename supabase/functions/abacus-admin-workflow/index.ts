@@ -8,7 +8,7 @@ const corsHeaders = (origin: string) => ({
   "Vary": "Origin",
 });
 
-const allowedOrigins = (Deno.env.get("ABACUS_ALLOWED_ORIGINS") ?? "")
+const allowedOrigins = (Deno.env.get("ABACUS_ALLOWED_ORIGINS") ?? "https://vattams-abacus-championship.pages.dev")
   .split(",").map((value) => value.trim()).filter(Boolean);
 
 function json(body: unknown, status: number, origin: string) {

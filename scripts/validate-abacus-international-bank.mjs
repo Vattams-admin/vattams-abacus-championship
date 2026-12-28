@@ -6,20 +6,7 @@ const base = path.join(root, 'content/review-required/objective');
 const structureOnly = process.argv.includes('--structure-only');
 const bands = ['up_to_8', 'age_9_12', 'age_13_15', 'age_16_plus'];
 const read = (name) => JSON.parse(fs.readFileSync(path.join(base, name), 'utf8'));
-const inputs = [
-  'questions.objective.source-with-answers.json',
-  'answer-key.objective.private.json',
-  'official.objective.json',
-  'age-pools.json',
-  'selection-blueprint.json',
-];
-const missing = inputs.filter((name) => !fs.existsSync(path.join(base, name)));
-if (missing.length) {
-  console.error('ABACUS BANK VALIDATION BLOCKED: supply the private review files locally.');
-  console.error('Missing files: ' + missing.join(', '));
-  process.exit(1);
-}
-const mock = read(inputs[0]);
+const mock = read('questions.objective.public.json');
 const answerKey = read('answer-key.objective.private.json');
 const official = read('official.objective.json');
 const pools = read('age-pools.json');
@@ -73,7 +60,7 @@ validateBank(answerKey, 'private answer-key source', 'ABACUS-INTL-MOCK-');
 
 const mockPrompts = new Set(mock.map((q) => q.question));
 const officialPrompts = new Set(official.map((q) => q.question));
-for (const prompt of mockPrompts) requireCheck(!officialPrompts.has(prompt), 'practice prompt is reused in official paper');
+for (const prompt of mockPrompts) requireCheck(!officialPrompts.has(prompt), 'practice prompt is reused in official paper: ' + prompt);
 for (const band of bands) {
   for (const topic of ['Addition', 'Subtraction', 'Mixed operations', 'Multiplication', 'Division']) {
     const count = official.filter((q) => q.age_band === band && q.topic === topic).length;
