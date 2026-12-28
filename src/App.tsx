@@ -232,6 +232,7 @@ function RegisterInfo() {
   const [guardianToken, setGuardianToken] = useState("");
   const [guardianLink, setGuardianLink] = useState("");
   const [guardianCompleted, setGuardianCompleted] = useState(false);
+  const [guardianRequestStatus, setGuardianRequestStatus] = useState("awaiting_guardian");
   const [consentVersion, setConsentVersion] = useState("");
   const [consentAccepted, setConsentAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -361,6 +362,7 @@ function RegisterInfo() {
       else {
         setIntentId(data.intent_id);
         setGuardianLink(typeof data.guardian_consent_url === "string" ? data.guardian_consent_url : "");
+        setGuardianRequestStatus("awaiting_guardian");
         setConsentVersion(data.consent_version ?? "");
         setStudentUserId(authData.user.id);
         setMode("guardian");
@@ -371,6 +373,26 @@ function RegisterInfo() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function refreshGuardianConsent() {
+    if (!supabase || !intentId) return;
+    setBusy(true); setError("");
+    try {
+      const { data, error: statusError } = await supabase.functions.invoke("abacus-registration-intent-status", { body: { intent_id: intentId } });
+      if (statusError || data?.error) throw new Error(data?.error ?? statusError?.message ?? "Unable to refresh guardian status.");
+      setGuardianRequestStatus(data.status ?? "unknown");
+      if (data.status === "confirmed" && typeof data.registration_id === "string") {
+        setPaymentRegistrationId(data.registration_id);
+        setMessage("Guardian consent confirmed. You can continue to payment.");
+      } else if (data.status === "expired") {
+        setMessage("Guardian link expired. Create a new guardian request.");
+      } else {
+        setMessage("Waiting for guardian consent.");
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to refresh guardian status.");
+    } finally { setBusy(false); }
   }
 
   async function confirmConsent(event: React.FormEvent<HTMLFormElement>) {
@@ -506,7 +528,9 @@ function RegisterInfo() {
             <strong>Guardian link ready · பாதுகாவலர் இணைப்பு தயார்</strong>
             <p>இந்த இணைப்பை WhatsApp மூலம் பாதுகாவலருக்கு அனுப்புங்கள். உள்நுழைவு அல்லது admin account தேவையில்லை.</p>
             <p><strong>{t("requestReference")}:</strong> <code>{intentId}</code></p>
-            {guardianLink && <><a className="primary" href={"https://wa.me/?text=" + encodeURIComponent("VATTAMS Abacus Championship – Guardian consent link: " + guardianLink)} target="_blank" rel="noopener noreferrer">Send guardian link on WhatsApp</a><p className="form-note">இந்த இணைப்பு ஒருமுறை மட்டுமே பயன்படுத்த முடியும்; request expiry வரை செல்லுபடியாகும்.</p></> }
+            {guardianRequestStatus === "awaiting_guardian" && guardianLink && <><a className="primary" href={"https://wa.me/?text=" + encodeURIComponent("VATTAMS Abacus Championship – Guardian consent link: " + guardianLink)} target="_blank" rel="noopener noreferrer">Send guardian link on WhatsApp</a><p className="form-note">இந்த இணைப்பு ஒருமுறை மட்டுமே பயன்படுத்த முடியும்; request expiry வரை செல்லுபடியாகும்.</p></>}
+            <p><strong>Guardian status:</strong> {guardianRequestStatus.replaceAll("_", " ")}</p>
+            <button type="button" className="secondary" disabled={busy} onClick={() => void refreshGuardianConsent()}>{busy ? "Checking…" : "Refresh guardian consent status"}</button>
           </section>
         ) : (
           <section className="notice">
@@ -517,8 +541,8 @@ function RegisterInfo() {
       </>
     )}
     {message && <p role="status" className="form-success">{message}{intentId && mode === "student" ? <><br /><strong>{t("requestReference")}:</strong> <code>{intentId}</code><br /><strong>{t("consentVersionLabel")}:</strong> {consentVersion}</> : null}</p>}
-    {paymentRegistrationId && paymentClock < Date.parse(paymentOpensAt) && <section className="notice"><strong>{t("paymentOpenLater")}</strong><p>{t("paymentOpensMessage")}</p><p>{t("paymentFinalStep")}</p></section>}
-    {paymentRegistrationId && paymentClock >= Date.parse(paymentOpensAt) && <section className="notice payment-panel">
+    {!guardianCompleted && paymentRegistrationId && paymentClock < Date.parse(paymentOpensAt) && <section className="notice"><strong>{t("paymentOpenLater")}</strong><p>{t("paymentOpensMessage")}</p><p>{t("paymentFinalStep")}</p></section>}
+    {!guardianCompleted && paymentRegistrationId && paymentClock >= Date.parse(paymentOpensAt) && <section className="notice payment-panel">
       <strong>{t("paymentTitle")} · ₹{paymentAmount}</strong>
       <p>{t("paymentBreakdown")}</p>
       {registrationStatus && <div className="notice">
