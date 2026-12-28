@@ -27,7 +27,7 @@ const reply = (body: unknown, status: number, origin: string) => new Response(JS
 const emailFor = (username: string) => username.toLowerCase() + "@accounts.abacus.invalid";
 const validUsername = (v: unknown): v is string => typeof v === "string" && /^[a-z0-9][a-z0-9._-]{2,31}$/.test(v);
 const makeTemporaryPassword = () => {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
   const bytes = new Uint8Array(24); crypto.getRandomValues(bytes);
   return Array.from(bytes, b => alphabet[b % alphabet.length]).join("");
 };
