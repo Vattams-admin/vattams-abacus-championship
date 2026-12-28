@@ -480,16 +480,11 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
     const client = supabase;
     if (!client) return;
     let alive = true;
-    const sync = async () => {
-      const { data } = await client.auth.getUser();
-      if (!alive) return;
-      setSignedIn(Boolean(data.user));
-      setMustChangePassword(Boolean(data.user?.user_metadata?.must_change_password));
-      if (data.user) await loadDashboard();
-      else { setAccountType(null); setGuardianRequests([]); setGuardianRegistrations([]); }
-    };
-    void sync();
+    // Use the auth event's session snapshot. Do not call getUser() during
+    // initialisation: several mounted screens share this client and can
+    // contend for the same Auth storage lock during first-login password update.
     const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
+      if (!alive) return;
       setSignedIn(Boolean(session?.user));
       setMustChangePassword(Boolean(session?.user?.user_metadata?.must_change_password));
       if (session?.user) window.setTimeout(() => { if (alive) void loadDashboard(); }, 0);
@@ -772,9 +767,10 @@ function AdminConsole() {
       else setError("This account has no active Admin / Staff role. Contact the super admin.");
       setAuthReady(true);
     };
-    client.auth.getUser().then(({ data }) => verify(data.user?.email ?? null));
+    // INITIAL_SESSION and subsequent auth events provide the user snapshot;
+    // defer the function call so no Auth work runs inside the auth callback.
     const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
-      void verify(session?.user?.email ?? null);
+      window.setTimeout(() => { if (alive) void verify(session?.user?.email ?? null); }, 0);
     });
     return () => { alive = false; listener.subscription.unsubscribe(); };
   }, []);
@@ -1314,8 +1310,9 @@ function StudentExamRoom() {
   useEffect(() => {
     if (!supabase) return;
     let active = true;
-    supabase.auth.getUser().then(({ data }) => { if (active) setSignedIn(Boolean(data.user)); });
-    const { data } = supabase.auth.onAuthStateChange((_event, current) => setSignedIn(Boolean(current?.user)));
+    const { data } = supabase.auth.onAuthStateChange((_event, current) => {
+      if (active) setSignedIn(Boolean(current?.user));
+    });
     return () => { active = false; data.subscription.unsubscribe(); };
   }, []);
 
