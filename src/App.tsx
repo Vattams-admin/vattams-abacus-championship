@@ -903,7 +903,7 @@ function AdminConsole() {
         </article>)}
       </section>
       <hr />
-      {["super_admin", "competition_admin"].includes(staffRole) && <section className="auth-form">
+      {(staffRole === "super_admin" || staffRole === "competition_admin") && <section className="auth-form">
         <h3>UPI payments · Admin verification</h3>
         <p className="form-note">Verify the transaction in the receiving bank / UPI account before approving. Submitted references remain pending until checked.</p>
         <button className="secondary" type="button" onClick={loadPendingPayments} disabled={busy}>{busy ? "Loading…" : "Load pending payments"}</button>
