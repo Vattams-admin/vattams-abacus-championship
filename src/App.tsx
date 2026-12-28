@@ -2002,8 +2002,7 @@ function StudentExamRoom() {
       !signedIn ? <><p>{t("examSignIn")}</p><button className="secondary" onClick={() => window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: "account" }))}>{t("examGoSignIn")}</button></> :
       !session ? <div className="auth-form">
         <h3>{t("examList")}</h3>
-        {loadingCompetitions ? <p>{t("examLoading")}</p> : competitions.length === 0 ? <p>{t("examEmpty")}</p> :
-          <StudentLearningDashboard />\n          <div className="competition-entry-list">{competitions.map(entry => <article className="info-card" key={entry.competition_id}>
+        {loadingCompetitions ? <p>{t("examLoading")}</p> : competitions.length === 0 ? <p>{t("examEmpty")}</p> : <><StudentLearningDashboard /><div className="competition-entry-list">{competitions.map(entry => <article className="info-card" key={entry.competition_id}>
             <span className="card-number">{entry.age_group ?? t("examParticipant")}</span>
             <h3>{entry.title}</h3>
             {entry.description && <p>{entry.description}</p>}
@@ -2013,7 +2012,8 @@ function StudentExamRoom() {
               {entry.can_start ? t("examStart") : t("examClosed")}
             </button>
             <StudentDailyPractice competitionId={entry.competition_id} />
-          </article>)}</div>}
+          </article>)}</div></>}
+        
         <p className="form-note">{t("examServerListNote")}</p>
       </div> :
       <>
