@@ -322,14 +322,11 @@ function RegisterInfo() {
     if (!supabase) return;
     setBusy(true); setError(""); setMessage("");
     try {
-      const { data: authData } = await supabase.auth.getUser();
-      if (!authData.user) { setError(t("requestFailed") + " (REG-INTENT-01)"); return; }
       const { data, error: invokeError } = await supabase.functions.invoke("abacus-registration-intent", {
         body: {
           competition_slug: competitionSlug.trim(),
           guardian_email: guardianEmail.trim().toLowerCase(),
-          guardian_whatsapp_phone: guardianWhatsappPhone.replace(/\\D/g, ""),
-          preferred_batch_no: Number(preferredBatchNo)
+          guardian_whatsapp_phone: guardianWhatsappPhone.replace(/\\D/g, "")
         }
       });
       if (invokeError || data?.error) {
@@ -337,29 +334,25 @@ function RegisterInfo() {
         const errorContext = invokeError && typeof invokeError === "object" && "context" in invokeError
           ? (invokeError as { context?: unknown }).context : null;
         if (!backendMessage && errorContext instanceof Response) {
-          try {
-            const payload = await errorContext.clone().json() as { error?: unknown };
-            if (typeof payload.error === "string") backendMessage = payload.error;
-          } catch { /* retain the SDK message below */ }
+          try { const payload = await errorContext.clone().json() as { error?: unknown }; if (typeof payload.error === "string") backendMessage = payload.error; } catch { /* retain SDK message */ }
         }
         setError((backendMessage || invokeError?.message || t("requestFailed")) + " (REG-INTENT-02)");
-      }
-      else if (!data?.intent_id) setError(t("missingRequest") + " (REG-INTENT-03)");
-      else {
+      } else if (!data?.intent_id || typeof data.guardian_consent_url !== "string") {
+        setError(t("missingRequest") + " (REG-INTENT-03)");
+      } else {
         setIntentId(data.intent_id);
-        setGuardianLink(typeof data.guardian_consent_url === "string" ? data.guardian_consent_url : "");
+        setGuardianLink(data.guardian_consent_url);
         setGuardianCredentialsLink(typeof data.guardian_whatsapp_link === "string" ? data.guardian_whatsapp_link : "");
         setGuardianRequestStatus("awaiting_guardian");
         setConsentVersion(data.consent_version ?? "");
-        setStudentUserId(authData.user.id);
+        setStudentUserId("");
+        setLeadCaptured(true);
         setMode("guardian");
-        setMessage(t("requestCreated"));
+        setMessage("Guardian consent link created. No Participant account or batch has been created.");
       }
     } catch (e) {
-      setError(t("requestFailed") + " (REG-INTENT-04)");
-    } finally {
-      setBusy(false);
-    }
+      setError(e instanceof Error ? e.message : t("requestFailed"));
+    } finally { setBusy(false); }
   }
 
   async function refreshGuardianConsent() {
@@ -437,75 +430,27 @@ function RegisterInfo() {
         <button className="primary" type="submit" disabled={busy || !consentAccepted}>{busy ? t("confirmingConsent") : "Confirm guardian consent"}</button>
       </form>
     ) : guardianCompleted ? (
-      <section className="notice"><strong>Guardian consent completed successfully.</strong><p>பாதுகாவலர் ஒப்புதல் பதிவு செய்யப்பட்டது. பதிவு தகுதி சரிபார்ப்புக்காக அனுப்பப்பட்டுள்ளது.</p><p>Participant account-ல் உள்நுழைந்து அடுத்த கட்டத்தைத் தொடரலாம்.</p></section>
-    ) : !leadCaptured ? (
-      <form className="auth-form" onSubmit={submitLead}>
-        <h3>{t("step1")}</h3>
-        <label htmlFor="lead-full-name">{t("participantName")}</label>
-        <input id="lead-full-name" required minLength={2} maxLength={120} value={leadName} onChange={e => setLeadName(e.target.value)} placeholder={t("enterName")} autoComplete="name" />
-        <label htmlFor="lead-mobile">Parent / Guardian WhatsApp Number · பெற்றோர் / பாதுகாவலர் WhatsApp எண்</label>
-        <input id="lead-mobile" type="tel" inputMode="numeric" required pattern="[6-9][0-9]{9}" maxLength={10} value={leadMobile} onChange={e => setLeadMobile(e.target.value.replace(/\D/g, "").slice(0,10))} placeholder={t("indianMobile")} autoComplete="tel-national" />
-        <label htmlFor="lead-age">{t("completedAge")}</label>
-        <input id="lead-age" type="number" inputMode="numeric" min="3" max="99" required value={leadAge} onChange={e => setLeadAge(e.target.value)} placeholder={t("participantAge")} />
-        <label htmlFor="lead-email">{t("emailAddress")}</label>
-        <input id="lead-email" type="email" required maxLength={254} value={leadEmail} onChange={e => setLeadEmail(e.target.value)} placeholder="name@example.com" autoComplete="email" />
-        <label className="consent-check"><input type="checkbox" checked={leadConsent} onChange={e => setLeadConsent(e.target.checked)} required /> {t("contactConsent")}</label>
-        <button className="primary" type="submit" disabled={busy || !leadConsent}>{busy ? t("saving") : t("saveContinue")}</button>
-        <p className="form-note">{t("leadPurpose")}</p>
-      </form>
-    ) : !signedInEmail ? (
+      <section className="notice"><strong>Guardian consent completed successfully.</strong><p>பாதுகாவலர் ஒப்புதல் பதிவு செய்யப்பட்டது. பதிவு தகுதி சரிபார்ப்புக்காக அனுப்பப்பட்டுள்ளது.</p><p>Guardian Login-ல் உள்நுழைந்து ₹399 payment-ஐ தொடரவும்.</p></section>
+    ) : guardianLink ? (
       <section className="notice">
-        <strong>{t("step2")}</strong>
-        <p>{t("savedSecurely")}</p>
-        <button className="primary" onClick={() => window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: "account" }))}>{t("continueSignIn")}</button>
-        <p className="form-note">{t("enquiryRef")}: {leadId.slice(0,8).toUpperCase()}</p>
+        <strong>Guardian consent request created.</strong>
+        <p>முதலில் Guardian இந்த இணைப்பைத் திறந்து consent form-ஐ நிரப்ப வேண்டும். Consent முடிந்ததும் Guardian dashboard-ல் ₹399 payment link தோன்றும்.</p>
+        <p><strong>Request reference:</strong> <code>{intentId}</code></p>
+        {guardianCredentialsLink && <p><a className="primary" href={guardianCredentialsLink} target="_blank" rel="noopener noreferrer">Send Guardian consent and login details on WhatsApp</a></p>}
+        <p><a href={guardianLink} target="_blank" rel="noopener noreferrer">Open Guardian consent form</a></p>
       </section>
     ) : (
-      <>
-        <p>{t("signedInAs")} <strong>{signedInEmail}</strong>. {t("chooseStep")}</p>
-        <div className="mode-tabs">
-          <button type="button" className={mode === "student" ? "selected" : ""} onClick={() => { setMode("student"); setError(""); setMessage(""); }}>{t("studentRequest")}</button>
-          <button type="button" className={mode === "guardian" ? "selected" : ""} onClick={() => { setMode("guardian"); setError(""); setMessage(""); }}>{t("guardianConsent")}</button>
-        </div>
-        {mode === "student" ? (
-          <form className="auth-form" onSubmit={submitIntent}>
-            <label htmlFor="competition-slug">{t("competitionCode")}</label>
-            <input id="competition-slug" required maxLength={80} value={competitionSlug} onChange={e => setCompetitionSlug(e.target.value)} placeholder={t("officialCode")} />
-            <label htmlFor="guardian-email">{t("guardianEmail")}</label>
-            <input id="guardian-email" type="email" required maxLength={254} value={guardianEmail} onChange={e => setGuardianEmail(e.target.value)} placeholder="parent@example.com" />
-            <p className="form-note">இந்த email Guardian account-இல் பயன்படுத்தப்படும். WhatsApp எண்ணும் பெற்றோர் வழங்கும் எண்ணாக இருக்க வேண்டும்.</p>
-            <label htmlFor="guardian-whatsapp">Parent / Guardian WhatsApp Number · பெற்றோர் WhatsApp எண்</label>
-            <input id="guardian-whatsapp" type="tel" inputMode="numeric" autoComplete="tel" required maxLength={10} minLength={10} pattern="[6-9][0-9]{9}" value={guardianWhatsappPhone} onChange={e => setGuardianWhatsappPhone(e.target.value.replace(/\\D/g, "").slice(0, 10))} placeholder="9876543210" />
-            <label htmlFor="preferred-batch">{t("preferredBatchLabel")}</label>
-            <select id="preferred-batch" required value={preferredBatchNo} onChange={e => setPreferredBatchNo(e.target.value)}>
-              <option value="1">Batch 1 · 10:30 AM IST</option>
-              <option value="2">Batch 2 · 12:30 PM IST</option>
-              <option value="3">Batch 3 · 3:30 PM IST</option>
-              <option value="4">Batch 4 · 4:30 PM IST</option>
-              <option value="5">Batch 5 · 5:30 PM IST</option>
-              <option value="6">Batch 6 · 6:30 PM IST</option>
-            </select>
-            <p className="form-note">{t("batchSelectionHelp")}</p>
-            <button className="primary" type="submit" disabled={busy}>{busy ? t("creatingRequest") : t("createRequest")}</button>
-            <p className="form-note">{t("requestPurpose")}</p>
-          </form>
-        ) : studentUserId && signedInUserId === studentUserId ? (
-          <section className="notice">
-            <strong>Guardian account login required · பாதுகாவலர் கணக்கு உள்நுழைவு</strong>
-            <p>Admin உருவாக்கி WhatsApp மூலம் அனுப்பிய Guardian username/password-ஐ பயன்படுத்தி பாதுகாவலர் <a href="/guardian" onClick={event => { event.preventDefault(); window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: "guardian" })); }}>Guardian Login</a> பக்கத்தில் login செய்து consent வழங்க வேண்டும்.</p>
-            <p><strong>{t("requestReference")}:</strong> <code>{intentId}</code></p>
-            {guardianCredentialsLink && <p><a className="primary" href={guardianCredentialsLink} target="_blank" rel="noopener noreferrer">Send Guardian login details on WhatsApp</a></p>}
-            {!guardianCredentialsLink && <p className="form-note">Existing Guardian account detected. Use the existing username and password; no password reset was made.</p>}
-            <p><strong>Guardian status:</strong> {guardianRequestStatus.replaceAll("_", " ")}</p>
-            <button type="button" className="secondary" disabled={busy} onClick={() => void refreshGuardianConsent()}>{busy ? "Checking…" : "Refresh guardian consent status"}</button>
-          </section>
-        ) : (
-          <section className="notice">
-            <strong>Guardian consent requires the private WhatsApp link.</strong>
-            <p>பாதுகாவலருக்கு அனுப்பப்பட்ட தனிப்பட்ட இணைப்பைத் திறந்து அங்கேயே ஒப்புதல் அளிக்க வேண்டும். UUID அல்லது account login தேவையில்லை.</p>
-          </section>
-        )}
-      </>
+      <form className="auth-form" onSubmit={submitIntent}>
+        <h3>Guardian consent · பாதுகாவலர் ஒப்புதல்</h3>
+        <p className="form-note">முதலில் பாதுகாவலரின் விவரங்களை வழங்குங்கள். Guardian consent form-ஐ WhatsApp மூலம் பெற்று ஒப்புதல் அளிப்பார். அதன் பிறகே ₹399 payment செய்ய முடியும்.</p>
+        <label htmlFor="competition-slug">{t("competitionCode")}</label>
+        <input id="competition-slug" required maxLength={80} value={competitionSlug} onChange={e => setCompetitionSlug(e.target.value)} />
+        <label htmlFor="guardian-email">{t("guardianEmail")}</label>
+        <input id="guardian-email" type="email" required maxLength={254} value={guardianEmail} onChange={e => setGuardianEmail(e.target.value)} placeholder="parent@example.com" />
+        <label htmlFor="guardian-whatsapp">Parent / Guardian WhatsApp Number · பெற்றோர் WhatsApp எண்</label>
+        <input id="guardian-whatsapp" type="tel" inputMode="numeric" required maxLength={10} minLength={10} pattern="[6-9][0-9]{9}" value={guardianWhatsappPhone} onChange={e => setGuardianWhatsappPhone(e.target.value.replace(/\\D/g, "").slice(0, 10))} placeholder="9876543210" />
+        <button className="primary" type="submit" disabled={busy}>{busy ? "Creating consent form…" : "Continue to Guardian consent →"}</button>
+      </form>
     )}
     {message && <p role="status" className="form-success">{message}{intentId && mode === "student" ? <><br /><strong>{t("requestReference")}:</strong> <code>{intentId}</code><br /><strong>{t("consentVersionLabel")}:</strong> {consentVersion}</> : null}</p>}
     {error && <p role="alert" className="form-error">{error}</p>}
