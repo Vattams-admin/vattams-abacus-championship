@@ -190,6 +190,8 @@ function App() {
     setMeta('meta[property="og:title"]', "content", current.title);
     setMeta('meta[property="og:description"]', "content", current.description);
     setMeta('meta[property="og:url"]', "content", canonical);
+    setMeta('meta[name="twitter:title"]', "content", current.title);
+    setMeta('meta[name="twitter:description"]', "content", current.description);
     let canonicalLink = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonicalLink) { canonicalLink = document.createElement("link"); canonicalLink.rel = "canonical"; document.head.appendChild(canonicalLink); }
     canonicalLink.href = canonical;
@@ -245,11 +247,11 @@ function App() {
       <div className="navigation-groups">
         <nav className="nav-group" aria-label="Competition information">
           <span className="nav-group-label">EXPLORE THE COMPETITION</span>
-          <div className="nav-tabs">{nav.filter(item => ["overview", "register", "schedule", "help"].includes(item.id)).map(item => <button key={item.id} className={view === item.id ? "active" : ""} onClick={() => navigateTo(item.id)}>{t(item.id)}</button>)}</div>
+          <div className="nav-tabs">{nav.filter(item => ["overview", "register", "schedule", "help"].includes(item.id)).map(item => <a key={item.id} href={routePaths[item.id]} className={view === item.id ? "active" : ""} aria-current={view === item.id ? "page" : undefined} onClick={event => { event.preventDefault(); navigateTo(item.id); }}>{t(item.id)}</a>)}</div>
         </nav>
         <nav className="nav-group portal-nav-group" aria-label="Secure participant and staff portals">
           <span className="nav-group-label">SECURE PORTAL ACCESS</span>
-          <div className="nav-tabs">{nav.filter(item => ["exam", "account", "guardian", "admin"].includes(item.id)).map(item => <button key={item.id} className={view === item.id ? "active" : ""} onClick={() => navigateTo(item.id)}>{item.id === "guardian" ? "Guardian Login" : t(item.id)}</button>)}</div>
+          <div className="nav-tabs">{nav.filter(item => ["exam", "account", "guardian", "admin"].includes(item.id)).map(item => <a key={item.id} href={routePaths[item.id]} className={view === item.id ? "active" : ""} aria-current={view === item.id ? "page" : undefined} onClick={event => { event.preventDefault(); navigateTo(item.id); }}>{item.id === "guardian" ? "Guardian Login" : t(item.id)}</a>)}</div>
         </nav>
       </div>
 
