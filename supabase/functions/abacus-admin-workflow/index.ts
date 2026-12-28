@@ -134,6 +134,7 @@ Deno.serve(async req => {
     const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "";
     const type = typeof body.account_type === "string" ? body.account_type : "";
     const phone = normalizeWhatsapp(body.whatsapp_phone);
+    if (type === "participant") return reply({ error: "Participant accounts are created automatically only after Guardian pre-booking payment is verified." }, 403, origin);
     if (!validUsername(username) || !["staff", "participant"].includes(type) || !phone) {
       return reply({ error: "Enter a valid username, Staff or Participant type, and WhatsApp number." }, 400, origin);
     }
@@ -166,6 +167,7 @@ Deno.serve(async req => {
       .eq("id", pendingId).maybeSingle();
     if (pendingError || !pending) return reply({ error: "Pending account request not found" }, 404, origin);
     if (pending.status !== "pending") return reply({ error: "This request has already been processed" }, 409, origin);
+    if (pending.account_type === "participant") return reply({ error: "Participant accounts are created only after verified Guardian pre-booking payment. Reject this legacy request." }, 403, origin);
     const { data: existing } = await admin.schema("abacus").from("login_accounts").select("user_id").eq("username", pending.username).maybeSingle();
     if (existing) return reply({ error: "Username is already in use. Reject this request and ask the creator to submit a different username." }, 409, origin);
     const temporaryPassword = makeTemporaryPassword();
@@ -225,6 +227,7 @@ Deno.serve(async req => {
     const displayName = typeof body.display_name === "string" ? body.display_name.trim().replace(/\\s+/g, " ") : "";
     const type = typeof body.account_type === "string" ? body.account_type : "";
     const validTypes = ["competition_admin", "reviewer", "support", "staff", "student", "participant", "guardian"];
+    if (type === "participant") return reply({ error: "Participant accounts are created automatically only after Guardian pre-booking payment is verified." }, 403, origin);
     const contactEmail = typeof body.contact_email === "string" ? body.contact_email.trim().toLowerCase() : null;
     const phone = normalizeWhatsapp(body.whatsapp_phone);
     if (displayName.length < 2 || displayName.length > 100 || !validTypes.includes(type) || !phone || (type === "guardian" && (!contactEmail || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contactEmail)))) {
