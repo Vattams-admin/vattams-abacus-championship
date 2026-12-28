@@ -64,7 +64,7 @@ const nav: { id: PortalView; label: string }[] = [
 ];
 
 function App() {
-  const [view, setView] = useState<PortalView>(() => window.location.pathname.replace(/\\/$/, "") === "/registration" ? "register" : "overview");
+  const [view, setView] = useState<PortalView>(() => window.location.pathname.replace(/\/$/, "") === "/registration" ? "register" : "overview");
   const [language, setLanguage] = useState<Language>(() => { const saved = window.localStorage.getItem("vattams-abacus-language"); return saved === "ta" || saved === "hi" || saved === "te" || saved === "kn" || saved === "ml" ? saved : "en"; });
   const t = (key: string) => adminTranslations[language]?.[key] ?? extraTranslations[language]?.[key] ?? registrationTranslations[language]?.[key] ?? translations[language][key] ?? translations.en[key] ?? key;
   function changeLanguage(next: Language) { setLanguage(next); window.localStorage.setItem("vattams-abacus-language", next); }
@@ -77,7 +77,7 @@ function App() {
 
   useEffect(() => {
     const handleNavigate = (event: Event) => navigateTo((event as CustomEvent<PortalView>).detail);
-    const handlePopState = () => setView(window.location.pathname.replace(/\\/$/, "") === "/registration" ? "register" : "overview");
+    const handlePopState = () => setView(window.location.pathname.replace(/\/$/, "") === "/registration" ? "register" : "overview");
     window.addEventListener("abacus:navigate", handleNavigate);
     window.addEventListener("popstate", handlePopState);
     return () => {
