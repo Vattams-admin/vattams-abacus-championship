@@ -223,10 +223,6 @@ function RegisterInfo() {
   const [leadEmail, setLeadEmail] = useState("");
   const [leadConsent, setLeadConsent] = useState(false);
   const [leadId, setLeadId] = useState("");
-  useEffect(() => {
-    const savedLeadId = window.sessionStorage.getItem("abacus-r2-support-lead");
-    if (savedLeadId) { setLeadId(savedLeadId); setLeadCaptured(true); }
-  }, []);
   const [competitionSlug, setCompetitionSlug] = useState("vattams-abacus-championship-r2");
   const [displayName, setDisplayName] = useState("");
   const [dob, setDob] = useState("");
