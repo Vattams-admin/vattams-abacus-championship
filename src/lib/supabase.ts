@@ -1,9 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
 
-// Public browser configuration for the dedicated VATTAMS Abacus project.
+// Public browser configuration for the new VATTAMS Abacus Supabase project.
 // Publishable keys are designed for client-side use; never place a secret key here.
+// The previous project ref is retired and must not be used by this application.
 const url = (import.meta.env.VITE_ABACUS_SUPABASE_URL as string | undefined)?.trim()
-  || "https://lqzdyegfhpinmoiyrtur.supabase.co";
+  || "https://barghfaltgyopknnxmsv.supabase.co";
 const publishableKey = (import.meta.env.VITE_ABACUS_SUPABASE_PUBLISHABLE_KEY as string | undefined)?.trim()
   || "";
 
