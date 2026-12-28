@@ -250,7 +250,7 @@ function RegisterInfo() {
         body: {
           competition_slug: competitionSlug.trim(),
           guardian_email: guardianEmail.trim().toLowerCase(),
-          guardian_whatsapp_phone: guardianWhatsappPhone.replace(/\\D/g, "")
+          guardian_whatsapp_phone: guardianWhatsappPhone.replace(/\D/g, "")
         }
       });
       if (invokeError || data?.error) {
@@ -357,7 +357,7 @@ function RegisterInfo() {
         <label htmlFor="guardian-email">{t("guardianEmail")}</label>
         <input id="guardian-email" type="email" required maxLength={254} value={guardianEmail} onChange={e => setGuardianEmail(e.target.value)} placeholder="parent@example.com" />
         <label htmlFor="guardian-whatsapp">Parent / Guardian WhatsApp Number · பெற்றோர் WhatsApp எண்</label>
-        <input id="guardian-whatsapp" type="tel" inputMode="numeric" required maxLength={10} minLength={10} pattern="[6-9][0-9]{9}" value={guardianWhatsappPhone} onChange={e => setGuardianWhatsappPhone(e.target.value.replace(/\\D/g, "").slice(0, 10))} placeholder="9876543210" />
+        <input id="guardian-whatsapp" type="tel" inputMode="numeric" required maxLength={10} minLength={10} pattern="[6-9][0-9]{9}" value={guardianWhatsappPhone} onChange={e => setGuardianWhatsappPhone(e.target.value.replace(/\D/g, "").slice(0, 10))} placeholder="9876543210" />
         <button className="primary" type="submit" disabled={busy}>{busy ? "Creating consent form…" : "Continue to Guardian consent →"}</button>
       </form>
     )}
