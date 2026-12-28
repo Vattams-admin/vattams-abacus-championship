@@ -128,7 +128,7 @@ function NotificationCenter() {
       <span aria-hidden="true">♢</span><small>Alerts</small>{unread>0&&<b>{unread>99?"99+":unread}</b>}
     </button>
     {open&&<section className="notification-popover" aria-label="Notification centre">
-      <div className="notification-head"><strong>Notifications</strong><div className="notification-actions"><button type="button" onClick={()=>void enablePush()}>Enable alerts</button><button type="button" onClick={()=>void refresh()} disabled={busy}>{L.refresh}</button></div></div>
+      <div className="notification-head"><strong>Notifications</strong><div className="notification-actions"><button type="button" onClick={()=>void enablePush()}>Enable alerts</button><button type="button" onClick={()=>void refresh()} disabled={busy}>Refresh</button></div></div>
       {error&&<p className="form-error">{error}</p>}
       {busy&&<p>Loading notifications…</p>}
       {!busy&&items.length===0&&!error&&<p className="form-note">No notifications yet.</p>}
@@ -598,7 +598,8 @@ function CompetitionInfo() {
 }
 
 function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const L = learningLabels[language];
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [mustChangePassword, setMustChangePassword] = useState(false);
@@ -1772,7 +1773,7 @@ type PracticeProgress = {
 };
 
 const learningLabels: Record<Language, Record<string,string>> = {
- en:{journey:"{L.journey}",title:"{L.title}",subtitle:"{L.subtitle}",refresh:"Refresh",loading:"{L.loading}",completed:"Completed practices",days:"Practice days",average:"Average score",best:"Best score",milestones:"Achievement milestones",first:"First Step",firstDesc:"Complete your first daily practice",consistency:"Consistency",consistencyDesc:"Complete 5 practice days",dedicated:"Dedicated Learner",dedicatedDesc:"Complete 10 practice sessions",perfect:"Perfect Practice",perfectDesc:"Achieve a 100% practice score",earned:"Earned",progress:"In progress",history:"Recent practice history",empty:"{L.empty}",disclaimer:"{L.disclaimer}",guardianTitle:"Student learning progress",guardianNote:"Progress summary for students linked to your Guardian account only. This is not an official competition result.",recent:"Recent practice",noPractice:"No completed practice yet."},
+ en:{journey:"YOUR LEARNING JOURNEY",title:"Personal Learning Dashboard",subtitle:"Daily practice results and milestones · latest 30 records",refresh:"Refresh",loading:"Loading your progress securely…",completed:"Completed practices",days:"Practice days",average:"Average score",best:"Best score",milestones:"Achievement milestones",first:"First Step",firstDesc:"Complete your first daily practice",consistency:"Consistency",consistencyDesc:"Complete 5 practice days",dedicated:"Dedicated Learner",dedicatedDesc:"Complete 10 practice sessions",perfect:"Perfect Practice",perfectDesc:"Achieve a 100% practice score",earned:"Earned",progress:"In progress",history:"Recent practice history",empty:"No completed practice yet. Start today's practice to begin your learning record.",disclaimer:"Practice milestones are learning achievements, not official competition ranks or certificate eligibility.",guardianTitle:"Student learning progress",guardianNote:"Progress summary for students linked to your Guardian account only. This is not an official competition result.",recent:"Recent practice",noPractice:"No completed practice yet."},
  ta:{journey:"உங்கள் கற்றல் பயணம்",title:"தனிப்பட்ட கற்றல் முன்னேற்றம்",subtitle:"தினசரி பயிற்சி முடிவுகள் · சமீபத்திய 30 பதிவுகள்",refresh:"புதுப்பி",loading:"முன்னேற்றம் பாதுகாப்பாக ஏற்றப்படுகிறது…",completed:"முடித்த பயிற்சிகள்",days:"பயிற்சி நாட்கள்",average:"சராசரி மதிப்பெண்",best:"சிறந்த மதிப்பெண்",milestones:"சாதனை நிலைகள்",first:"முதல் படி",firstDesc:"முதல் தினசரி பயிற்சியை முடிக்கவும்",consistency:"தொடர்ச்சி",consistencyDesc:"5 நாட்கள் பயிற்சி செய்யவும்",dedicated:"அர்ப்பணிப்பு பயிற்சியாளர்",dedicatedDesc:"10 பயிற்சிகளை முடிக்கவும்",perfect:"முழுமையான பயிற்சி",perfectDesc:"100% மதிப்பெண் பெறவும்",earned:"பெற்றது",progress:"முன்னேற்றத்தில்",history:"சமீபத்திய பயிற்சி வரலாறு",empty:"இன்னும் பயிற்சி முடிக்கப்படவில்லை. இன்றைய பயிற்சியைத் தொடங்குங்கள்.",disclaimer:"இவை பயிற்சி சாதனைகள் மட்டுமே; அதிகாரப்பூர்வ போட்டி தரவரிசை அல்லது சான்றிதழ் தகுதி அல்ல.",guardianTitle:"மாணவர் கற்றல் முன்னேற்றம்",guardianNote:"உங்கள் பாதுகாவலர் கணக்குடன் இணைக்கப்பட்ட மாணவர்களின் பயிற்சி விவரங்கள் மட்டுமே. இது அதிகாரப்பூர்வ போட்டி முடிவு அல்ல.",recent:"சமீபத்திய பயிற்சி",noPractice:"இன்னும் பயிற்சி முடிக்கப்படவில்லை."},
  hi:{journey:"आपकी सीखने की यात्रा",title:"व्यक्तिगत प्रगति डैशबोर्ड",subtitle:"दैनिक अभ्यास · नवीनतम 30 रिकॉर्ड",refresh:"रीफ्रेश",loading:"प्रगति सुरक्षित रूप से लोड हो रही है…",completed:"पूरे किए अभ्यास",days:"अभ्यास के दिन",average:"औसत अंक",best:"सर्वश्रेष्ठ अंक",milestones:"उपलब्धि स्तर",first:"पहला कदम",firstDesc:"पहला दैनिक अभ्यास पूरा करें",consistency:"निरंतरता",consistencyDesc:"5 दिन अभ्यास करें",dedicated:"समर्पित विद्यार्थी",dedicatedDesc:"10 अभ्यास पूरे करें",perfect:"परफेक्ट अभ्यास",perfectDesc:"100% अंक प्राप्त करें",earned:"प्राप्त",progress:"जारी",history:"हाल के अभ्यास",empty:"अभी कोई अभ्यास पूरा नहीं हुआ है। आज का अभ्यास शुरू करें।",disclaimer:"ये अभ्यास उपलब्धियाँ हैं, आधिकारिक प्रतियोगिता रैंक या प्रमाणपत्र पात्रता नहीं।",guardianTitle:"विद्यार्थी की प्रगति",guardianNote:"केवल आपके Guardian खाते से जुड़े विद्यार्थियों की प्रगति। यह आधिकारिक प्रतियोगिता परिणाम नहीं है।",recent:"हाल का अभ्यास",noPractice:"अभी कोई अभ्यास पूरा नहीं हुआ है।"},
  te:{journey:"మీ అభ్యాస ప్రయాణం",title:"వ్యక్తిగత అభ్యాస డ్యాష్‌బోర్డ్",subtitle:"రోజువారీ అభ్యాస ఫలితాలు · తాజా 30 రికార్డులు",refresh:"రిఫ్రెష్",loading:"మీ పురోగతి సురక్షితంగా లోడ్ అవుతోంది…",completed:"పూర్తి చేసిన అభ్యాసాలు",days:"అభ్యాస రోజులు",average:"సగటు స్కోరు",best:"ఉత్తమ స్కోరు",milestones:"సాధన స్థాయిలు",first:"మొదటి అడుగు",firstDesc:"మొదటి రోజువారీ అభ్యాసాన్ని పూర్తి చేయండి",consistency:"నిరంతరత",consistencyDesc:"5 రోజులు అభ్యాసం చేయండి",dedicated:"అంకితభావం గల విద్యార్థి",dedicatedDesc:"10 అభ్యాసాలను పూర్తి చేయండి",perfect:"పర్ఫెక్ట్ అభ్యాసం",perfectDesc:"100% స్కోరు సాధించండి",earned:"సాధించారు",progress:"కొనసాగుతోంది",history:"ఇటీవలి అభ్యాస చరిత్ర",empty:"ఇంకా అభ్యాసం పూర్తి కాలేదు. ఈరోజు అభ్యాసం ప్రారంభించండి.",disclaimer:"ఇవి అభ్యాస విజయాలు మాత్రమే; అధికారిక పోటీ ర్యాంక్ లేదా సర్టిఫికేట్ అర్హత కాదు.",guardianTitle:"విద్యార్థి అభ్యాస పురోగతి",guardianNote:"మీ Guardian ఖాతాకు అనుసంధానమైన విద్యార్థుల పురోగతి మాత్రమే. ఇది అధికారిక పోటీ ఫలితం కాదు.",recent:"ఇటీవలి అభ్యాసం",noPractice:"ఇంకా అభ్యాసం పూర్తి కాలేదు."},
@@ -1781,6 +1782,8 @@ const learningLabels: Record<Language, Record<string,string>> = {
 };
 
 function StudentLearningDashboard() {
+  const { language } = useLanguage();
+  const L = learningLabels[language];
   const [progress,setProgress]=useState<PracticeProgress|null>(null);
   const [loading,setLoading]=useState(true),[error,setError]=useState("");
   const [refresh,setRefresh]=useState(0);
@@ -1798,14 +1801,14 @@ function StudentLearningDashboard() {
     void load();return ()=>{active=false;};
   },[refresh]);
   const badges = progress ? [
-    {name:"First Step",description:"Complete your first daily practice",earned:progress.completed_practices>=1},
-    {name:"Consistency",description:"Complete 5 practice days",earned:progress.practice_days>=5},
-    {name:"Dedicated Learner",description:"Complete 10 practice sessions",earned:progress.completed_practices>=10},
-    {name:"Perfect Practice",description:"Achieve a 100% practice score",earned:progress.recent.some(x=>x.percent===100)}
+    {name:L.first,description:L.firstDesc,earned:progress.completed_practices>=1},
+    {name:L.consistency,description:L.consistencyDesc,earned:progress.practice_days>=5},
+    {name:L.dedicated,description:L.dedicatedDesc,earned:progress.completed_practices>=10},
+    {name:L.perfect,description:L.perfectDesc,earned:progress.recent.some(x=>x.percent===100)}
   ] : [];
   return <section className="learning-dashboard" aria-labelledby="learning-dashboard-title">
-    <div className="learning-dashboard-head"><div><p className="eyebrow">YOUR LEARNING JOURNEY</p><h3 id="learning-dashboard-title">Personal Learning Dashboard</h3><p>Daily practice results and milestones · latest 30 records</p></div><button type="button" className="secondary" onClick={()=>setRefresh(v=>v+1)} disabled={loading}>Refresh</button></div>
-    {loading?<p>Loading your progress securely…</p>:error?<p role="alert" className="form-error">{error}</p>:progress&&<>
+    <div className="learning-dashboard-head"><div><p className="eyebrow">{L.journey}</p><h3 id="learning-dashboard-title">{L.title}</h3><p>{L.subtitle}</p></div><button type="button" className="secondary" onClick={()=>setRefresh(v=>v+1)} disabled={loading}>{L.refresh}</button></div>
+    {loading?<p>{L.loading}</p>:error?<p role="alert" className="form-error">{error}</p>:progress&&<>
       <div className="learning-stats">
         <article><small>{L.completed}</small><strong>{progress.completed_practices}</strong></article>
         <article><small>{L.days}</small><strong>{progress.practice_days}</strong></article>
@@ -1813,8 +1816,8 @@ function StudentLearningDashboard() {
         <article><small>{L.best}</small><strong>{progress.best_score}/{progress.best_total}</strong></article>
       </div>
       <div className="learning-badges"><h4>{L.milestones}</h4><div className="learning-badge-grid">{badges.map(b=><article key={b.name} className={b.earned?"earned":""}><span aria-hidden="true">{b.earned?"★":"☆"}</span><div><strong>{b.name}</strong><small>{b.description}</small></div><b>{b.earned?L.earned:L.progress}</b></article>)}</div></div>
-      <div className="learning-history"><h4>{L.history}</h4>{progress.recent.length?progress.recent.map((item,i)=><article key={item.date+"-"+i}><span>{item.date}</span><div className="learning-progress-track"><i style={{width:Math.max(0,Math.min(100,item.percent))+"%"}}/></div><strong>{item.score}/{item.total} · {item.percent}%</strong></article>):<p>No completed practice yet. Start today's practice to begin your learning record.</p>}</div>
-      <p className="form-note">Practice milestones are learning achievements, not official competition ranks or certificate eligibility.</p>
+      <div className="learning-history"><h4>{L.history}</h4>{progress.recent.length?progress.recent.map((item,i)=><article key={item.date+"-"+i}><span>{item.date}</span><div className="learning-progress-track"><i style={{width:Math.max(0,Math.min(100,item.percent))+"%"}}/></div><strong>{item.score}/{item.total} · {item.percent}%</strong></article>):<p>{L.empty}</p>}</div>
+      <p className="form-note">{L.disclaimer}</p>
     </>}
   </section>;
 }
