@@ -242,9 +242,16 @@ function App() {
         </div>
       </section>}
 
-      <nav className="nav-tabs" aria-label="Main navigation">
-        {nav.map(item => <button key={item.id} className={view === item.id ? "active" : ""} onClick={() => navigateTo(item.id)}>{item.id === "guardian" ? "Guardian Login" : t(item.id)}</button>)}
-      </nav>
+      <div className="navigation-groups">
+        <nav className="nav-group" aria-label="Competition information">
+          <span className="nav-group-label">EXPLORE THE COMPETITION</span>
+          <div className="nav-tabs">{nav.filter(item => ["overview", "register", "schedule", "help"].includes(item.id)).map(item => <button key={item.id} className={view === item.id ? "active" : ""} onClick={() => navigateTo(item.id)}>{t(item.id)}</button>)}</div>
+        </nav>
+        <nav className="nav-group portal-nav-group" aria-label="Secure participant and staff portals">
+          <span className="nav-group-label">SECURE PORTAL ACCESS</span>
+          <div className="nav-tabs">{nav.filter(item => ["exam", "account", "guardian", "admin"].includes(item.id)).map(item => <button key={item.id} className={view === item.id ? "active" : ""} onClick={() => navigateTo(item.id)}>{item.id === "guardian" ? "Guardian Login" : t(item.id)}</button>)}</div>
+        </nav>
+      </div>
 
       <section className="content">
         {view === "overview" && <Overview onRegister={() => navigateTo("register")} />}
