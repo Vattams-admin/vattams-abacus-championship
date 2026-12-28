@@ -75,15 +75,15 @@ export function AdminInsights(){
     <h4>Recent expenses</h4>
     {data.recent_expenses.length?data.recent_expenses.slice(0,10).map(x=><p className="insight-page" key={x.id}><span>{x.expense_date} · {x.category} — {x.description}</span><strong>{money(Number(x.amount_inr))}</strong></p>):<p>No expenses entered yet.</p>}
    </div>
-   <div className="insight-box"><h4>Official Question Bank · Approved questions</h4>
-    <p className="form-note">Showing real question text and answer choices only. Official answer keys are never returned to this screen.</p>
+   <div className="insight-box"><h4>Official Question Bank · Real question content</h4>
+    <p className="form-note">All question records are displayed as readable questions and choices. Official answer keys are never returned to this screen.</p>
     <input aria-label="Search approved questions" value={questionSearch} onChange={e=>setQuestionSearch(e.target.value)} placeholder="Search question / code / age band"/>
-    <p><strong>{questions.length}</strong> approved questions available in this view</p>
+    <p><strong>{questions.length}</strong> real questions available in this view</p>
     <div className="question-bank-list">{questions.slice(0,80).map(q=>{
       const payload=q.question_payload||{};
       const options=Array.isArray(payload.options)?payload.options:[];
       return <article className="question-bank-item" key={q.id}>
-       <div><strong>{q.sequence_no}. {String(payload.question??"Question text unavailable")}</strong><small>{q.question_code} · {String(payload.age_band??"Age group")} · {q.marks} mark(s)</small></div>
+       <div><strong>{q.sequence_no}. {String(payload.question??"Question text unavailable")}</strong><small>{q.question_code} · {String(payload.age_band??"Age group")} · {q.marks} mark(s) · {q.review_status.replaceAll("_", " ")}</small></div>
        {options.length>0&&<ol type="A">{options.map((option,i)=><li key={i}>{String(option)}</li>)}</ol>}
       </article>;
     })}</div>
