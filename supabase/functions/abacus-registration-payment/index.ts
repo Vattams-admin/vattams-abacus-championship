@@ -42,6 +42,12 @@ Deno.serve(async req => {
     return reply({ error: "Enter a valid registration and UPI transaction reference (6–80 letters or digits)." }, 400, origin);
   }
 
+  const { data: payerAccount, error: payerAccountError } = await admin.schema("abacus").from("login_accounts")
+    .select("account_type,is_active").eq("user_id", user.id).maybeSingle();
+  if (payerAccountError || !payerAccount?.is_active || payerAccount.account_type !== "guardian") {
+    return reply({ error: "Only the linked Guardian account can make competition payments. Student payment is disabled." }, 403, origin);
+  }
+
   const { data: registration, error: registrationError } = await admin.schema("abacus").from("registrations")
     .select("id,competition_id,student_user_id,guardian_user_id,eligibility_status,registration_status")
     .eq("id", registrationId).maybeSingle();
@@ -71,7 +77,7 @@ Deno.serve(async req => {
       return reply({ error: "The ₹399 pre-booking payment must be verified before paying the balance." }, 423, origin);
     }
   }
-  if (user.id !== registration.student_user_id && user.id !== registration.guardian_user_id) return reply({ error: "You are not linked to this registration." }, 403, origin);
+  if (user.id !== registration.guardian_user_id) return reply({ error: "Only the linked Guardian account can make this registration payment." }, 403, origin);
 
   const { data: existing, error: existingError } = await admin.schema("abacus").from("registration_payments")
     .select("id,status").eq("registration_id", registrationId).eq("payment_stage", stage).maybeSingle();
