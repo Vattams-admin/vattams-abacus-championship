@@ -1709,6 +1709,7 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<{ score: number; total_marks: number } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [saveStatus, setSaveStatus] = useState("");
   const [error, setError] = useState("");
   async function call(action: string, extra: Record<string, unknown> = {}) {
     if (!supabase) throw new Error("Participant sign-in is required.");
@@ -1742,6 +1743,23 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to start today's practice."); }
     finally { setBusy(false); }
   }
+  async function selectAnswer(questionId: string, option: string) {
+    if (!practice || result || busy) return;
+    setAnswers(current => ({ ...current, [questionId]: option }));
+    if (!navigator.onLine) {
+      setSaveStatus("Offline · answer kept on this screen. Reconnect to save it.");
+      return;
+    }
+    setBusy(true);
+    setSaveStatus("Saving answer…");
+    try {
+      await call("save_practice_response", { attempt_id: practice.attempt_id, question_id: questionId, response: option });
+      setSaveStatus("Answer saved securely");
+    } catch (e) {
+      setSaveStatus("Not synced yet · keep this page open and retry when connected");
+      setError(e instanceof Error ? e.message : "Unable to save answer.");
+    } finally { setBusy(false); }
+  }
   async function submit() {
     if (!practice) return;
     if (!navigator.onLine) { setError("Connection unavailable. Your answers are still on this screen. Reconnect and submit again."); return; }
@@ -1773,12 +1791,13 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
           {(q.question?.options ?? []).map((option, index) => <button key={index} type="button"
             className={"exam-option" + (answers[q.question_id] === option ? " selected" : "")}
             aria-pressed={answers[q.question_id] === option}
-            onClick={() => setAnswers(current => ({ ...current, [q.question_id]: option }))}>
+            onClick={() => void selectAnswer(q.question_id, option)}>
             <span className="option-letter">{String.fromCharCode(65 + index)}</span>{option}
           </button>)}
         </fieldset>
       </article>)}
-      {!result ? <button className="primary" type="button" disabled={busy} onClick={() => void submit()}>{busy ? "Submitting…" : "Submit practice"}</button>
+      {saveStatus && <p className="form-hint" aria-live="polite">{saveStatus}</p>}
+      {!result ? <button className="primary" type="button" disabled={busy} onClick={() => void submit()}>{busy ? "Saving…" : "Submit practice"}</button>
         : <p className="form-success">Practice completed · Score: {result.score}/{result.total_marks}</p>}
     </>}
     {error && <p role="alert" className="form-error">{error}</p>}
