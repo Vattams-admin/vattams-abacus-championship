@@ -314,6 +314,7 @@ function AdminConsole() {
   const [newUsername, setNewUsername] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [newAccountType, setNewAccountType] = useState("participant");
+  const [newContactEmail, setNewContactEmail] = useState("");
   const [bootstrapSecret, setBootstrapSecret] = useState("");
   const [bootstrapUsername, setBootstrapUsername] = useState("admin");
   const [bootstrapPassword, setBootstrapPassword] = useState("");
@@ -458,17 +459,18 @@ function AdminConsole() {
       {staffRole === "super_admin" && <>
       <form className="auth-form" onSubmit={async e => {
         e.preventDefault();
-        await callAdmin("create_account", { username: newUsername.trim().toLowerCase(), password: newPassword, account_type: newAccountType });
-        setNewUsername(""); setNewPassword("");
+        await callAdmin("create_account", { username: newUsername.trim().toLowerCase(), password: newPassword, account_type: newAccountType, contact_email: newContactEmail.trim().toLowerCase() });
+        setNewUsername(""); setNewPassword(""); setNewContactEmail("");
       }}>
         <h3>Create user account</h3>
         <label htmlFor="new-account-username">Username (3–32 characters)</label>
         <input id="new-account-username" required minLength={3} maxLength={32} pattern="[a-zA-Z0-9][a-zA-Z0-9._-]{2,31}" value={newUsername} onChange={e => setNewUsername(e.target.value.toLowerCase())} />
         <label htmlFor="new-account-password">Temporary password (12+ characters)</label>
         <input id="new-account-password" type="password" required minLength={12} value={newPassword} onChange={e => setNewPassword(e.target.value)} />
+        {newAccountType === "guardian" && <><label htmlFor="new-account-contact-email">Guardian contact email (for consent matching)</label><input id="new-account-contact-email" type="email" required value={newContactEmail} onChange={e => setNewContactEmail(e.target.value)} placeholder="guardian@example.com" /></>}
         <label htmlFor="new-account-type">Account type</label>
         <select id="new-account-type" value={newAccountType} onChange={e => setNewAccountType(e.target.value)}>
-          <option value="participant">Participant</option><option value="student">Student</option><option value="staff">Staff</option><option value="competition_admin">Competition Admin</option><option value="reviewer">Reviewer</option><option value="support">Support</option>
+          <option value="participant">Participant</option><option value="student">Student</option><option value="guardian">Guardian</option><option value="staff">Staff</option><option value="competition_admin">Competition Admin</option><option value="reviewer">Reviewer</option><option value="support">Support</option>
         </select>
         <button className="primary" type="submit" disabled={busy}>{busy ? "Creating account…" : "Create username / password"}</button>
         <p className="form-note">Share credentials directly with the user. Passwords are stored as secure Auth hashes, never as readable text.</p>
