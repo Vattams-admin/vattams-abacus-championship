@@ -32,6 +32,8 @@ Deno.serve(async (req: Request) => {
   if (action === "list_my_competitions") {
     rpcName = "participant_list_my_competitions";
     rpcArgs = { p_user_id: userId };
+  } else if (action === "get_guardian_practice_progress") {
+    rpcName = "guardian_practice_progress"; rpcArgs = { p_guardian_user_id: userId };
   } else if (action === "get_practice_progress") {
     rpcName = "participant_practice_progress"; rpcArgs = { p_user_id: userId };
   } else if (action === "start_or_resume") {
