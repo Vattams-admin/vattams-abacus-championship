@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { supabase, supabaseConfigured } from "./lib/supabase";
 import { r2AgeBandTimings } from "./competition/ageBandTimings";
 
+const authEmailForUsername = (username: string) => username.trim().toLowerCase() + "@accounts.abacus.invalid";
+
 type PortalView = "overview" | "register" | "schedule" | "exam" | "account" | "admin" | "help";
 
 const nav: { id: PortalView; label: string }[] = [
@@ -230,71 +232,55 @@ function CompetitionInfo() {
 }
 
 function AccountAccess() {
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
+  const [signedIn, setSignedIn] = useState(false);
 
   useEffect(() => {
     if (!supabase) return;
     let alive = true;
-    supabase.auth.getUser().then(({ data }) => {
-      if (alive) setSignedInEmail(data.user?.email ?? null);
-    });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSignedInEmail(session?.user?.email ?? null);
-    });
-    return () => {
-      alive = false;
-      listener.subscription.unsubscribe();
-    };
+    supabase.auth.getUser().then(({ data }) => { if (alive) setSignedIn(Boolean(data.user)); });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setSignedIn(Boolean(session?.user)));
+    return () => { alive = false; listener.subscription.unsubscribe(); };
   }, []);
 
-  async function sendSignInLink(event: React.FormEvent<HTMLFormElement>) {
+  async function signIn(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase) return;
-    setBusy(true);
-    setError("");
-    setMessage("");
-    const { error: authError } = await supabase.auth.signInWithOtp({
-      email: email.trim(),
-      options: { emailRedirectTo: window.location.origin }
+    setBusy(true); setError(""); setMessage("");
+    const { error: authError } = await supabase.auth.signInWithPassword({
+      email: authEmailForUsername(username), password
     });
     setBusy(false);
-    if (authError) setError(authError.message);
-    else setMessage("Check your email for the secure sign-in link. This app does not ask for or store your password.");
+    if (authError) setError("Username or password is incorrect, or the account is inactive.");
+    else { setSignedIn(true); setPassword(""); setMessage("Signed in successfully."); }
   }
 
   async function signOut() {
     if (!supabase) return;
     const { error: authError } = await supabase.auth.signOut();
     if (authError) setError(authError.message);
-    else setMessage("You have signed out.");
+    else { setSignedIn(false); setMessage("Signed out."); }
   }
 
   return <div className="panel">
-    <p className="eyebrow">SECURE PARTICIPANT ACCESS</p>
-    <h2>Sign in to your competition account.</h2>
-    {!supabaseConfigured || !supabase ? (
-      <>
-        <p>Authentication is not activated because the dedicated Abacus Supabase URL and publishable key are not configured in this deployment.</p>
-        <span className="status-tag">Supabase connection required</span>
-      </>
-    ) : signedInEmail ? (
-      <>
-        <p>Signed in as <strong>{signedInEmail}</strong>.</p>
-        <p>Registration eligibility and exam access are still controlled by server-side approval; signing in alone does not create an approved competition entry.</p>
+    <p className="eyebrow">PARTICIPANT ACCESS</p>
+    <h2>Username and password sign in</h2>
+    {!supabaseConfigured || !supabase ? <span className="status-tag">Supabase connection required</span> :
+      signedIn ? <>
+        <p>Your account is signed in. Registration eligibility and exam access still require admin approval.</p>
         <button className="primary" onClick={signOut}>Sign out</button>
-      </>
-    ) : (
-      <form className="auth-form" onSubmit={sendSignInLink}>
-        <label htmlFor="participant-email">Email address</label>
-        <input id="participant-email" type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} placeholder="participant@example.com" />
-        <button className="primary" type="submit" disabled={busy}>{busy ? "Sending link…" : "Email me a secure sign-in link"}</button>
-        <p className="form-note">Use the email address you want associated with your participant account. Guardian verification and competition registration are separate steps.</p>
-      </form>
-    )}
+      </> : <form className="auth-form" onSubmit={signIn}>
+        <label htmlFor="participant-username">Username</label>
+        <input id="participant-username" autoComplete="username" required minLength={3} maxLength={32} value={username} onChange={e => setUsername(e.target.value.toLowerCase())} placeholder="Your username" />
+        <label htmlFor="participant-password">Password</label>
+        <input id="participant-password" type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} placeholder="Password provided by admin" />
+        <button className="primary" type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
+        <p className="form-note">Accounts are created and issued directly by the competition admin. Public sign-up is disabled.</p>
+      </form>}
     {message && <p role="status" className="form-success">{message}</p>}
     {error && <p role="alert" className="form-error">{error}</p>}
   </div>;
@@ -322,8 +308,15 @@ function AdminConsole() {
   const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
   const [staffRole, setStaffRole] = useState<string | null>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [signInEmail, setSignInEmail] = useState("");
+  const [signInUsername, setSignInUsername] = useState("");
+  const [signInPassword, setSignInPassword] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
+  const [newUsername, setNewUsername] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [newAccountType, setNewAccountType] = useState("participant");
+  const [bootstrapSecret, setBootstrapSecret] = useState("");
+  const [bootstrapUsername, setBootstrapUsername] = useState("admin");
+  const [bootstrapPassword, setBootstrapPassword] = useState("");
 
   useEffect(() => {
     if (!supabase) { setAuthReady(true); return; }
@@ -355,18 +348,29 @@ function AdminConsole() {
     if (!supabase) return;
     setAuthBusy(true); setError(""); setMessage("");
     try {
-      const { error: authError } = await supabase.auth.signInWithOtp({
-        email: signInEmail.trim().toLowerCase(),
-        options: { emailRedirectTo: window.location.origin }
+      const { error: authError } = await supabase.auth.signInWithPassword({
+        email: authEmailForUsername(signInUsername), password: signInPassword
       });
-      if (authError) setError(authError.message);
-      else setMessage("Secure sign-in link sent. Only pre-authorized Admin / Staff accounts can enter this workspace.");
+      if (authError) setError("Username or password is incorrect, or the account is inactive.");
+      else { setSignInPassword(""); setMessage("Signed in. Checking Admin / Staff permission…"); }
     } catch (cause) {
-      const detail = cause instanceof Error ? cause.message : String(cause);
-      setError("Could not reach Supabase Auth. " + detail + " Check your connection and retry.");
-    } finally {
-      setAuthBusy(false);
-    }
+      setError(cause instanceof Error ? cause.message : "Sign in failed.");
+    } finally { setAuthBusy(false); }
+  }
+
+  async function bootstrapAdmin(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase) return;
+    setAuthBusy(true); setError(""); setMessage("");
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", {
+        body: { action: "bootstrap_admin", bootstrap_secret: bootstrapSecret, username: bootstrapUsername.trim().toLowerCase(), password: bootstrapPassword }
+      });
+      if (invokeError) setError(invokeError.message);
+      else if (data?.error) setError(data.error);
+      else { setMessage("First Admin created. Sign in below using the credentials you just created."); setBootstrapSecret(""); setBootstrapPassword(""); setSignInUsername(bootstrapUsername); }
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Initial setup failed."); }
+    finally { setAuthBusy(false); }
   }
 
   async function staffSignOut() {
@@ -424,12 +428,24 @@ function AdminConsole() {
     {!supabaseConfigured || !supabase ? <span className="status-tag">Supabase configuration required</span> :
       !authReady ? <p>Checking secure staff access…</p> :
       !signedInEmail ? <>
-        <h3>Admin / Staff secure sign in</h3>
+        <h3>First-time Admin setup</h3>
+        <form className="auth-form" onSubmit={bootstrapAdmin}>
+          <label htmlFor="bootstrap-secret">One-time setup secret</label>
+          <input id="bootstrap-secret" type="password" required minLength={24} value={bootstrapSecret} onChange={e => setBootstrapSecret(e.target.value)} placeholder="Secret configured in Supabase" />
+          <label htmlFor="bootstrap-username">Admin username</label>
+          <input id="bootstrap-username" required minLength={3} maxLength={32} value={bootstrapUsername} onChange={e => setBootstrapUsername(e.target.value.toLowerCase())} />
+          <label htmlFor="bootstrap-password">Admin password (12+ characters)</label>
+          <input id="bootstrap-password" type="password" required minLength={12} value={bootstrapPassword} onChange={e => setBootstrapPassword(e.target.value)} />
+          <button className="secondary" type="submit" disabled={authBusy}>{authBusy ? "Creating…" : "Create first Admin"}</button>
+        </form>
+        <hr />
+        <h3>Admin / Staff sign in</h3>
         <form className="auth-form" onSubmit={sendStaffSignIn}>
-          <label htmlFor="staff-signin-email">Authorized work email</label>
-          <input id="staff-signin-email" type="email" autoComplete="email" required value={signInEmail} onChange={e => setSignInEmail(e.target.value)} placeholder="admin@example.com" />
-          <button className="primary" type="submit" disabled={authBusy}>{authBusy ? "Sending secure link…" : "Send Admin / Staff sign-in link"}</button>
-          <p className="form-note">Staff accounts are provisioned by the super admin. Public staff sign-up is disabled.</p>
+          <label htmlFor="staff-signin-username">Username</label>
+          <input id="staff-signin-username" autoComplete="username" required value={signInUsername} onChange={e => setSignInUsername(e.target.value.toLowerCase())} />
+          <label htmlFor="staff-signin-password">Password</label>
+          <input id="staff-signin-password" type="password" autoComplete="current-password" required value={signInPassword} onChange={e => setSignInPassword(e.target.value)} />
+          <button className="primary" type="submit" disabled={authBusy}>{authBusy ? "Signing in…" : "Sign in"}</button>
         </form>
       </> : !staffRole ? <>
         <p>Signed in as <strong>{signedInEmail}</strong>.</p>
@@ -439,6 +455,26 @@ function AdminConsole() {
       </> : <>
       <p>Signed in as <strong>{signedInEmail}</strong> · <strong>{staffRole.replaceAll("_", " ")}</strong></p>
       <button className="secondary" type="button" onClick={staffSignOut}>Sign out</button>
+      {staffRole === "super_admin" && <>
+      <form className="auth-form" onSubmit={async e => {
+        e.preventDefault();
+        await callAdmin("create_account", { username: newUsername.trim().toLowerCase(), password: newPassword, account_type: newAccountType });
+        setNewUsername(""); setNewPassword("");
+      }}>
+        <h3>Create user account</h3>
+        <label htmlFor="new-account-username">Username (3–32 characters)</label>
+        <input id="new-account-username" required minLength={3} maxLength={32} pattern="[a-zA-Z0-9][a-zA-Z0-9._-]{2,31}" value={newUsername} onChange={e => setNewUsername(e.target.value.toLowerCase())} />
+        <label htmlFor="new-account-password">Temporary password (12+ characters)</label>
+        <input id="new-account-password" type="password" required minLength={12} value={newPassword} onChange={e => setNewPassword(e.target.value)} />
+        <label htmlFor="new-account-type">Account type</label>
+        <select id="new-account-type" value={newAccountType} onChange={e => setNewAccountType(e.target.value)}>
+          <option value="participant">Participant</option><option value="student">Student</option><option value="staff">Staff</option><option value="competition_admin">Competition Admin</option><option value="reviewer">Reviewer</option><option value="support">Support</option>
+        </select>
+        <button className="primary" type="submit" disabled={busy}>{busy ? "Creating account…" : "Create username / password"}</button>
+        <p className="form-note">Share credentials directly with the user. Passwords are stored as secure Auth hashes, never as readable text.</p>
+      </form>
+      <hr />
+      </>}
       <form className="auth-form" onSubmit={saveConfiguration}>
         <h3>Competition configuration</h3>
         <label htmlFor="admin-competition-id">Existing competition ID (leave blank to create)</label>
