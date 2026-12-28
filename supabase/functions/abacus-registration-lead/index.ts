@@ -53,11 +53,13 @@ Deno.serve(async (req: Request) => {
     }
 
     const since = new Date(now - 24 * 60 * 60 * 1000).toISOString();
-    const { count, error: rateError } = await admin.schema("abacus").from("registration_support_leads")
-      .select("id", { count: "exact", head: true }).gte("created_at", since)
-      .or("mobile_number.eq." + mobile + ",email.eq." + email);
-    if (rateError) return reply({ error: "Unable to validate your request. Please try again." }, 503, origin);
-    if ((count ?? 0) >= 3) return reply({ error: "A few requests were already received for these contact details. Please contact competition support directly." }, 429, origin);
+    const leads = admin.schema("abacus").from("registration_support_leads");
+    const [mobileCount, emailCount] = await Promise.all([
+      leads.select("id", { count: "exact", head: true }).gte("created_at", since).eq("mobile_number", mobile),
+      leads.select("id", { count: "exact", head: true }).gte("created_at", since).eq("email", email),
+    ]);
+    if (mobileCount.error || emailCount.error) return reply({ error: "Unable to validate your request. Please try again." }, 503, origin);
+    if ((mobileCount.count ?? 0) >= 3 || (emailCount.count ?? 0) >= 3) return reply({ error: "A few requests were already received for these contact details. Please contact competition support directly." }, 429, origin);
 
     const { data, error } = await admin.schema("abacus").from("registration_support_leads").insert({
       competition_id: competition.id, full_name: name, mobile_number: mobile,
