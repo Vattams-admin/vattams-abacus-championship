@@ -382,3 +382,11 @@ img, video, canvas, svg { max-width: 100%; }
 .weekly-goal-head>strong{font-size:1.2rem;white-space:nowrap}
 .weekly-goal .learning-progress-track{margin:12px 0 8px;height:9px}
 .weekly-goal p{margin:6px 0;font-weight:600}
+
+.weekly-visual{margin-top:14px}
+.weekly-visual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.weekly-visual-grid>div{min-width:0;border:1px solid var(--border-color,#d9dee8);border-radius:12px;padding:12px}
+.weekly-visual-grid span,.weekly-visual-grid small{display:block;color:var(--muted,#667085);font-size:.85rem}
+.weekly-visual-grid strong{display:block;font-size:1.25rem;margin:6px 0}
+.weekly-visual-grid .learning-progress-track{height:9px;margin:8px 0}
+@media(max-width:520px){.weekly-visual-grid{grid-template-columns:1fr}}
