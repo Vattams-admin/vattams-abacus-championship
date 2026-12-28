@@ -386,7 +386,22 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
     setDashboardLoading(true);
     try {
       const { data, error: invokeError } = await supabase.functions.invoke("abacus-guardian-portal", { body: { action: "dashboard" } });
-      if (invokeError || data?.error) throw new Error(data?.error ?? invokeError?.message ?? "Unable to load account dashboard.");
+      if (invokeError) {
+        let detail = invokeError.message;
+        const response = (invokeError as { context?: unknown }).context;
+        if (response instanceof Response) {
+          try {
+            const payload = await response.clone().json() as { error?: string };
+            if (typeof payload.error === "string") detail = payload.error;
+          } catch { /* Keep the SDK message when the response has no JSON body. */ }
+        }
+        if (detail.includes("Guardian account is required")) {
+          setAccountType("participant");
+          throw new Error("இந்த login Participant account. Guardian consent மற்றும் payment-க்கு Guardian account credentials பயன்படுத்தவும்.");
+        }
+        throw new Error(detail);
+      }
+      if (data?.error) throw new Error(data.error);
       setAccountType(typeof data?.account_type === "string" ? data.account_type : "participant");
       const requests = Array.isArray(data?.guardian_requests) ? data.guardian_requests as GuardianRequest[] : [];
       setGuardianRequests(requests);
