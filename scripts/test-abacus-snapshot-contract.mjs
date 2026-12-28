@@ -23,7 +23,8 @@ assert.match(config, /Age-group bands, question counts and durations are frozen 
 for (const [label, source] of [["registration", registration], ["guardian consent", guardian]]) {
   assert.match(source, /ABACUS_ALLOWED_ORIGINS/, label + " must use explicit origin allowlist");
   assert.doesNotMatch(source, /Access-Control-Allow-Origin": "\*"/, label + " must not allow wildcard origins");
-  assert.match(source, /allowedOrigins\.includes\(origin\)/, label + " must reject unconfigured origins");
+  assert.match(source, /allowedOrigins\.(includes|has)\(origin\)/, label + " must reject unconfigured origins");
+  assert.match(source, /parsed\.protocol\s*===\s*"https:"/, label + " must require HTTPS origins");
 }
 
 console.log("ABACUS SNAPSHOT / CORS CONTRACT CHECKS PASSED");
