@@ -1007,6 +1007,7 @@ type PublicQuestionPayload = { question?: unknown; options?: unknown; language?:
 function ExamQuestionCard({ item, answer, waiting, disabled, onAnswer }: {
   item: ExamQuestion; answer: string; waiting: boolean; disabled: boolean; onAnswer: (value: string) => void;
 }) {
+  const { t } = useLanguage();
   const payload = item.question && typeof item.question === "object" && !Array.isArray(item.question)
     ? item.question as PublicQuestionPayload : null;
   const prompt = typeof payload?.question === "string" ? payload.question
