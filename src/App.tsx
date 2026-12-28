@@ -833,7 +833,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
                 <article><small>{L.best}</small><strong>{student.best_score}/{student.best_total}</strong></article>
               </div>
               <article className="info-card learning-insight"><h4>{performanceInsightLabels[language].title}</h4><p>{getPracticePerformanceInsight(student.recent, language)}</p><small>Based on recent practice scores · not an official competition assessment.</small></article>
-              <section className="practice-calendar"><h4>{practiceCalendarLabels[language]}</h4><div className="practice-calendar-grid" role="group" aria-label={practiceCalendarLabels[language]}>{getPracticeCalendarDays(student.recent).map(day=><span key={day.date} className={day.record?"practice-day completed":"practice-day"} title={day.date+(day.record?" · "+day.record.score+"/"+day.record.total:" · No practice")} aria-label={day.date+(day.record?" · completed":" · no practice")}>{day.record?"✓":""}</span>)}</div></section>
+              <section className="practice-calendar"><h4>{practiceCalendarLabels[language]}</h4><div className="practice-streak-stats"><div><small>{practiceStreakLabels[language].streak}</small><strong>{getPracticeStreak(progress.recent).streak}</strong></div><div><small>{practiceStreakLabels[language].active}</small><strong>{getPracticeStreak(progress.recent).activeDays}/30</strong></div></div><div className="practice-calendar-grid" role="group" aria-label={practiceCalendarLabels[language]}>{getPracticeCalendarDays(student.recent).map(day=><span key={day.date} className={day.record?"practice-day completed":"practice-day"} title={day.date+(day.record?" · "+day.record.score+"/"+day.record.total:" · No practice")} aria-label={day.date+(day.record?" · completed":" · no practice")}>{day.record?"✓":""}</span>)}</div></section>
               <div className="learning-history"><h4>{L.recent}</h4>
                 {student.recent.length ? student.recent.slice(0,7).map((item,index)=><article key={item.date+"-"+index}><span>{item.date}</span><div className="learning-progress-track"><i style={{width:Math.max(0,Math.min(100,item.percent))+"%"}}/></div><strong>{item.score}/{item.total} · {item.percent}%</strong></article>) : <p>{L.noPractice}</p>}
               </div>
@@ -1868,6 +1868,21 @@ function getPracticeCalendarDays(records: Array<{date:string;score:number;total:
   return {date,record:byDate.get(date) ?? null};
  });
 }
+const practiceStreakLabels: Record<Language,{streak:string;active:string}> = {
+ en:{streak:"Current streak",active:"Active days · last 30"},ta:{streak:"தொடர் பயிற்சி நாட்கள்",active:"கடந்த 30 நாட்களில் பயிற்சி நாட்கள்"},
+ hi:{streak:"वर्तमान अभ्यास क्रम",active:"पिछले 30 दिनों के सक्रिय दिन"},te:{streak:"ప్రస్తుత అభ్యాస పరంపర",active:"గత 30 రోజుల్లో అభ్యాస రోజులు"},
+ kn:{streak:"ಪ್ರಸ್ತುತ ಅಭ್ಯಾಸ ಸರಣಿ",active:"ಕಳೆದ 30 ದಿನಗಳ ಅಭ್ಯಾಸ ದಿನಗಳು"},ml:{streak:"നിലവിലെ പരിശീലന തുടർച്ച",active:"കഴിഞ്ഞ 30 ദിവസത്തെ പരിശീലന ദിവസങ്ങൾ"}
+};
+function getPracticeStreak(records: Array<{date:string}>) {
+ const dates = new Set(records.map(item=>item.date));
+ const todayText = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const today = new Date(todayText+"T00:00:00Z");
+ let cursor = dates.has(todayText) ? today : new Date(today.getTime()-86400000);
+ let streak = 0;
+ while(dates.has(cursor.toISOString().slice(0,10))){streak++;cursor=new Date(cursor.getTime()-86400000);}
+ const activeDays = getPracticeCalendarDays(records).filter(day=>day.record).length;
+ return {streak,activeDays};
+}
 
 function getPracticePerformanceInsight(records: Array<{percent:number}>, language: Language): string {
   const labels = performanceInsightLabels[language];
@@ -1931,7 +1946,7 @@ function StudentLearningDashboard() {
       </div>
       <article className="info-card learning-insight" aria-live="polite"><h4>{performanceInsightLabels[language].title}</h4><p>{insight}</p><small>Based on recent daily practice scores · not an official competition assessment.</small></article>
       <div className="learning-badges"><h4>{L.milestones}</h4><div className="learning-badge-grid">{badges.map(b=><article key={b.name} className={b.earned?"earned":""}><span aria-hidden="true">{b.earned?"★":"☆"}</span><div><strong>{b.name}</strong><small>{b.description}</small></div><b>{b.earned?L.earned:L.progress}</b></article>)}</div></div>
-      <section className="practice-calendar"><h4>{practiceCalendarLabels[language]}</h4><div className="practice-calendar-grid" role="group" aria-label={practiceCalendarLabels[language]}>{getPracticeCalendarDays(progress.recent).map(day=><span key={day.date} className={day.record?"practice-day completed":"practice-day"} title={day.date+(day.record?" · "+day.record.score+"/"+day.record.total:" · No practice")} aria-label={day.date+(day.record?" · completed":" · no practice")}>{day.record?"✓":""}</span>)}</div><p className="form-note">Completed days are marked. Empty days mean no submitted practice was recorded.</p></section>
+      <section className="practice-calendar"><h4>{practiceCalendarLabels[language]}</h4><div className="practice-streak-stats"><div><small>{practiceStreakLabels[language].streak}</small><strong>{getPracticeStreak(student.recent).streak}</strong></div><div><small>{practiceStreakLabels[language].active}</small><strong>{getPracticeStreak(student.recent).activeDays}/30</strong></div></div><div className="practice-calendar-grid" role="group" aria-label={practiceCalendarLabels[language]}>{getPracticeCalendarDays(progress.recent).map(day=><span key={day.date} className={day.record?"practice-day completed":"practice-day"} title={day.date+(day.record?" · "+day.record.score+"/"+day.record.total:" · No practice")} aria-label={day.date+(day.record?" · completed":" · no practice")}>{day.record?"✓":""}</span>)}</div><p className="form-note">Completed days are marked. Empty days mean no submitted practice was recorded.</p></section>
       <div className="learning-history"><h4>{L.history}</h4>{progress.recent.length?progress.recent.map((item,i)=><article key={item.date+"-"+i}><span>{item.date}</span><div className="learning-progress-track"><i style={{width:Math.max(0,Math.min(100,item.percent))+"%"}}/></div><strong>{item.score}/{item.total} · {item.percent}%</strong></article>):<p>{L.empty}</p>}</div>
       <p className="form-note">{L.disclaimer}</p>
     </>}
