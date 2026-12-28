@@ -90,7 +90,7 @@ function App() {
     <LanguageContext.Provider value={{ t }}>
     <main className="shell">
       <header className="topbar">
-        <a className="brand" href="#" onClick={() => navigateTo("overview")} aria-label={t("homeAria")}>
+        <a className="brand" href="/" onClick={event => { event.preventDefault(); navigateTo("overview"); }} aria-label={t("homeAria")}>
           <span className="brand-mark">V</span>
           <span><strong>VATTAMS</strong><small>{t("brand")}</small></span>
         </a>
