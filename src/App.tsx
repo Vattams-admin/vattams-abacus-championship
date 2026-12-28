@@ -4,7 +4,16 @@ import { r2AgeBandTimings } from "./competition/ageBandTimings";
 
 const authEmailForUsername = (username: string) => username.trim().toLowerCase() + "@accounts.abacus.invalid";
 
-type PortalView = "overview" | "register" | "schedule" | "exam" | "account" | "admin" | "help";
+type Language = "en" | "ta" | "hi" | "te" | "kn" | "ml";
+const translations: Record<Language, Record<string, string>> = {
+  en: { overview:"Overview", register:"Registration", schedule:"Competition", exam:"Exam room", account:"Participant sign in", admin:"Admin / Staff sign in", help:"Help & rules", online:"Online competition portal", explore:"Explore registration", how:"How the challenge works", headline1:"Think faster.", headline2:"Calculate smarter.", intro:"An international-standard online Soroban championship format. Open to participants in India only, with Indian mobile registration, INR fees and IST schedules.", brand:"VATTAMS INTERNATIONAL ABACUS COMPETITION" },
+  ta: { overview:"முகப்பு", register:"பதிவு", schedule:"போட்டி விவரங்கள்", exam:"தேர்வு அறை", account:"பங்கேற்பாளர் உள்நுழைவு", admin:"நிர்வாகி / பணியாளர் உள்நுழைவு", help:"உதவி & விதிகள்", online:"ஆன்லைன் போட்டி தளம்", explore:"பதிவு செய்ய", how:"போட்டி முறை", headline1:"வேகமாக சிந்தியுங்கள்.", headline2:"சிறப்பாக கணக்கிடுங்கள்.", intro:"சர்வதேச தரத்திலான ஆன்லைன் சொரoban போட்டி. இந்தியாவில் உள்ளவர்கள் மட்டுமே பங்கேற்கலாம். இந்திய மொபைல் எண், ரூபாய் கட்டணம் மற்றும் IST நேரங்கள் பயன்படுத்தப்படும்.", brand:"வட்டம்ஸ் சர்வதேச அபாகஸ் போட்டி" },
+  hi: { overview:"मुखपृष्ठ", register:"पंजीकरण", schedule:"प्रतियोगिता", exam:"परीक्षा कक्ष", account:"प्रतिभागी लॉगिन", admin:"व्यवस्थापक / स्टाफ लॉगिन", help:"सहायता और नियम", online:"ऑनलाइन प्रतियोगिता पोर्टल", explore:"पंजीकरण देखें", how:"प्रतियोगिता कैसे काम करती है", headline1:"तेज़ सोचें।", headline2:"बेहतर गणना करें।", intro:"अंतरराष्ट्रीय मानकों वाली ऑनलाइन सोरोबान प्रतियोगिता। केवल भारत में रहने वाले प्रतिभागियों के लिए। भारतीय मोबाइल नंबर, INR शुल्क और IST समय लागू हैं।", brand:"वट्टम्स अंतरराष्ट्रीय अबेकस प्रतियोगिता" },
+  te: { overview:"ముఖపుటం", register:"నమోదు", schedule:"పోటీ", exam:"పరీక్ష గది", account:"పాల్గొనేవారి లాగిన్", admin:"అడ్మిన్ / సిబ్బంది లాగిన్", help:"సహాయం & నియమాలు", online:"ఆన్‌లైన్ పోటీ పోర్టల్", explore:"నమోదు వివరాలు", how:"పోటీ విధానం", headline1:"వేగంగా ఆలోచించండి.", headline2:"మెరుగ్గా లెక్కించండి.", intro:"అంతర్జాతీయ ప్రమాణాలతో ఆన్‌లైన్ సోరోబన్ పోటీ. భారతదేశంలో ఉన్నవారు మాత్రమే పాల్గొనవచ్చు. భారతీయ మొబైల్ నంబర్, INR ఫీజులు, IST సమయాలు వర్తిస్తాయి.", brand:"వట్టమ్స్ అంతర్జాతీయ అబాకస్ పోటీ" },
+  kn: { overview:"ಮುಖಪುಟ", register:"ನೋಂದಣಿ", schedule:"ಸ್ಪರ್ಧೆ", exam:"ಪರೀಕ್ಷಾ ಕೊಠಡಿ", account:"ಭಾಗವಹಿಸುವವರ ಲಾಗಿನ್", admin:"ನಿರ್ವಾಹಕ / ಸಿಬ್ಬಂದಿ ಲಾಗಿನ್", help:"ಸಹಾಯ ಮತ್ತು ನಿಯಮಗಳು", online:"ಆನ್‌ಲೈನ್ ಸ್ಪರ್ಧಾ ಪೋರ್ಟಲ್", explore:"ನೋಂದಣಿ ನೋಡಿ", how:"ಸ್ಪರ್ಧೆಯ ವಿಧಾನ", headline1:"ವೇಗವಾಗಿ ಯೋಚಿಸಿ.", headline2:"ಚೆನ್ನಾಗಿ ಲೆಕ್ಕ ಹಾಕಿ.", intro:"ಅಂತರರಾಷ್ಟ್ರೀಯ ಮಾನದಂಡದ ಆನ್‌ಲೈನ್ ಸೊರೊಬನ್ ಸ್ಪರ್ಧೆ. ಭಾರತದಲ್ಲಿರುವವರು ಮಾತ್ರ ಭಾಗವಹಿಸಬಹುದು. ಭಾರತೀಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ, INR ಶುಲ್ಕ ಮತ್ತು IST ಸಮಯ ಅನ್ವಯಿಸುತ್ತವೆ.", brand:"ವಟ್ಟಮ್ಸ್ ಅಂತರರಾಷ್ಟ್ರೀಯ ಅಬಾಕಸ್ ಸ್ಪರ್ಧೆ" },
+  ml: { overview:"ഹോം", register:"രജിസ്ട്രേഷൻ", schedule:"മത്സരം", exam:"പരീക്ഷാ മുറി", account:"പങ്കാളിയുടെ ലോഗിൻ", admin:"അഡ്മിൻ / സ്റ്റാഫ് ലോഗിൻ", help:"സഹായം & നിയമങ്ങൾ", online:"ഓൺലൈൻ മത്സര പോർട്ടൽ", explore:"രജിസ്ട്രേഷൻ കാണുക", how:"മത്സരം എങ്ങനെ", headline1:"വേഗത്തിൽ ചിന്തിക്കുക.", headline2:"മികച്ച രീതിയിൽ കണക്കുകൂട്ടുക.", intro:"അന്താരാഷ്ട്ര നിലവാരത്തിലുള്ള ഓൺലൈൻ സോറോബൻ മത്സരം. ഇന്ത്യയിൽ താമസിക്കുന്നവർക്ക് മാത്രം പങ്കെടുക്കാം. ഇന്ത്യൻ മൊബൈൽ നമ്പർ, INR ഫീസ്, IST സമയക്രമം എന്നിവ ബാധകം.", brand:"വട്ടംസ് അന്താരാഷ്ട്ര അബാക്കസ് മത്സരം" }
+};
+\ntype PortalView = "overview" | "register" | "schedule" | "exam" | "account" | "admin" | "help";
 
 const nav: { id: PortalView; label: string }[] = [
   { id: "overview", label: "Overview" },
@@ -17,7 +26,7 @@ const nav: { id: PortalView; label: string }[] = [
 ];
 
 function App() {
-  const [view, setView] = useState<PortalView>("overview");
+  const [view, setView] = useState<PortalView>("overview");\n  const [language, setLanguage] = useState<Language>(() => { const saved = window.localStorage.getItem("vattams-abacus-language"); return saved === "ta" || saved === "hi" || saved === "te" || saved === "kn" || saved === "ml" ? saved : "en"; });\n  const t = (key: string) => translations[language][key] ?? translations.en[key] ?? key;\n  function changeLanguage(next: Language) { setLanguage(next); window.localStorage.setItem("vattams-abacus-language", next); }
 
   useEffect(() => {
     const handleNavigate = (event: Event) => setView((event as CustomEvent<PortalView>).detail);
@@ -30,20 +39,20 @@ function App() {
       <header className="topbar">
         <a className="brand" href="#" onClick={() => setView("overview")} aria-label="VATTAMS Abacus home">
           <span className="brand-mark">V</span>
-          <span><strong>VATTAMS</strong><small>INTERNATIONAL ABACUS COMPETITION</small></span>
+          <span><strong>VATTAMS</strong><small>{t("brand")}</small></span>
         </a>
-        <span className="online-pill"><i /> Online competition portal</span>
+        <div className="topbar-tools"><label className="language-picker"><span>Language / மொழி</span><select aria-label="Select language" value={language} onChange={e => changeLanguage(e.target.value as Language)}><option value="en">English</option><option value="ta">தமிழ்</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option></select></label><span className="online-pill"><i /> {t("online")}</span></div>
       </header>
 
       <section className="hero hero-premium">
         <div className="hero-copy">
           <div className="hero-kicker"><span className="kicker-dot" /> INTERNATIONAL-STANDARD FORMAT · INDIA ONLY</div>
           <p className="eyebrow">VATTAMS · SOROBAN CHALLENGE</p>
-          <h1>Think faster.<br /><em>Calculate smarter.</em></h1>
-          <p className="intro">An international-standard online Soroban championship format built around speed, accuracy and confident mental calculation. Open to participants in India only, with Indian mobile registration, INR fees and IST schedules.</p>
+          <h1>{t("headline1")}<br /><em>{t("headline2")}</em></h1>
+          <p className="intro">{t("intro")}</p>
           <div className="hero-actions">
-            <button className="primary" onClick={() => setView("register")}>Explore registration <span>→</span></button>
-            <button className="secondary" onClick={() => setView("schedule")}>How the challenge works</button>
+            <button className="primary" onClick={() => setView("register")}>{t("explore")} <span>→</span></button>
+            <button className="secondary" onClick={() => setView("schedule")}>{t("how")}</button>
           </div>
           <div className="hero-proof">
             <span><b>01 + 04</b><small>Authentic Soroban</small></span>
@@ -72,7 +81,7 @@ function App() {
       </section>
 
       <nav className="nav-tabs" aria-label="Main navigation">
-        {nav.map(item => <button key={item.id} className={view === item.id ? "active" : ""} onClick={() => setView(item.id)}>{item.label}</button>)}
+        {nav.map(item => <button key={item.id} className={view === item.id ? "active" : ""} onClick={() => setView(item.id)}>{t(item.id)}</button>)}
       </nav>
 
       <section className="content">
