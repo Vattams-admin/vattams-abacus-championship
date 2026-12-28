@@ -30,7 +30,7 @@ function App() {
       <header className="topbar">
         <a className="brand" href="#" onClick={() => setView("overview")} aria-label="VATTAMS Abacus home">
           <span className="brand-mark">V</span>
-          <span><strong>VATTAMS</strong><small>ABACUS BEADS CHAMPIONSHIP</small></span>
+          <span><strong>VATTAMS</strong><small>INTERNATIONAL ABACUS COMPETITION</small></span>
         </a>
         <span className="online-pill"><i /> Online competition portal</span>
       </header>
@@ -85,7 +85,7 @@ function App() {
         {view === "help" && <HelpInfo />}
       </section>
 
-      <footer><span>© {new Date().getFullYear()} VATTAMS Abacus Beads Championship</span><span>Independent online competition platform</span></footer>
+      <footer><span>© {new Date().getFullYear()} VATTAMS International Abacus Competition</span><span>Independent online competition platform</span></footer>
     </main>
   );
 }
@@ -276,7 +276,7 @@ function RegisterInfo() {
             <input id="guardian-student-dob" type="date" required value={dob} onChange={e => setDob(e.target.value)} />
             <label className="consent-check"><input type="checkbox" checked={consentAccepted} onChange={e => setConsentAccepted(e.target.checked)} required /> I am the parent / legal guardian using the verified email address named in this request. I have reviewed the consent summary above and authorise processing of the participant details I am submitting for this competition.</label>
             <button className="primary" type="submit" disabled={busy || !consentAccepted}>{busy ? "Confirming consent…" : "Confirm guardian consent"}</button>
-            <div className="consent-summary"><strong>Guardian consent summary</strong><p>I confirm that I am the parent or legal guardian of this participant. I authorise VATTAMS Abacus Beads Championship to process the participant details supplied for competition registration, age-group eligibility review, participant support and competition administration under the published competition rules and privacy notice.</p><small>Consent / rules version: {consentVersion || "Version is checked by the server"}</small></div><p className="form-note">Your signed-in email must exactly match the guardian email on the request. The full privacy notice and final consent wording must be published before public registration opens. A successful confirmation submits the entry for eligibility review; it does not grant exam access.</p>
+            <div className="consent-summary"><strong>Guardian consent summary</strong><p>I confirm that I am the parent or legal guardian of this participant. I authorise VATTAMS International Abacus Competition to process the participant details supplied for competition registration, age-group eligibility review, participant support and competition administration under the published competition rules and privacy notice.</p><small>Consent / rules version: {consentVersion || "Version is checked by the server"}</small></div><p className="form-note">Your signed-in email must exactly match the guardian email on the request. The full privacy notice and final consent wording must be published before public registration opens. A successful confirmation submits the entry for eligibility review; it does not grant exam access.</p>
           </form>
         )}
       </>
