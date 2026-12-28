@@ -2,15 +2,35 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const allowedOrigins = (Deno.env.get("ABACUS_ALLOWED_ORIGINS") ?? "https://vattams-abacus-championship.pages.dev").split(",").map(v => v.trim()).filter(Boolean);
-const cors = (origin: string) => ({ "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" });
+const isAllowedOrigin = (origin: string) => {
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === "https:" && (
+      allowedOrigins.includes(origin) ||
+      parsed.hostname === "vattams.net" ||
+      parsed.hostname.endsWith(".vattams.net") ||
+      parsed.hostname === "vattams-abacus-championship.pages.dev" ||
+      parsed.hostname.endsWith(".vattams-abacus-championship.pages.dev")
+    );
+  } catch {
+    return false;
+  }
+};
+const cors = (origin: string) => ({
+  "Access-Control-Allow-Origin": origin,
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-retry-count, traceparent, tracestate, baggage",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Max-Age": "86400",
+  "Vary": "Origin"
+});
 const reply = (body: unknown, status: number, origin: string) => new Response(JSON.stringify(body), { status, headers: { ...cors(origin), "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const emailFor = (username: string) => username.toLowerCase() + "@accounts.abacus.invalid";
 const validUsername = (v: unknown): v is string => typeof v === "string" && /^[a-z0-9][a-z0-9._-]{2,31}$/.test(v);
 
 Deno.serve(async req => {
   const origin = req.headers.get("origin") ?? "";
-  if (req.method === "OPTIONS") return allowedOrigins.includes(origin) ? new Response("ok", { headers: cors(origin) }) : new Response("Origin not allowed", { status: 403 });
-  if (req.method !== "POST" || !allowedOrigins.includes(origin)) return reply({ error: "Origin or method not allowed" }, 403, allowedOrigins[0] ?? "null");
+  if (req.method === "OPTIONS") return isAllowedOrigin(origin) ? new Response("ok", { headers: cors(origin) }) : new Response("Origin not allowed", { status: 403 });
+  if (req.method !== "POST" || !isAllowedOrigin(origin)) return reply({ error: "Origin or method not allowed" }, 403, allowedOrigins[0] ?? "null");
 
   const url = Deno.env.get("SUPABASE_URL"), anon = Deno.env.get("SUPABASE_ANON_KEY"), service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !anon || !service) return reply({ error: "Server configuration unavailable" }, 500, origin);
