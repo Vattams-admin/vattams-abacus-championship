@@ -74,3 +74,16 @@ No real student personal data or live competition should be accepted until the r
 - The participant competition dashboard now treats `under_review` attempts as already used, matching the server-side one-attempt gate.
 - Added `npm run test:question-redaction` as a source-contract regression check.
 - These are feature-branch source changes only. The migration has NOT been applied to Supabase production, and the regression check has not been run from a full repository checkout. Do not treat this as a live production fix until migration application and integration tests are completed.
+
+## Release preparation
+
+Use `npm ci` with the checked-in lockfile, then run `npm audit`,
+`npm run typecheck`, `npm run build`, `npm run test:question-redaction` and
+`npm run test:abacus-snapshot-contract`. Cloudflare Pages serves the SPA fallback
+without a catch-all redirect while there is no top-level `404.html`.
+
+Content reviewers must supply the five JSON inputs to the validation scripts
+through private storage. Place working copies under
+`content/review-required/objective/`, which Git ignores. Use a replacement
+official question set and key for the live event because a prior draft was
+tracked in public Git. A structural pass cannot grant content approval.
