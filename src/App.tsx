@@ -327,13 +327,14 @@ function AdminConsole() {
 
   useEffect(() => {
     if (!supabase) { setAuthReady(true); return; }
+    const client = supabase;
     let alive = true;
     const verify = async (email: string | null) => {
       setSignedInEmail(email);
       setStaffRole(null);
       if (!email) { setAuthReady(true); return; }
       setAuthReady(false);
-      const { data, error: accessError } = await supabase.functions.invoke("abacus-admin-workflow", {
+      const { data, error: accessError } = await client.functions.invoke("abacus-admin-workflow", {
         body: { action: "check_access" }
       });
       if (!alive) return;
@@ -342,8 +343,8 @@ function AdminConsole() {
       else setError("This account has no active Admin / Staff role. Contact the super admin.");
       setAuthReady(true);
     };
-    supabase.auth.getUser().then(({ data }) => verify(data.user?.email ?? null));
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    client.auth.getUser().then(({ data }) => verify(data.user?.email ?? null));
+    const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
       void verify(session?.user?.email ?? null);
     });
     return () => { alive = false; listener.subscription.unsubscribe(); };
