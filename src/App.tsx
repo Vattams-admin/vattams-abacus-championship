@@ -427,6 +427,9 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
   const { t } = useLanguage();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [mustChangePassword, setMustChangePassword] = useState(false);
+  const [newGuardianPassword, setNewGuardianPassword] = useState("");
+  const [confirmGuardianPassword, setConfirmGuardianPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [dashboardLoading, setDashboardLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -481,12 +484,14 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
       const { data } = await client.auth.getUser();
       if (!alive) return;
       setSignedIn(Boolean(data.user));
+      setMustChangePassword(Boolean(data.user?.user_metadata?.must_change_password));
       if (data.user) await loadDashboard();
       else { setAccountType(null); setGuardianRequests([]); setGuardianRegistrations([]); }
     };
     void sync();
     const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
       setSignedIn(Boolean(session?.user));
+      setMustChangePassword(Boolean(session?.user?.user_metadata?.must_change_password));
       if (session?.user) window.setTimeout(() => { if (alive) void loadDashboard(); }, 0);
       else { setAccountType(null); setGuardianRequests([]); setGuardianRegistrations([]); }
     });
@@ -498,17 +503,36 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
     if (!supabase) return;
     setBusy(true); setError(""); setMessage("");
     try {
-      const { error: authError } = await supabase.auth.signInWithPassword({ email: authEmailForUsername(username), password });
+      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({ email: authEmailForUsername(username), password });
       if (authError) {
         const authMessage = authError.message.toLowerCase();
         const code = authMessage.includes("not confirmed") ? "AUTH-02" : authMessage.includes("rate") ? "AUTH-03" : "AUTH-01";
         setError(t("invalidLogin") + " (" + code + ")");
       } else {
         setSignedIn(true); setPassword("");
+        setMustChangePassword(Boolean(authData.user?.user_metadata?.must_change_password));
         await loadDashboard();
-        setMessage("Login successful.");
+        setMessage(authData.user?.user_metadata?.must_change_password ? "First login: change your temporary password to continue." : "Login successful.");
       }
     } catch { setError(t("invalidLogin") + " (AUTH-04)"); }
+    finally { setBusy(false); }
+  }
+
+  async function changeGuardianPassword(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase) return;
+    if (newGuardianPassword.length < 10) { setError("New password must contain at least 10 characters."); return; }
+    if (newGuardianPassword !== confirmGuardianPassword) { setError("The new passwords do not match."); return; }
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const { data: authData } = await supabase.auth.getUser();
+      const metadata = authData.user?.user_metadata ?? {};
+      const { error: updateError } = await supabase.auth.updateUser({ password: newGuardianPassword, data: { ...metadata, must_change_password: false } });
+      if (updateError) throw updateError;
+      setMustChangePassword(false); setNewGuardianPassword(""); setConfirmGuardianPassword("");
+      setMessage("Password changed successfully. Guardian consent and payment dashboard is now available.");
+      await loadDashboard();
+    } catch (e) { setError(e instanceof Error ? e.message : "Password could not be changed. Please retry."); }
     finally { setBusy(false); }
   }
 
@@ -561,7 +585,17 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
     <h2>{guardianOnly ? "Guardian Login · பாதுகாவலர்" : t("accountTitle")}</h2>
     {!supabaseConfigured || !supabase ? <span className="status-tag">{t("accountConnection")}</span> :
       signedIn ? <>
-        {guardianOnly && accountType && accountType !== "guardian" ? <>
+        {mustChangePassword ? <section className="auth-form">
+          <h3>First login · Change temporary password</h3>
+          <p>Guardian Dashboard தொடர்வதற்கு முன் temporary password-ஐ மாற்றுவது கட்டாயம்.</p>
+          <form onSubmit={changeGuardianPassword}>
+            <label htmlFor="guardian-new-password">New password (minimum 10 characters)</label>
+            <input id="guardian-new-password" type="password" autoComplete="new-password" minLength={10} required value={newGuardianPassword} onChange={e => setNewGuardianPassword(e.target.value)} />
+            <label htmlFor="guardian-confirm-password">Confirm new password</label>
+            <input id="guardian-confirm-password" type="password" autoComplete="new-password" minLength={10} required value={confirmGuardianPassword} onChange={e => setConfirmGuardianPassword(e.target.value)} />
+            <button className="primary" type="submit" disabled={busy}>{busy ? "Updating password…" : "Change password & continue"}</button>
+          </form>
+        </section> : guardianOnly && accountType && accountType !== "guardian" ? <>
           <p role="alert">இந்த account Participant account. Guardian Login-க்கு Guardian credentials தேவை.</p>
           <p className="form-note">புதிய Guardian account உருவாக்க Registration பக்கத்தில் Guardian email மற்றும் WhatsApp number கொடுத்து தொடரவும்.</p>
           <p><a href="/registration" onClick={event => { event.preventDefault(); void signOut(); window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: "register" })); }}>Start Guardian registration →</a></p>
