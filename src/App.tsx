@@ -529,25 +529,52 @@ type GuardianRegistration = {
 
 function CompetitionInfo() {
   const { t } = useLanguage();
-  return <div className="panel">
-    <p className="eyebrow">{t("homeJourney")}</p>
-    <h1>VATTAMS Abacus Competition 2027 · போட்டி விவரங்கள்</h1>
-    <p>VATTAMS International Abacus Competition — R2</p>
-    <div className="info-card">
-      <h3>Eligibility · தகுதி</h3>
-      <p>இந்தியாவில் உள்ள மாணவர்கள் மட்டுமே பங்கேற்கலாம். Guardian consent மற்றும் Admin eligibility approval கட்டாயம்.</p>
-    </div>
-    <div className="info-card">
-      <h3>Competition batches · போட்டி நேரங்கள்</h3>
-      <p>Batch 1 · 10:30 AM · Batch 2 · 12:30 PM · Batch 3 · 3:30 PM</p>
-      <p>Batch 4 · 4:30 PM · Batch 5 · 5:30 PM · Batch 6 · 6:30 PM (IST)</p>
-      <p className="form-note">உங்கள் batch, pre-booking payment verification-க்கு பிறகு ஒதுக்கப்படும்.</p>
-    </div>
-    <div className="info-card">
-      <h3>Competition fee · போட்டிக் கட்டணம்</h3>
-      <p>மொத்தம் ₹1,198 — முன்பதிவு ₹399 + மீதித் தொகை ₹799.</p>
-      <p>கட்டணத்தை Guardian மட்டுமே செலுத்த வேண்டும். ₹799 balance, eligibility approval மற்றும் ₹399 verification முடிந்த பிறகே திறக்கப்படும்.</p>
-    </div>
+  const batches = [
+    { number: "01", time: "10:30 AM" },
+    { number: "02", time: "12:30 PM" },
+    { number: "03", time: "03:30 PM" },
+    { number: "04", time: "04:30 PM" },
+    { number: "05", time: "05:30 PM" },
+    { number: "06", time: "06:30 PM" },
+  ];
+  return <div className="panel competition-page">
+    <header className="competition-hero">
+      <p className="eyebrow">VATTAMS INTERNATIONAL · R2 CHAMPIONSHIP</p>
+      <h1>Competition details &amp; schedule</h1>
+      <p className="competition-lead">2027 Online Soroban Championship</p>
+      <div className="competition-date-strip">
+        <span><small>CHAMPIONSHIP DATE</small><strong>14 February 2027</strong></span>
+        <span><small>TIME ZONE</small><strong>Indian Standard Time (IST)</strong></span>
+        <span><small>FORMAT</small><strong>Online · India only</strong></span>
+      </div>
+    </header>
+    <section className="competition-section" aria-labelledby="eligibility-title">
+      <div className="competition-section-heading"><span>01</span><div><p className="eyebrow">PARTICIPATION</p><h2 id="eligibility-title">Eligibility &amp; verification</h2></div></div>
+      <div className="competition-facts">
+        <article><h3>Who can participate?</h3><p>Students in India who meet the approved competition eligibility requirements.</p></article>
+        <article><h3>Guardian consent</h3><p>A guardian must complete the consent process and manage registration payments.</p></article>
+        <article><h3>Admin approval</h3><p>Eligibility is reviewed by the competition team. Only approved registrations receive exam access.</p></article>
+      </div>
+    </section>
+    <section className="competition-section" aria-labelledby="batch-title">
+      <div className="competition-section-heading"><span>02</span><div><p className="eyebrow">14 FEBRUARY 2027 · IST</p><h2 id="batch-title">Competition batch schedule</h2></div></div>
+      <p className="competition-section-intro">Your assigned batch and start time will appear in your verified participant account.</p>
+      <div className="batch-grid">{batches.map(batch => <article className="batch-card" key={batch.number}><small>BATCH {batch.number}</small><strong>{batch.time}</strong><span>14 Feb 2027 · IST</span></article>)}</div>
+      <p className="competition-note">Batch allocation is performed after the required pre-booking payment verification and registration checks. Please follow the batch shown in your account.</p>
+    </section>
+    <section className="competition-section" aria-labelledby="fee-title">
+      <div className="competition-section-heading"><span>03</span><div><p className="eyebrow">REGISTRATION PAYMENT</p><h2 id="fee-title">Competition fee</h2></div></div>
+      <div className="competition-fee-card">
+        <div><small>TOTAL COMPETITION FEE</small><strong>₹1,198</strong><span>₹399 pre-booking + ₹799 balance</span></div>
+        <ul><li><b>₹399</b> · Pre-booking payment submitted by guardian.</li><li><b>₹799</b> · Balance payment becomes available after pre-booking verification and eligibility approval.</li></ul>
+      </div>
+      <p className="competition-note">Submitting a payment reference does not mean the payment is verified. Admin verification is required. The guardian is responsible for payments.</p>
+    </section>
+    <section className="competition-section competition-integrity">
+      <p className="eyebrow">FAIR PLAY · SECURE EXAM</p>
+      <h2>One verified competition journey</h2>
+      <p>Exam access is controlled by the competition server using the participant's approved registration and assigned schedule. Official questions and answer keys are not published on this information page. Results are released only after moderation and approval.</p>
+    </section>
   </div>;
 }
 
