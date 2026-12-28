@@ -14,7 +14,7 @@ const addCheck = (label, passed, detail) => {
 
 let mock, keys, official, pools, blueprint;
 try {
-  mock = read("questions.objective.source-with-answers.json");
+  mock = read("questions.objective.public.json");
   keys = read("answer-key.objective.private.json");
   official = read("official.objective.json");
   pools = read("age-pools.json");
@@ -68,9 +68,12 @@ for (const band of bands) {
     "must explicitly select 30 questions from the mixed pool");
 }
 
-blockers.push("Dedicated backend: reconcile Abacus migrations and verify live registration, guardian, exam and admin Edge Functions.");
-blockers.push("Content confidentiality: replace any official draft previously tracked in public Git and confirm independent review.");
+const courseId = process.argv.includes("--course-id") ? process.argv[process.argv.indexOf("--course-id") + 1] : "";
+addCheck("Real course ID supplied", typeof courseId === "string" && courseId.trim().length > 0,
+  "pass --course-id with the actual approved catalogue ID; do not invent one");
+blockers.push("Catalogue verification: local preflight cannot confirm the course ID exists in Firestore; verify it through the approved catalogue workflow.");
 blockers.push("Private runtime publication: verify the existing Supabase Storage registry and both private bundles through the approved release workflow.");
+blockers.push("Eligibility sync: verify current competition_access_cache rows and enrolment-sync freshness.");
 blockers.push("Operational launch: event rules/windows, registration, result handling, certificate verification, privacy and support procedures require release sign-off.");
 blockers.push("Execution evidence: run browser/E2E and security-boundary tests, then verify the deployed URL and runtime logs.");
 
@@ -79,6 +82,7 @@ for (const check of checks) console.log(`${check.passed ? "PASS" : "BLOCK"} | ${
 console.log("");
 console.log(`Automated checks passed: ${checks.filter((c) => c.passed).length}/${checks.length}`);
 console.log("External production gates: " + blockers.length);
+console.log("This script is read-only. It does not upload, deploy, change Firestore, or publish official content.");
 console.error("RELEASE STATUS: BLOCKED");
 for (const blocker of blockers) console.error(" - " + blocker);
 process.exitCode = 1;
