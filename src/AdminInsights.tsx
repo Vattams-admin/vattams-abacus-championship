@@ -37,7 +37,7 @@ export function AdminInsights(){
   setSaving(false);
  }
  return <section className="admin-insights auth-form">
-  <div className="admin-insights-head"><div><p className="eyebrow">MANAGEMENT INTELLIGENCE</p><h3>Visitor & Business Analytics</h3><p className="form-note">Last 30 days · Admin-only reporting</p></div><button type="button" className="secondary" onClick={()=>void load()} disabled={loading}>Refresh</button></div>
+  <div className="admin-insights-head"><div><p className="eyebrow">MANAGEMENT INTELLIGENCE</p><h3>Visitor & Business Analytics</h3><p className="form-note">Visitors: last 30 days · Finance: all recorded transactions</p></div><button type="button" className="secondary" onClick={()=>void load()} disabled={loading}>Refresh</button></div>
   {loading&&!data?<p>Loading secure analytics…</p>:null}
   {error&&<p role="alert" className="form-error">{error}</p>}
   {data&&<>
