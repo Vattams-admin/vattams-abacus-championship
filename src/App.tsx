@@ -445,6 +445,7 @@ function RegisterInfo() {
           </section>
         ) : (
           <form className="auth-form" onSubmit={confirmConsent}>
+            <p className="form-note">{t("guardianAccountInstructions")}</p>
             <label htmlFor="consent-intent-id">{t("requestRef")}</label>
             <input id="consent-intent-id" required value={intentId} onChange={e => setIntentId(e.target.value)} placeholder={t("pasteUuid")} />
             <label htmlFor="guardian-student-name">{t("participantNameLabel")}</label>
