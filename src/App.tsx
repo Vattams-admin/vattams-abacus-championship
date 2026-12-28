@@ -231,6 +231,7 @@ function RegisterInfo() {
   const [intentId, setIntentId] = useState("");
   const [guardianToken, setGuardianToken] = useState("");
   const [guardianLink, setGuardianLink] = useState("");
+  const [guardianCompleted, setGuardianCompleted] = useState(false);
   const [consentVersion, setConsentVersion] = useState("");
   const [consentAccepted, setConsentAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -379,7 +380,7 @@ function RegisterInfo() {
     try {
       const { data, error: invokeError } = await supabase.functions.invoke("abacus-guardian-consent", {
         body: {
-          ...(guardianToken ? { token: guardianToken } : { intent_id: intentId.trim() }),
+          token: guardianToken,
           consent_accepted: consentAccepted,
           student_display_name: displayName.trim(),
           date_of_birth: dob
@@ -391,6 +392,7 @@ function RegisterInfo() {
         setMessage(t("consentRecorded"));
         setPaymentRegistrationId(data.registration_id);
         if (guardianToken) {
+          setGuardianCompleted(true);
           setGuardianToken("");
           window.history.replaceState({}, "", window.location.pathname);
         }
@@ -449,6 +451,8 @@ function RegisterInfo() {
         <div className="consent-summary"><strong>{t("consentSummary")}</strong><p>{t("consentSummaryText")}</p></div>
         <button className="primary" type="submit" disabled={busy || !consentAccepted}>{busy ? t("confirmingConsent") : "Confirm guardian consent"}</button>
       </form>
+    ) : guardianCompleted ? (
+      <section className="notice"><strong>Guardian consent completed successfully.</strong><p>பாதுகாவலர் ஒப்புதல் பதிவு செய்யப்பட்டது. பதிவு தகுதி சரிபார்ப்புக்காக அனுப்பப்பட்டுள்ளது.</p><p>Participant account-ல் உள்நுழைந்து அடுத்த கட்டத்தைத் தொடரலாம்.</p></section>
     ) : !leadCaptured ? (
       <form className="auth-form" onSubmit={submitLead}>
         <h3>{t("step1")}</h3>
@@ -505,19 +509,11 @@ function RegisterInfo() {
             {guardianLink && <><a className="primary" href={"https://wa.me/?text=" + encodeURIComponent("VATTAMS Abacus Championship – Guardian consent link: " + guardianLink)} target="_blank" rel="noopener noreferrer">Send guardian link on WhatsApp</a><p className="form-note">இந்த இணைப்பு ஒருமுறை மட்டுமே பயன்படுத்த முடியும்; request expiry வரை செல்லுபடியாகும்.</p></> }
           </section>
         ) : (
-          <form className="auth-form" onSubmit={confirmConsent}>
-            <p className="form-note">Guardian private link consent.</p>
-            <label htmlFor="consent-intent-id">{t("requestRef")}</label>
-            <input id="consent-intent-id" required value={intentId} onChange={e => setIntentId(e.target.value)} placeholder={t("pasteUuid")} />
-            <label htmlFor="guardian-student-name">{t("participantNameLabel")}</label>
-            <input id="guardian-student-name" required minLength={2} maxLength={120} value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder={t("entryName")} />
-            <label htmlFor="guardian-student-dob">{t("dob")}</label>
-            <input id="guardian-student-dob" type="date" required value={dob} onChange={e => setDob(e.target.value)} />
-            <label className="consent-check"><input type="checkbox" checked={consentAccepted} onChange={e => setConsentAccepted(e.target.checked)} required /> {t("guardianDeclaration")}</label>
-            <button className="primary" type="submit" disabled={busy || !consentAccepted}>{busy ? t("confirmingConsent") : t("confirmConsent")}</button>
-            <div className="consent-summary"><strong>{t("consentSummary")}</strong><p>{t("consentSummaryText")}</p><small>{t("consentVersion")}: {consentVersion || t("serverVersion")}</small></div><p className="form-note">{t("guardianEmailMatch")}</p>
-          </form>
-        )}
+          <section className="notice">
+            <strong>Guardian consent requires the private WhatsApp link.</strong>
+            <p>பாதுகாவலருக்கு அனுப்பப்பட்ட தனிப்பட்ட இணைப்பைத் திறந்து அங்கேயே ஒப்புதல் அளிக்க வேண்டும். UUID அல்லது account login தேவையில்லை.</p>
+          </section>
+        )}}
       </>
     )}
     {message && <p role="status" className="form-success">{message}{intentId && mode === "student" ? <><br /><strong>{t("requestReference")}:</strong> <code>{intentId}</code><br /><strong>{t("consentVersionLabel")}:</strong> {consentVersion}</> : null}</p>}
