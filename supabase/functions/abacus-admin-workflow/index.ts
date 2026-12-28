@@ -201,8 +201,9 @@ Deno.serve(async req => {
     if (role !== "super_admin") return reply({ error: "Only super admin can update account contact details" }, 403, origin);
     const targetUserId = typeof body.target_user_id === "string" ? body.target_user_id : "";
     const phone = normalizeWhatsapp(body.whatsapp_phone);
-    if (!targetUserId || !phone) return reply({ error: "Enter a valid WhatsApp number with country code" }, 400, origin);
-    const { data, error } = await admin.schema("abacus").from("login_accounts").update({ whatsapp_phone: phone }).eq("user_id", targetUserId).select("username,whatsapp_phone").maybeSingle();
+    const displayName = typeof body.display_name === "string" ? body.display_name.trim().replace(/\\s+/g, " ") : "";
+    if (!targetUserId || !phone || displayName.length < 2 || displayName.length > 100) return reply({ error: "Enter a valid name and WhatsApp number" }, 400, origin);
+    const { data, error } = await admin.schema("abacus").from("login_accounts").update({ whatsapp_phone: phone, display_name: displayName }).eq("user_id", targetUserId).select("username,display_name,whatsapp_phone").maybeSingle();
     if (error || !data) return reply({ error: "Could not update account WhatsApp number" }, 422, origin);
     return reply({ ok: true, result: data }, 200, origin);
   }
