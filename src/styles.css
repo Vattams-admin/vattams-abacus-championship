@@ -331,3 +331,30 @@ img, video, canvas, svg { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Personal learning dashboard */
+.learning-dashboard{margin:18px 0 22px;padding:clamp(15px,3vw,22px);border:1px solid #d7b66c55;border-radius:18px;background:radial-gradient(circle at 92% 0%,#d7b66c12,transparent 34%),linear-gradient(145deg,#172943aa,#0b1525aa)}
+.learning-dashboard-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.learning-dashboard-head h3{margin:5px 0;color:#f5f6fa;font:750 clamp(19px,3vw,25px) Manrope}
+.learning-dashboard-head p:not(.eyebrow){margin:0;color:#aebbd0;font-size:11px;line-height:1.6}
+.learning-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:17px 0}
+.learning-stats article{min-width:0;padding:13px;border:1px solid #ffffff1b;border-radius:12px;background:#ffffff07}
+.learning-stats small{display:block;color:#aebbd0;font-size:10px;line-height:1.4}
+.learning-stats strong{display:block;margin-top:7px;color:#f2d58f;font:800 clamp(18px,3vw,25px) Manrope;overflow-wrap:anywhere}
+.learning-badges,.learning-history{margin-top:18px}
+.learning-badges h4,.learning-history h4{margin:0 0 11px;color:#f1d48e;font:700 14px Manrope}
+.learning-badge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.learning-badge-grid article{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;padding:11px;border:1px solid #ffffff1a;border-radius:11px;background:#ffffff05;opacity:.7}
+.learning-badge-grid article.earned{border-color:#d7b66c66;background:#d7b66c12;opacity:1}
+.learning-badge-grid article>span{color:#d7b66c;font-size:22px}
+.learning-badge-grid article strong,.learning-badge-grid article small{display:block}
+.learning-badge-grid article strong{color:#f2f4f8;font-size:11px}
+.learning-badge-grid article small{margin-top:3px;color:#aebbd0;font-size:9px;line-height:1.4}
+.learning-badge-grid article>b{color:#d7b66c;font-size:9px}
+.learning-history>article{display:grid;grid-template-columns:82px minmax(40px,1fr) auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #ffffff14}
+.learning-history>article span{color:#b8c5d6;font-size:10px}
+.learning-history>article strong{color:#f2d58f;font-size:10px;font-variant-numeric:tabular-nums}
+.learning-progress-track{height:7px;overflow:hidden;border-radius:8px;background:#ffffff16}
+.learning-progress-track i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#b88a3e,#f2d58f)}
+@media(max-width:600px){.learning-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.learning-badge-grid{grid-template-columns:1fr}.learning-badge-grid article{grid-template-columns:26px 1fr auto}.learning-dashboard-head{align-items:center}}
