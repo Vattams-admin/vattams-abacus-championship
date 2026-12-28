@@ -58,17 +58,17 @@ Deno.serve(async req => {
     return reply({ error: "Competition payment amounts are not configured correctly." }, 503, origin);
   }
   if (stage === "prebooking" && (!competition.prebooking_payment_opens_at || Date.now() < Date.parse(competition.prebooking_payment_opens_at))) {
-    return reply({ error: "₹400 pre-booking payment opens on 29 December 2026 at 12:00 AM IST. Complete the remaining registration steps now." }, 423, origin);
+    return reply({ error: "₹399 pre-booking payment opens on 29 December 2026 at 12:00 AM IST. Complete the remaining registration steps now." }, 423, origin);
   }
   if (stage === "balance") {
     if (registration.eligibility_status !== "approved" || registration.registration_status !== "confirmed") {
-      return reply({ error: "The ₹499 balance payment becomes available after registration eligibility is approved." }, 423, origin);
+      return reply({ error: "The ₹799 balance payment becomes available after registration eligibility is approved." }, 423, origin);
     }
     const { data: prebooking, error: prebookingError } = await admin.schema("abacus").from("registration_payments")
       .select("id,status").eq("registration_id", registrationId).eq("payment_stage", "prebooking").maybeSingle();
     if (prebookingError) return reply({ error: "Unable to verify the pre-booking payment status." }, 503, origin);
     if (!prebooking || prebooking.status !== "verified") {
-      return reply({ error: "The ₹400 pre-booking payment must be verified before paying the balance." }, 423, origin);
+      return reply({ error: "The ₹399 pre-booking payment must be verified before paying the balance." }, 423, origin);
     }
   }
   if (user.id !== registration.student_user_id && user.id !== registration.guardian_user_id) return reply({ error: "You are not linked to this registration." }, 403, origin);
