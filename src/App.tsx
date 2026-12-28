@@ -829,6 +829,14 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
             <p className="form-note">{L.guardianNote}</p>
             {guardianPracticeSummaries.map(student => <article className="info-card" key={student.registration_id}>
               <span className="card-number">{student.public_registration_id}</span><h3>{student.student_name}</h3>
+              <section className="practice-calendar">
+                <h4>{weeklyReportLabels[language].title}</h4>
+                {(() => { const report=getWeeklyPracticeSummary(student.recent); const labels=weeklyReportLabels[language]; return <div className="learning-stats">
+                  <article><small>{labels.thisWeek} · {labels.practices}</small><strong>{report.currentCount}</strong><small>{labels.average}: {report.currentAverage===null?"—":report.currentAverage+"%"}</small></article>
+                  <article><small>{labels.lastWeek} · {labels.practices}</small><strong>{report.previousCount}</strong><small>{labels.average}: {report.previousAverage===null?"—":report.previousAverage+"%"}</small></article>
+                  <article><small>{labels.change}</small><strong>{report.change===null?"—":(report.change>0?"+":"")+report.change+"%"}</strong><small>{report.change===null?labels.notEnough:report.change>=5?labels.improved:report.change<=-5?labels.declined:labels.steady}</small></article>
+                </div>; })()}
+              </section>
               <div className="learning-stats">
                 <article><small>{L.completed}</small><strong>{student.completed_practices}</strong></article>
                 <article><small>{L.days}</small><strong>{student.practice_days}</strong></article>
@@ -1897,6 +1905,24 @@ function getPracticeStreak(records: Array<{date:string}>) {
  while(dates.has(cursor.toISOString().slice(0,10))){streak++;cursor=new Date(cursor.getTime()-86400000);}
  const activeDays = Array.from({length:30},(_,index)=>new Date(today.getTime()-index*86400000).toISOString().slice(0,10)).filter(date=>dates.has(date)).length;
  return {streak,activeDays};
+}
+
+const weeklyReportLabels: Record<Language,{title:string;thisWeek:string;lastWeek:string;practices:string;average:string;change:string;notEnough:string;improved:string;declined:string;steady:string}> = {
+ en:{title:"Weekly progress report",thisWeek:"Last 7 days",lastWeek:"Previous 7 days",practices:"Practices",average:"Average",change:"Weekly change",notEnough:"Complete more practices to compare two weeks.",improved:"Improved",declined:"Needs attention",steady:"Steady"},
+ ta:{title:"வாராந்திர முன்னேற்ற அறிக்கை",thisWeek:"கடந்த 7 நாட்கள்",lastWeek:"அதற்கு முந்தைய 7 நாட்கள்",practices:"பயிற்சிகள்",average:"சராசரி",change:"வார மாற்றம்",notEnough:"இரண்டு வாரங்களை ஒப்பிட மேலும் பயிற்சிகளை முடிக்கவும்.",improved:"முன்னேற்றம்",declined:"கவனம் தேவை",steady:"நிலையான முன்னேற்றம்"},
+ hi:{title:"साप्ताहिक प्रगति रिपोर्ट",thisWeek:"पिछले 7 दिन",lastWeek:"उससे पहले के 7 दिन",practices:"अभ्यास",average:"औसत",change:"साप्ताहिक बदलाव",notEnough:"दो सप्ताह की तुलना के लिए और अभ्यास पूरे करें.",improved:"सुधार",declined:"ध्यान आवश्यक",steady:"स्थिर"},
+ te:{title:"వారపు పురోగతి నివేదిక",thisWeek:"గత 7 రోజులు",lastWeek:"అంతకుముందు 7 రోజులు",practices:"అభ్యాసాలు",average:"సగటు",change:"వారపు మార్పు",notEnough:"రెండు వారాలను పోల్చడానికి మరిన్ని అభ్యాసాలు పూర్తి చేయండి.",improved:"మెరుగుదల",declined:"శ్రద్ధ అవసరం",steady:"స్థిరంగా ఉంది"},
+ kn:{title:"ವಾರದ ಪ್ರಗತಿ ವರದಿ",thisWeek:"ಕಳೆದ 7 ದಿನಗಳು",lastWeek:"ಅದಕ್ಕೂ ಹಿಂದಿನ 7 ದಿನಗಳು",practices:"ಅಭ್ಯಾಸಗಳು",average:"ಸರಾಸರಿ",change:"ವಾರದ ಬದಲಾವಣೆ",notEnough:"ಎರಡು ವಾರಗಳನ್ನು ಹೋಲಿಸಲು ಇನ್ನಷ್ಟು ಅಭ್ಯಾಸಗಳನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ.",improved:"ಸುಧಾರಣೆ",declined:"ಗಮನ ಅಗತ್ಯ",steady:"ಸ್ಥಿರವಾಗಿದೆ"},
+ ml:{title:"പ്രതിവാര പുരോഗതി റിപ്പോർട്ട്",thisWeek:"കഴിഞ്ഞ 7 ദിവസം",lastWeek:"അതിന് മുമ്പുള്ള 7 ദിവസം",practices:"പരിശീലനങ്ങൾ",average:"ശരാശരി",change:"ആഴ്ചയിലെ മാറ്റം",notEnough:"രണ്ട് ആഴ്ചകൾ താരതമ്യം ചെയ്യാൻ കൂടുതൽ പരിശീലനങ്ങൾ പൂർത്തിയാക്കുക.",improved:"മെച്ചപ്പെട്ടു",declined:"ശ്രദ്ധ ആവശ്യമാണ്",steady:"സ്ഥിരം"}
+};
+function getWeeklyPracticeSummary(records: Array<{date:string;percent:number}>) {
+ const today = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const end = new Date(today+"T00:00:00Z").getTime();
+ const recent = records.filter(item=>{const d=Date.parse(item.date+"T00:00:00Z");return d>=end-6*86400000&&d<=end;});
+ const previous = records.filter(item=>{const d=Date.parse(item.date+"T00:00:00Z");return d>=end-13*86400000&&d<=end-7*86400000;});
+ const avg=(items:typeof records)=>items.length?Math.round(items.reduce((sum,item)=>sum+Number(item.percent||0),0)/items.length):null;
+ const currentAverage=avg(recent), previousAverage=avg(previous);
+ return {currentCount:recent.length,previousCount:previous.length,currentAverage,previousAverage,change:currentAverage!==null&&previousAverage!==null?currentAverage-previousAverage:null};
 }
 
 function getPracticePerformanceInsight(records: Array<{percent:number}>, language: Language): string {
