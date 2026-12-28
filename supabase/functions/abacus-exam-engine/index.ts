@@ -32,7 +32,9 @@ Deno.serve(async (req: Request) => {
   if (action === "list_my_competitions") {
     rpcName = "participant_list_my_competitions";
     rpcArgs = { p_user_id: userId };
-  } else if (action === "get_practice_progress") {\n    rpcName = "participant_practice_progress"; rpcArgs = { p_user_id: userId };\n  } else if (action === "start_or_resume") {
+  } else if (action === "get_practice_progress") {
+    rpcName = "participant_practice_progress"; rpcArgs = { p_user_id: userId };
+  } else if (action === "start_or_resume") {
     if (typeof body.competition_id !== "string") return reply({ error: "Competition ID is required" }, 400, origin);
     rpcName = "exam_start_or_resume"; rpcArgs = { p_user_id: userId, p_competition_id: body.competition_id };
   } else if (action === "save_response") {
