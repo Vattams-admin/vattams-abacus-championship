@@ -366,3 +366,8 @@ img, video, canvas, svg { max-width: 100%; }
 .practice-day{display:grid;place-items:center;aspect-ratio:1;min-width:0;border:1px solid #ffffff20;border-radius:6px;background:#ffffff08;color:#8794a8;font-size:11px}
 .practice-day.completed{border-color:#d7b66c88;background:#d7b66c24;color:#f5d991;font-weight:800}
 @media(max-width:420px){.practice-calendar-grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.practice-day{font-size:9px;border-radius:4px}}
+
+.practice-streak-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.practice-streak-stats>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border:1px solid #ffffff18;border-radius:9px;background:#ffffff08}
+.practice-streak-stats small{color:#aebbd0;font-size:10px;line-height:1.4}
+.practice-streak-stats strong{color:#f2d58f;font:800 18px Manrope;font-variant-numeric:tabular-nums}
