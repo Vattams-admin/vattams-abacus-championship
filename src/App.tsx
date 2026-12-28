@@ -281,7 +281,8 @@ function AccountAccess() {
         <button className="primary" type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
         <p className="form-note">Accounts are created and issued directly by the competition admin. Public sign-up is disabled.</p>
       </form>}
-    {message && <p role="status" className="form-success">{message}</p>}
+    {whatsappLink && <p className="form-success"><a href={whatsappLink} target="_blank" rel="noreferrer">Send approved credentials on WhatsApp →</a></p>}
+    {message && <p role="status" className="form-success">{message}</p>
     {error && <p role="alert" className="form-error">{error}</p>}
   </div>;
 }
@@ -318,6 +319,13 @@ function AdminConsole() {
   const [bootstrapSecret, setBootstrapSecret] = useState("");
   const [bootstrapUsername, setBootstrapUsername] = useState("admin");
   const [bootstrapPassword, setBootstrapPassword] = useState("");
+  const [creatorPassword, setCreatorPassword] = useState("");
+  const [pendingUsername, setPendingUsername] = useState("");
+  const [pendingType, setPendingType] = useState("participant");
+  const [pendingPhone, setPendingPhone] = useState("");
+  const [pendingAccounts, setPendingAccounts] = useState<Array<{id:string;username:string;account_type:string;whatsapp_phone:string}>>([]);
+  const [whatsappLink, setWhatsappLink] = useState("");
+
 
   useEffect(() => {
     if (!supabase) { setAuthReady(true); return; }
@@ -406,6 +414,36 @@ function AdminConsole() {
     else setMessage(JSON.stringify(data));
   }
 
+
+  async function loadPendingAccounts() {
+    if (!supabase) return;
+    const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "list_pending_accounts" } });
+    if (invokeError) setError(invokeError.message);
+    else setPendingAccounts(Array.isArray(data?.result) ? data.result : []);
+  }
+  async function createKarthika(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await callAdmin("create_account_creator", { username: "karthika", password: creatorPassword });
+    setCreatorPassword("");
+  }
+  async function submitPendingAccount(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await callAdmin("create_pending_account", { username: pendingUsername.trim().toLowerCase(), account_type: pendingType, whatsapp_phone: pendingPhone });
+    setPendingUsername(""); setPendingPhone("");
+  }
+  async function approvePending(id: string) {
+    if (!supabase) return;
+    setBusy(true); setError(""); setMessage(""); setWhatsappLink("");
+    const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "approve_pending_account", pending_id: id } });
+    setBusy(false);
+    if (invokeError) setError(invokeError.message);
+    else { setMessage(data?.result?.message ?? "Account approved."); setWhatsappLink(data?.result?.whatsapp_link ?? ""); await loadPendingAccounts(); }
+  }
+  async function rejectPending(id: string) {
+    await callAdmin("reject_pending_account", { pending_id: id });
+    await loadPendingAccounts();
+  }
+
   const toIso = (value: string) => value ? new Date(value).toISOString() : null;
 
   async function saveConfiguration(event: React.FormEvent<HTMLFormElement>) {
@@ -470,7 +508,38 @@ function AdminConsole() {
       </> : <>
       <p>Signed in as <strong>{signedInEmail}</strong> · <strong>{staffRole.replaceAll("_", " ")}</strong></p>
       <button className="secondary" type="button" onClick={staffSignOut}>Sign out</button>
+
+      {staffRole === "account_creator" && <form className="auth-form" onSubmit={submitPendingAccount}>
+        <h3>Create Staff / Participant request</h3>
+        <label htmlFor="pending-username">Username</label>
+        <input id="pending-username" required minLength={3} maxLength={32} pattern="[a-zA-Z0-9][a-zA-Z0-9._-]{2,31}" value={pendingUsername} onChange={e => setPendingUsername(e.target.value.toLowerCase())} />
+        <label htmlFor="pending-type">Account type</label>
+        <select id="pending-type" value={pendingType} onChange={e => setPendingType(e.target.value)}><option value="participant">Participant</option><option value="staff">Staff</option></select>
+        <label htmlFor="pending-phone">Recipient WhatsApp number (+91)</label>
+        <input id="pending-phone" required value={pendingPhone} onChange={e => setPendingPhone(e.target.value)} placeholder="+91 9XXXXXXXXX" />
+        <button className="primary" type="submit" disabled={busy}>{busy ? "Submitting…" : "Submit for Admin approval"}</button>
+        <p className="form-note">No login access or password is issued until the main Admin approves.</p>
+      </form>}
       {staffRole === "super_admin" && <>
+      <form className="auth-form" onSubmit={createKarthika}>
+        <h3>Create Karthika · Account Creator</h3>
+        <label htmlFor="karthika-username">Username</label><input id="karthika-username" value="karthika" readOnly />
+        <label htmlFor="karthika-password">Temporary password (12+ characters)</label>
+        <input id="karthika-password" type="password" minLength={12} required value={creatorPassword} onChange={e => setCreatorPassword(e.target.value)} />
+        <button className="primary" type="submit" disabled={busy}>{busy ? "Creating…" : "Create Karthika account"}</button>
+        <p className="form-note">Only Staff and Participant account requests. No approval, configuration, or answer-key permissions.</p>
+      </form>
+      <section className="auth-form">
+        <h3>Pending account approvals</h3>
+        <button className="secondary" type="button" onClick={loadPendingAccounts}>Refresh pending list</button>
+        {pendingAccounts.map(item => <article className="info-card" key={item.id}>
+          <strong>{item.username}</strong><p>{item.account_type} · WhatsApp {item.whatsapp_phone}</p>
+          <button className="primary" type="button" disabled={busy} onClick={() => approvePending(item.id)}>Approve & generate credentials</button>
+          <button className="secondary" type="button" disabled={busy} onClick={() => rejectPending(item.id)}>Reject</button>
+        </article>)}
+        {whatsappLink && <p><a href={whatsappLink} target="_blank" rel="noreferrer">Open WhatsApp credential message →</a></p>}
+      </section>
+
       <form className="auth-form" onSubmit={async e => {
         e.preventDefault();
         await callAdmin("create_account", { username: newUsername.trim().toLowerCase(), password: newPassword, account_type: newAccountType, contact_email: newContactEmail.trim().toLowerCase() });
