@@ -1,122 +1,101 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = (origin: string) => ({
-  "Access-Control-Allow-Origin": origin,
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Vary": "Origin",
-});
+const allowedOrigins = (Deno.env.get("ABACUS_ALLOWED_ORIGINS") ?? "https://vattams-abacus-championship.pages.dev").split(",").map(v => v.trim()).filter(Boolean);
+const cors = (origin: string) => ({ "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" });
+const reply = (body: unknown, status: number, origin: string) => new Response(JSON.stringify(body), { status, headers: { ...cors(origin), "Content-Type": "application/json", "Cache-Control": "no-store" } });
+const emailFor = (username: string) => username.toLowerCase() + "@accounts.abacus.invalid";
+const validUsername = (v: unknown): v is string => typeof v === "string" && /^[a-z0-9][a-z0-9._-]{2,31}$/.test(v);
 
-const allowedOrigins = (Deno.env.get("ABACUS_ALLOWED_ORIGINS") ?? "https://vattams-abacus-championship.pages.dev")
-  .split(",").map((value) => value.trim()).filter(Boolean);
-
-function json(body: unknown, status: number, origin: string) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...corsHeaders(origin), "Content-Type": "application/json", "Cache-Control": "no-store" },
-  });
-}
-
-Deno.serve(async (req: Request) => {
+Deno.serve(async req => {
   const origin = req.headers.get("origin") ?? "";
-  if (req.method === "OPTIONS") {
-    if (!allowedOrigins.includes(origin)) return new Response("Origin not allowed", { status: 403 });
-    return new Response("ok", { headers: corsHeaders(origin) });
+  if (req.method === "OPTIONS") return allowedOrigins.includes(origin) ? new Response("ok", { headers: cors(origin) }) : new Response("Origin not allowed", { status: 403 });
+  if (req.method !== "POST" || !allowedOrigins.includes(origin)) return reply({ error: "Origin or method not allowed" }, 403, allowedOrigins[0] ?? "null");
+
+  const url = Deno.env.get("SUPABASE_URL"), anon = Deno.env.get("SUPABASE_ANON_KEY"), service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !anon || !service) return reply({ error: "Server configuration unavailable" }, 500, origin);
+  const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+  let body: Record<string, unknown>;
+  try { body = await req.json(); } catch { return reply({ error: "Invalid JSON" }, 400, origin); }
+
+  // One-time first-admin bootstrap. This is only open while the project has no Auth users.
+  if (body.action === "bootstrap_admin") {
+    const expected = Deno.env.get("ABACUS_BOOTSTRAP_SECRET");
+    const supplied = typeof body.bootstrap_secret === "string" ? body.bootstrap_secret : "";
+    if (!expected || supplied.length < 24 || supplied !== expected) return reply({ error: "Invalid bootstrap secret" }, 403, origin);
+    const { data: existing } = await admin.auth.admin.listUsers({ page: 1, perPage: 1 });
+    if ((existing?.users?.length ?? 0) > 0) return reply({ error: "Initial setup is already closed. Ask an existing super admin to create accounts." }, 409, origin);
+    const username = typeof body.username === "string" ? body.username.toLowerCase() : "";
+    const password = typeof body.password === "string" ? body.password : "";
+    if (!validUsername(username) || password.length < 12) return reply({ error: "Username must be 3–32 characters; password must be at least 12 characters." }, 400, origin);
+    const { data, error } = await admin.auth.admin.createUser({ email: emailFor(username), password, email_confirm: true, user_metadata: { username, account_type: "super_admin" } });
+    if (error || !data.user) return reply({ error: error?.message ?? "Admin creation failed" }, 422, origin);
+    const { error: mapError } = await admin.schema("abacus").from("login_accounts").insert({ user_id: data.user.id, username, account_type: "super_admin", is_active: true });
+    const { error: roleError } = await admin.schema("abacus").from("staff_roles").insert({ user_id: data.user.id, role: "super_admin" });
+    if (mapError || roleError) {
+      await admin.auth.admin.deleteUser(data.user.id);
+      return reply({ error: "Could not complete secure admin setup. No account was retained." }, 500, origin);
+    }
+    return reply({ ok: true, message: "Initial super admin created. Store the credentials securely; bootstrap is now permanently closed." }, 200, origin);
   }
-  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405, allowedOrigins[0] ?? "null");
-  if (!origin || !allowedOrigins.includes(origin)) return json({ error: "Origin not allowed" }, 403, "null");
 
   const authorization = req.headers.get("Authorization");
-  if (!authorization?.startsWith("Bearer ")) return json({ error: "Authentication required" }, 401, origin);
-
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!supabaseUrl || !anonKey || !serviceRoleKey) {
-    return json({ error: "Server configuration unavailable" }, 500, origin);
-  }
-
-  const userClient = createClient(supabaseUrl, anonKey, {
-    global: { headers: { Authorization: authorization } },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const serviceClient = createClient(supabaseUrl, serviceRoleKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-
+  if (!authorization?.startsWith("Bearer ")) return reply({ error: "Authentication required" }, 401, origin);
+  const userClient = createClient(url, anon, { global: { headers: { Authorization: authorization } }, auth: { persistSession: false, autoRefreshToken: false } });
   const { data: userData, error: userError } = await userClient.auth.getUser();
   const user = userData.user;
-  if (userError || !user || !user.email_confirmed_at) {
-    return json({ error: "A verified signed-in account is required" }, 401, origin);
-  }
-
-  // Authorization is read from the private staff_roles table, never user_metadata or request JSON.
-  const { data: role, error: roleError } = await serviceClient.rpc(
-    "abacus_get_active_staff_role",
-    { p_user_id: user.id },
-  );
-
-  if (roleError) return json({ error: "Unable to verify staff authorization" }, 500, origin);
-
-  let body: Record<string, unknown>;
-  try {
-    body = await req.json();
-  } catch {
-    return json({ error: "Invalid JSON body" }, 400, origin);
-  }
-
+  if (userError || !user || !user.email_confirmed_at) return reply({ error: "Valid signed-in account required" }, 401, origin);
+  const { data: account } = await admin.schema("abacus").from("login_accounts").select("username,account_type,is_active").eq("user_id", user.id).maybeSingle();
+  if (!account?.is_active) return reply({ error: "Account is inactive or not provisioned" }, 403, origin);
+  const { data: role, error: roleError } = await admin.rpc("abacus_get_active_staff_role", { p_user_id: user.id });
+  if (roleError) return reply({ error: "Unable to verify staff authorization" }, 500, origin);
   const action = body.action;
   if (action === "check_access") {
-    const allowedRoles = ["super_admin", "competition_admin", "reviewer"];
-    return json({ ok: true, authorized: Boolean(role && allowedRoles.includes(role)), role: role && allowedRoles.includes(role) ? role : null }, 200, origin);
+    const allowed = ["super_admin", "competition_admin", "reviewer"].includes(role);
+    return reply({ ok: true, authorized: Boolean(allowed), role: allowed ? role : null, username: account.username }, 200, origin);
   }
-  if (!role || !["super_admin", "competition_admin", "reviewer"].includes(role)) {
-    return json({ error: "Staff authorization required" }, 403, origin);
+  if (!role || !["super_admin", "competition_admin", "reviewer"].includes(role)) return reply({ error: "Staff authorization required" }, 403, origin);
+
+  if (action === "create_account") {
+    if (role !== "super_admin") return reply({ error: "Only super admin can create accounts" }, 403, origin);
+    const username = typeof body.username === "string" ? body.username.toLowerCase() : "";
+    const password = typeof body.password === "string" ? body.password : "";
+    const type = typeof body.account_type === "string" ? body.account_type : "";
+    const validTypes = ["competition_admin", "reviewer", "support", "staff", "student", "participant"];
+    if (!validUsername(username) || password.length < 12 || !validTypes.includes(type)) return reply({ error: "Invalid account details. Password must be at least 12 characters." }, 400, origin);
+    const { data: created, error: createError } = await admin.auth.admin.createUser({ email: emailFor(username), password, email_confirm: true, user_metadata: { username, account_type: type } });
+    if (createError || !created.user) return reply({ error: createError?.message ?? "Account creation failed" }, 422, origin);
+    const { error: mapError } = await admin.schema("abacus").from("login_accounts").insert({ user_id: created.user.id, username, account_type: type, created_by: user.id, is_active: true });
+    let roleInsertError: { message: string } | null = null;
+    if (["competition_admin", "reviewer", "support"].includes(type)) {
+      const { error } = await admin.schema("abacus").from("staff_roles").insert({ user_id: created.user.id, role: type, granted_by: user.id });
+      roleInsertError = error;
+    }
+    if (mapError || roleInsertError) { await admin.auth.admin.deleteUser(created.user.id); return reply({ error: "Account setup failed; the partial account was removed." }, 500, origin); }
+    return reply({ ok: true, result: { username, account_type: type } }, 200, origin);
+  }
+
+  if (action === "list_accounts") {
+    if (role !== "super_admin") return reply({ error: "Only super admin can view accounts" }, 403, origin);
+    const { data, error } = await admin.schema("abacus").from("login_accounts").select("username,account_type,created_at,is_active").order("created_at", { ascending: false }).limit(300);
+    if (error) return reply({ error: "Unable to list accounts" }, 500, origin);
+    return reply({ ok: true, result: data }, 200, origin);
   }
 
   if (action === "save_configuration") {
-    if (!["super_admin", "competition_admin"].includes(role)) {
-      return json({ error: "Competition administrator permission required" }, 403, origin);
-    }
-    const config = body.config;
-    const competitionId = body.competition_id ?? null;
-    if (!config || typeof config !== "object" || Array.isArray(config) ||
-        (competitionId !== null && typeof competitionId !== "string")) {
-      return json({ error: "Invalid competition configuration payload" }, 400, origin);
-    }
-    const { data, error } = await serviceClient.schema("abacus").rpc(
-      "admin_save_competition_configuration",
-      { p_competition_id: competitionId, p_actor_user_id: user.id, p_config: config },
-    );
-    if (error) return json({ error: error.message }, 422, origin);
-    return json({ ok: true, result: data }, 200, origin);
+    if (!["super_admin", "competition_admin"].includes(role)) return reply({ error: "Competition administrator permission required" }, 403, origin);
+    const config = body.config, competitionId = body.competition_id ?? null;
+    if (!config || typeof config !== "object" || Array.isArray(config) || (competitionId !== null && typeof competitionId !== "string")) return reply({ error: "Invalid competition configuration payload" }, 400, origin);
+    const { data, error } = await admin.schema("abacus").rpc("admin_save_competition_configuration", { p_competition_id: competitionId, p_actor_user_id: user.id, p_config: config });
+    if (error) return reply({ error: error.message }, 422, origin);
+    return reply({ ok: true, result: data }, 200, origin);
   }
-
   if (action === "review_registration") {
-    if (!["super_admin", "competition_admin", "reviewer"].includes(role)) {
-      return json({ error: "Eligibility reviewer permission required" }, 403, origin);
-    }
-    const registrationId = body.registration_id;
-    const decision = body.decision;
-    const note = body.note;
-    if (typeof registrationId !== "string" ||
-        !["approved", "rejected", "needs_information"].includes(String(decision)) ||
-        (note !== undefined && typeof note !== "string")) {
-      return json({ error: "Invalid eligibility review payload" }, 400, origin);
-    }
-    const { data, error } = await serviceClient.schema("abacus").rpc(
-      "admin_review_registration",
-      {
-        p_registration_id: registrationId,
-        p_actor_user_id: user.id,
-        p_decision: decision,
-        p_note: typeof note === "string" ? note.slice(0, 1000) : null,
-      },
-    );
-    if (error) return json({ error: error.message }, 422, origin);
-    return json({ ok: true, result: data }, 200, origin);
+    const id = body.registration_id, decision = body.decision, note = body.note;
+    if (typeof id !== "string" || !["approved", "rejected", "needs_information"].includes(String(decision)) || (note !== undefined && typeof note !== "string")) return reply({ error: "Invalid eligibility review payload" }, 400, origin);
+    const { data, error } = await admin.schema("abacus").rpc("admin_review_registration", { p_registration_id: id, p_actor_user_id: user.id, p_decision: decision, p_note: typeof note === "string" ? note.slice(0, 1000) : null });
+    if (error) return reply({ error: error.message }, 422, origin);
+    return reply({ ok: true, result: data }, 200, origin);
   }
-
-  return json({ error: "Unsupported action" }, 400, origin);
+  return reply({ error: "Unsupported action" }, 400, origin);
 });
