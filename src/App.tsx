@@ -528,7 +528,6 @@ type GuardianRegistration = {
 };
 
 function CompetitionInfo() {
-  const { t } = useLanguage();
   const batches = [
     { number: "01", time: "10:30 AM" },
     { number: "02", time: "12:30 PM" },
