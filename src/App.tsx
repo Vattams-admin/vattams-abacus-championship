@@ -838,6 +838,11 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
                   <article><small>{labels.change}</small><strong>{report.change===null?"—":(report.change>0?"+":"")+report.change+"%"}</strong><small>{report.change===null?labels.notEnough:report.change>=5?labels.improved:report.change<=-5?labels.declined:labels.steady}</small></article>
                 </div>; })()}
               </section>
+              <section className="practice-calendar">
+                <h4>{monthlyReportLabels[language].title}</h4>
+                <button className="secondary" type="button" onClick={() => downloadGuardianMonthlyPdf(student,language)}>{language==="ta"?"மாதாந்திர PDF பதிவிறக்கு":language==="hi"?"मासिक PDF डाउनलोड करें":language==="te"?"నెలవారీ PDF డౌన్‌లోడ్":language==="kn"?"ಮಾಸಿಕ PDF ಡೌನ್‌ಲೋಡ್":"Monthly PDF report"}</button>
+                {(() => {const report=getMonthlyPracticeSummary(student.recent),L=monthlyReportLabels[language];return <><p className="form-note">{L.range}</p><div className="learning-stats"><article><small>{L.practices}</small><strong>{report.count}</strong></article><article><small>{L.activeDays}</small><strong>{report.activeDays}/30</strong></article><article><small>{L.average}</small><strong>{report.average===null?"—":report.average+"%"}</strong></article><article><small>{L.best}</small><strong>{report.best===null?"—":report.best+"%"}</strong></article></div></>;})()}
+              </section>
               <div className="learning-stats">
                 <article><small>{L.completed}</small><strong>{student.completed_practices}</strong></article>
                 <article><small>{L.days}</small><strong>{student.practice_days}</strong></article>
@@ -1916,6 +1921,29 @@ const weeklyReportLabels: Record<Language,{title:string;thisWeek:string;lastWeek
  kn:{title:"ವಾರದ ಪ್ರಗತಿ ವರದಿ",thisWeek:"ಕಳೆದ 7 ದಿನಗಳು",lastWeek:"ಅದಕ್ಕೂ ಹಿಂದಿನ 7 ದಿನಗಳು",practices:"ಅಭ್ಯಾಸಗಳು",average:"ಸರಾಸರಿ",change:"ವಾರದ ಬದಲಾವಣೆ",notEnough:"ಎರಡು ವಾರಗಳನ್ನು ಹೋಲಿಸಲು ಇನ್ನಷ್ಟು ಅಭ್ಯಾಸಗಳನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ.",improved:"ಸುಧಾರಣೆ",declined:"ಗಮನ ಅಗತ್ಯ",steady:"ಸ್ಥಿರವಾಗಿದೆ"},
  ml:{title:"പ്രതിവാര പുരോഗതി റിപ്പോർട്ട്",thisWeek:"കഴിഞ്ഞ 7 ദിവസം",lastWeek:"അതിന് മുമ്പുള്ള 7 ദിവസം",practices:"പരിശീലനങ്ങൾ",average:"ശരാശരി",change:"ആഴ്ചയിലെ മാറ്റം",notEnough:"രണ്ട് ആഴ്ചകൾ താരതമ്യം ചെയ്യാൻ കൂടുതൽ പരിശീലനങ്ങൾ പൂർത്തിയാക്കുക.",improved:"മെച്ചപ്പെട്ടു",declined:"ശ്രദ്ധ ആവശ്യമാണ്",steady:"സ്ഥിരം"}
 };
+const monthlyReportLabels: Record<Language,{title:string;range:string;practices:string;activeDays:string;average:string;best:string;history:string;empty:string}> = {
+ en:{title:"Monthly progress report",range:"Last 30 days",practices:"Completed practices",activeDays:"Active days",average:"Average accuracy",best:"Best accuracy",history:"Practice history",empty:"No submitted practice in this 30-day period."},
+ ta:{title:"மாதாந்திர முன்னேற்ற அறிக்கை",range:"கடந்த 30 நாட்கள்",practices:"முடித்த பயிற்சிகள்",activeDays:"பயிற்சி செய்த நாட்கள்",average:"சராசரி துல்லியம்",best:"சிறந்த துல்லியம்",history:"பயிற்சி விவரங்கள்",empty:"இந்த 30 நாட்களில் பயிற்சி பதிவுகள் இல்லை."},
+ hi:{title:"मासिक प्रगति रिपोर्ट",range:"पिछले 30 दिन",practices:"पूरे किए अभ्यास",activeDays:"सक्रिय दिन",average:"औसत सटीकता",best:"सर्वश्रेष्ठ सटीकता",history:"अभ्यास इतिहास",empty:"इस 30-दिन की अवधि में कोई अभ्यास दर्ज नहीं है।"},
+ te:{title:"నెలవారీ పురోగతి నివేదిక",range:"గత 30 రోజులు",practices:"పూర్తి చేసిన అభ్యాసాలు",activeDays:"సక్రియ రోజులు",average:"సగటు ఖచ్చితత్వం",best:"ఉత్తమ ఖచ్చితత్వం",history:"అభ్యాస చరిత్ర",empty:"ఈ 30 రోజుల వ్యవధిలో అభ్యాసాలు నమోదు కాలేదు."},
+ kn:{title:"ಮಾಸಿಕ ಪ್ರಗತಿ ವರದಿ",range:"ಕಳೆದ 30 ದಿನಗಳು",practices:"ಪೂರ್ಣಗೊಳಿಸಿದ ಅಭ್ಯಾಸಗಳು",activeDays:"ಸಕ್ರಿಯ ದಿನಗಳು",average:"ಸರಾಸರಿ ನಿಖರತೆ",best:"ಅತ್ಯುತ್ತಮ ನಿಖರತೆ",history:"ಅಭ್ಯಾಸ ಇತಿಹಾಸ",empty:"ಈ 30 ದಿನಗಳಲ್ಲಿ ಯಾವುದೇ ಅಭ್ಯಾಸ ದಾಖಲಾಗಿಲ್ಲ."},
+ ml:{title:"മാസിക പുരോഗതി റിപ്പോർട്ട്",range:"കഴിഞ്ഞ 30 ദിവസം",practices:"പൂർത്തിയാക്കിയ പരിശീലനങ്ങൾ",activeDays:"സജീവ ദിവസങ്ങൾ",average:"ശരാശരി കൃത്യത",best:"മികച്ച കൃത്യത",history:"പരിശീലന ചരിത്രം",empty:"ഈ 30 ദിവസങ്ങളിൽ പരിശീലനം രേഖപ്പെടുത്തിയിട്ടില്ല."}
+};
+function getMonthlyPracticeSummary(records:Array<{date:string;score:number;total:number;percent:number}>) {
+ const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const end=Date.parse(today+"T00:00:00Z");
+ const items=records.filter(item=>{const d=Date.parse(item.date+"T00:00:00Z");return d>=end-29*86400000&&d<=end;}).sort((a,b)=>b.date.localeCompare(a.date));
+ const average=items.length?Math.round(items.reduce((sum,item)=>sum+Number(item.percent||0),0)/items.length):null;
+ return {items,count:items.length,activeDays:new Set(items.map(item=>item.date)).size,average,best:items.length?Math.max(...items.map(item=>Number(item.percent||0))):null};
+}
+function downloadGuardianMonthlyPdf(student:{student_name:string;public_registration_id:string;recent:Array<{date:string;score:number;total:number;percent:number}>},language:Language) {
+ const report=getMonthlyPracticeSummary(student.recent),L=monthlyReportLabels[language];
+ const esc=(value:unknown)=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char] as string));
+ const rows=report.items.map(item=>"<tr><td>"+esc(item.date)+"</td><td>"+esc(item.score)+" / "+esc(item.total)+"</td><td>"+esc(item.percent)+"%</td></tr>").join("");
+ const html="<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>"+esc(L.title)+"</title><style>body{font-family:Arial,'Noto Sans Tamil',sans-serif;color:#172033;padding:28px;max-width:760px;margin:auto}h1{font-size:22px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.metric{border:1px solid #d8dee8;border-radius:10px;padding:12px}.metric b{display:block;font-size:22px;margin-top:6px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{text-align:left;padding:8px;border-bottom:1px solid #d8dee8}.muted{color:#596579}@media print{body{padding:0}@page{margin:16mm}}</style></head><body><h1>VATTAMS International Abacus Competition</h1><h2>"+esc(L.title)+"</h2><p><b>"+esc(student.student_name)+"</b><br><span class='muted'>Registration: "+esc(student.public_registration_id)+"</span><br>"+esc(L.range)+"</p><div class='grid'><div class='metric'>"+esc(L.practices)+"<b>"+report.count+"</b></div><div class='metric'>"+esc(L.activeDays)+"<b>"+report.activeDays+"/30</b></div><div class='metric'>"+esc(L.average)+"<b>"+(report.average===null?"—":report.average+"%")+"</b></div><div class='metric'>"+esc(L.best)+"<b>"+(report.best===null?"—":report.best+"%")+"</b></div></div><h2>"+esc(L.history)+"</h2><table><thead><tr><th>Date</th><th>Score</th><th>Accuracy</th></tr></thead><tbody>"+(rows||"<tr><td colspan='3'>"+esc(L.empty)+"</td></tr>")+"</tbody></table><p class='muted'>Learning progress only; not an official competition result or certificate.</p><script>window.onload=()=>setTimeout(()=>window.print(),250);</script></body></html>";
+ const w=window.open("","_blank");if(!w){window.alert("Please allow pop-ups to create the PDF report.");return;}w.document.open();w.document.write(html);w.document.close();
+}
+
 function downloadGuardianWeeklyPdf(student: {student_name:string;public_registration_id:string;recent:Array<{date:string;score:number;total:number;percent:number}>}, language: Language) {
  const report=getWeeklyPracticeSummary(student.recent);
  const labels=weeklyReportLabels[language];
