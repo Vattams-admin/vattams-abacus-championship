@@ -49,8 +49,28 @@ const whatsappCredentialLink = (phone: string | null, name: string, username: st
     "Please sign in and change your password after your first login. Keep these credentials private.";
   return "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
 };
+const transliterateTamil = (value: string) => {
+  const letters: Record<string, string> = {
+    "அ":"a","ஆ":"aa","இ":"i","ஈ":"ee","உ":"u","ஊ":"oo","எ":"e","ஏ":"ae","ஐ":"ai","ஒ":"o","ஓ":"oa","ஔ":"au","ஃ":"h",
+    "க":"k","ங":"ng","ச":"ch","ஞ":"nj","ட":"t","ண":"n","த":"th","ந":"n","ப":"p","ம":"m","ய":"y","ர":"r","ல":"l","வ":"v","ழ":"zh","ள":"l","ற":"tr","ன":"n","ஜ":"j","ஷ":"sh","ஸ":"s","ஹ":"h",
+    "ா":"aa","ி":"i","ீ":"ee","ு":"u","ூ":"oo","ெ":"e","ே":"ae","ை":"ai","ொ":"o","ோ":"oa","ௌ":"au"
+  };
+  let out = "";
+  for (const char of value) {
+    if (char === "்") { out = out.replace(/a$/, ""); continue; }
+    if (letters[char]) {
+      const sound = letters[char];
+      if (["ா","ி","ீ","ு","ூ","ெ","ே","ை","ொ","ோ","ௌ"].includes(char)) out = out.replace(/a$/, "") + sound;
+      else if (["க","ங","ச","ஞ","ட","ண","த","ந","ப","ம","ய","ர","ல","வ","ழ","ள","ற","ன","ஜ","ஷ","ஸ","ஹ"].includes(char)) out += sound + "a";
+      else out += sound;
+    } else if (/[a-z0-9]/i.test(char)) out += char.toLowerCase();
+    else out += ".";
+  }
+  return out;
+};
 const makeUsernameBase = (name: string) => {
-  const cleaned = name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.+|\.+$/g, "");
+  const latin = transliterateTamil(name).normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+  const cleaned = latin.toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.+|\.+$/g, "");
   return (cleaned || "user").slice(0, 24).replace(/[.]$/g, "") || "user";
 };
 
