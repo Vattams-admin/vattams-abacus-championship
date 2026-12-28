@@ -141,3 +141,5 @@ button,a{font:inherit}.shell{max-width:1180px;margin:auto;padding:0 30px}.topbar
 .nav-group .nav-tabs a.active{background:#d7b66c18;color:#f0cf7d}
 .nav-group .nav-tabs a:focus-visible{outline:2px solid #ffe4a0;outline-offset:3px}
 @media(max-width:760px){.nav-group .nav-tabs a{flex:0 0 auto;padding:10px 11px;font-size:11px}}
+
+.panel h1{font:700 clamp(24px,4vw,32px)/1.2 Manrope,sans-serif;margin:5px 0 18px;color:#f4f6fb;letter-spacing:-.025em}
