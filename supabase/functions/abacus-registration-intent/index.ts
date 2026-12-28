@@ -1,6 +1,11 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-const allowedOrigins = (Deno.env.get("ABACUS_ALLOWED_ORIGINS") ?? "https://vattams-abacus-championship.pages.dev").split(",").map((v) => v.trim()).filter(Boolean);
-const isAllowedOrigin = (origin: string) => allowedOrigins.includes(origin) || origin === "https://abacus.vattams.net";
+const allowedOrigins = new Set(["https://abacus.vattams.net", ...(Deno.env.get("ABACUS_ALLOWED_ORIGINS") ?? "").split(",").map(v => v.trim()).filter(Boolean)]);
+const isAllowedOrigin = (origin: string) => {
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === "https:" && parsed.origin === origin && allowedOrigins.has(origin);
+  } catch { return false; }
+};
 function corsHeaders(origin: string) {
   return {
     "Access-Control-Allow-Origin": origin,
@@ -63,14 +68,20 @@ Deno.serve(async (req: Request) => {
   try {
     const admin = getAdmin();
     const user = await verifiedUser(req, admin);
+    const { data: participantAccount, error: participantAccountError } = await admin.schema("abacus").from("login_accounts")
+      .select("account_type,is_active").eq("user_id", user.id).maybeSingle();
+    if (participantAccountError || !participantAccount?.is_active || participantAccount.account_type !== "participant") {
+      return reply({ error: "Only an active participant account can start a registration." }, 403, origin);
+    }
     const body = await req.json();
     const competitionSlug = typeof body.competition_slug === "string" ? body.competition_slug.trim() : "";
     const guardianEmail = typeof body.guardian_email === "string" ? body.guardian_email.trim().toLowerCase() : "";
-    const guardianWhatsappPhone = typeof body.guardian_whatsapp_phone === "string" ? body.guardian_whatsapp_phone.replace(/\\D/g, "") : "";
+    const guardianWhatsappPhone = typeof body.guardian_whatsapp_phone === "string" ? body.guardian_whatsapp_phone.replace(/\D/g, "") : "";
     const preferredBatchNo = Number(body.preferred_batch_no);
     if (!Number.isInteger(preferredBatchNo) || preferredBatchNo < 1 || preferredBatchNo > 6) return reply({ error: "Choose one of the six available competition batches" }, 400, origin);
     if (!/^[a-z0-9][a-z0-9-]{1,79}$/.test(competitionSlug)) return reply({ error: "Invalid competition" }, 400, origin);
     if (guardianEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardianEmail)) return reply({ error: "Enter a valid guardian email address" }, 400, origin);
+    if (!/^\\d{10}$/.test(guardianWhatsappPhone)) return reply({ error: "Enter a valid 10-digit Indian Guardian WhatsApp number." }, 400, origin);
     if (guardianEmail === user.email.toLowerCase()) return reply({ error: "A separate guardian account is required for this consent workflow" }, 400, origin);
     const { data, error } = await admin.rpc("abacus_create_registration_intent", {
       p_competition_slug: competitionSlug,
@@ -79,9 +90,6 @@ Deno.serve(async (req: Request) => {
       p_preferred_batch_no: preferredBatchNo,
     });
     if (error) return reply({ error: error.message }, error.code === "23505" ? 409 : 400, origin);
-    const { error: phoneError } = await admin.schema("abacus").from("registration_intents")
-      .update({ guardian_whatsapp_phone: guardianWhatsappPhone }).eq("id", data.intent_id);
-    if (phoneError) return reply({ error: "Registration request was created, but guardian WhatsApp number could not be saved. Please retry." }, 500, origin);
     const { error: phoneError } = await admin.schema("abacus").from("registration_intents")
       .update({ guardian_whatsapp_phone: guardianWhatsappPhone }).eq("id", data.intent_id);
     if (phoneError) return reply({ error: "Registration request was created, but guardian WhatsApp number could not be saved. Please retry." }, 500, origin);
