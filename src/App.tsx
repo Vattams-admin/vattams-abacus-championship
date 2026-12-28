@@ -363,15 +363,11 @@ function AdminConsole() {
     event.preventDefault();
     if (!supabase) { setError("Supabase client is not configured in this build."); return; }
     setAuthBusy(true); setError(""); setMessage("");
-    const endpoint = "https://barghfaltgyopknnxmsv.supabase.co/functions/v1/abacus-admin-workflow";
+    const endpoint = "/api/bootstrap-admin";
     try {
       const response = await fetch(endpoint, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": "sb_publishable_XJ-psGSE_6M9LYCxmeMg0g_hIKp_0Jk",
-          "Authorization": "Bearer sb_publishable_XJ-psGSE_6M9LYCxmeMg0g_hIKp_0Jk"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "bootstrap_admin",
           bootstrap_secret: bootstrapSecret,
