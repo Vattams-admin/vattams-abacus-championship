@@ -1,11 +1,11 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const allowedOrigins = (Deno.env.get("ABACUS_ALLOWED_ORIGINS") ?? "https://abacus.vattams.net,https://vattams-abacus-championship.pages.dev").split(",").map(v => v.trim()).filter(Boolean);
+const allowedOrigins = new Set(["https://abacus.vattams.net", ...(Deno.env.get("ABACUS_ALLOWED_ORIGINS") ?? "").split(",").map(v => v.trim()).filter(Boolean)]);
 const isAllowedOrigin = (origin: string) => {
   try {
-    const u = new URL(origin);
-    return u.protocol === "https:" && (allowedOrigins.includes(origin) || u.hostname === "abacus.vattams.net" || u.hostname.endsWith(".vattams.net") || u.hostname.endsWith(".vattams-abacus-championship.pages.dev"));
+    const parsed = new URL(origin);
+    return parsed.protocol === "https:" && parsed.origin === origin && allowedOrigins.has(origin);
   } catch { return false; }
 };
 const cors = (origin: string) => ({
@@ -23,7 +23,7 @@ const validDob = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\
 Deno.serve(async req => {
   const origin = req.headers.get("origin") ?? "";
   if (req.method === "OPTIONS") return isAllowedOrigin(origin) ? new Response("ok", { headers: cors(origin) }) : new Response("Origin not allowed", { status: 403 });
-  if (req.method !== "POST" || !isAllowedOrigin(origin)) return reply({ error: "Origin or method not allowed" }, 403, origin || "null");
+  if (req.method !== "POST" || !isAllowedOrigin(origin)) return reply({ error: "Origin or method not allowed" }, 403, "null");
   try {
     const url = Deno.env.get("SUPABASE_URL");
     const anon = Deno.env.get("SUPABASE_ANON_KEY");
@@ -41,7 +41,7 @@ Deno.serve(async req => {
       .eq("user_id", user.id).maybeSingle();
     if (accountError || !account || !account.is_active) return reply({ error: "Active account not found." }, 403, origin);
     if (account.account_type !== "guardian" || !account.contact_email) {
-      return reply({ ok: true, account_type: account.account_type, guardian_requests: [] }, 200, origin);
+      return reply({ error: "An active Guardian account is required." }, 403, origin);
     }
     const body = await req.json().catch(() => ({}));
     if (body.action === "confirm") {
@@ -65,6 +65,7 @@ Deno.serve(async req => {
     const { data: requests, error: requestsError } = await admin.schema("abacus").from("registration_intents")
       .select("id,student_user_id,student_display_name,preferred_batch_no,expires_at,created_at,status")
       .eq("guardian_email", account.contact_email.trim().toLowerCase())
+      .eq("guardian_user_id", user.id)
       .eq("status", "awaiting_guardian")
       .gt("expires_at", new Date().toISOString())
       .order("created_at", { ascending: false }).limit(50);
