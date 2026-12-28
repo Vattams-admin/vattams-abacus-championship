@@ -384,7 +384,7 @@ function RegisterInfo() {
 
   return <div className="panel">
     <p className="eyebrow">{t("registerEyebrow")}</p>
-    <h2>{t("registerTitle")}</h2>
+    <h1>{t("registerTitle")}</h1>
     <div className="notice">
       <strong>{t("registerNoticeTitle")}</strong>
       <p>{t("registerIntro")}</p>
@@ -478,7 +478,7 @@ function CompetitionInfo() {
   const { t } = useLanguage();
   return <div className="panel">
     <p className="eyebrow">{t("homeJourney")}</p>
-    <h2>Competition details · போட்டி விவரங்கள்</h2>
+    <h1>VATTAMS Abacus Competition 2027 · போட்டி விவரங்கள்</h1>
     <p>VATTAMS International Abacus Competition — R2</p>
     <div className="info-card">
       <h3>Eligibility · தகுதி</h3>
@@ -1648,7 +1648,7 @@ function StudentExamRoom() {
 
 function HelpInfo() {
   const { t } = useLanguage();
-  return <div className="panel"><p className="eyebrow">{t("helpEyebrow")}</p><h2>{t("helpTitle")}</h2><p>{t("helpIntro")}</p><p>{t("helpRules")}</p><p>{t("helpPrivacy")}</p></div>;
+  return <div className="panel"><p className="eyebrow">{t("helpEyebrow")}</p><h1>{t("helpTitle")}</h1><p>{t("helpIntro")}</p><p>{t("helpRules")}</p><p>{t("helpPrivacy")}</p></div>;
 }
 
 export default App;
