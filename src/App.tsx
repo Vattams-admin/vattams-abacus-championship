@@ -550,43 +550,6 @@ function RegisterInfo() {
       </>
     )}
     {message && <p role="status" className="form-success">{message}{intentId && mode === "student" ? <><br /><strong>{t("requestReference")}:</strong> <code>{intentId}</code><br /><strong>{t("consentVersionLabel")}:</strong> {consentVersion}</> : null}</p>}
-    {!guardianCompleted && paymentRegistrationId && paymentClock < Date.parse(paymentOpensAt) && <section className="notice"><strong>{t("paymentOpenLater")}</strong><p>{t("paymentOpensMessage")}</p><p>{t("paymentFinalStep")}</p></section>}
-    {!guardianCompleted && paymentRegistrationId && paymentClock >= Date.parse(paymentOpensAt) && <section className="notice payment-panel">
-      <strong>{t("paymentTitle")} · ₹{paymentAmount}</strong>
-      <p>{t("paymentBreakdown")}</p>
-      {registrationStatus && <div className="notice">
-        <p><strong>{t("eligibilityReview")}:</strong> {registrationStatus.registration.eligibility_status.replaceAll("_", " ")}</p>
-        <p><strong>{t("paymentTitle")}:</strong> {prebookingPayment?.status ?? "not submitted"}{balancePayment ? " · Balance: " + balancePayment.status : ""}</p>
-        <button type="button" className="secondary" disabled={statusLoading} onClick={() => void loadRegistrationStatus()}>{statusLoading ? t("saving") : t("refreshStatus")}</button>
-      </div>}
-      {!canSubmitPayment && <p className="form-note">{paymentStage === "balance" ? (balancePayment?.status === "verified" ? t("allPaymentsVerified") : t("paymentUnderReview")) : (prebookingPayment?.status === "verified" ? t("eligibilityWaiting") : t("paymentUnderReview"))}</p>}
-      {canSubmitPayment && <>
-      <p><strong>{t("upiIdLabel")}:</strong> karthika.abl@oksbi</p>
-      <img src={"https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" + encodeURIComponent(upiLink)} alt={t("scanUpi").replace("399", String(paymentAmount)).replace("₹399", "₹" + paymentAmount)} width="220" height="220" />
-      <p><a className="primary" href={upiLink}>{t("payUsingUpi").replace("399", String(paymentAmount)).replace("₹399", "₹" + paymentAmount)}</a></p>
-      <label htmlFor="upi-transaction-reference">{t("utrLabel")}</label>
-      <input id="upi-transaction-reference" value={upiReference} onChange={e => setUpiReference(e.target.value)} maxLength={80} placeholder={t("utrPlaceholder")} />
-      <button className="primary" type="button" disabled={busy || statusLoading || upiReference.trim().length < 6} onClick={async () => {
-        if (!supabase) return;
-        setBusy(true); setPaymentError(""); setPaymentMessage("");
-        try {
-          const { data, error: paymentInvokeError } = await supabase.functions.invoke("abacus-registration-payment", {
-            body: { registration_id: paymentRegistrationId, payment_stage: paymentStage, provider_reference: upiReference.trim() }
-          });
-          if (paymentInvokeError || data?.error) setPaymentError(t("paymentFailed") + " (REG-PAY-02)");
-          else if (!data?.ok) setPaymentError(t("paymentSaveFailed") + " (REG-PAY-03)");
-          else { setPaymentMessage(t("paymentSaved")); setUpiReference(""); await loadRegistrationStatus(); }
-        } catch (e) {
-          setPaymentError(t("paymentFailed") + " (REG-PAY-04)");
-        } finally {
-          setBusy(false);
-        }
-      }}>{busy ? t("paymentSubmitting") : t("submitPaymentReference")}</button>
-      <p className="form-note">{t("paymentNote")}</p><p className="form-note">{t("paymentPolicy")}</p>
-      {paymentMessage && <p className="form-success">{paymentMessage}</p>}
-      {paymentError && <p className="form-error">{paymentError}</p>}
-      </>}
-    </section>}
     {error && <p role="alert" className="form-error">{error}</p>}
   </div>;
 }
@@ -612,6 +575,7 @@ function CompetitionInfo() {
 
 type GuardianRequest = { id: string; student_name: string; preferred_batch_no: number; expires_at: string; created_at: string };
 type GuardianRequestForm = { studentName: string; dob: string; accepted: boolean };
+type GuardianRegistration = { id: string; student_display_name: string; batch_no: number | null; eligibility_status: string; registration_status: string; prebooking_fee_inr: number; competition_fee_inr: number; prebooking_payment_opens_at: string | null; payments: Array<{ id: string; payment_stage: string; amount_inr: number; status: string; provider_reference: string | null; submitted_at: string | null; admin_note: string | null }> };
 
 function AccountAccess() {
   const { t } = useLanguage();
@@ -625,6 +589,8 @@ function AccountAccess() {
   const [accountType, setAccountType] = useState<string | null>(null);
   const [guardianRequests, setGuardianRequests] = useState<GuardianRequest[]>([]);
   const [guardianForms, setGuardianForms] = useState<Record<string, GuardianRequestForm>>({});
+  const [guardianRegistrations, setGuardianRegistrations] = useState<GuardianRegistration[]>([]);
+  const [guardianPaymentRefs, setGuardianPaymentRefs] = useState<Record<string, string>>({});
 
   async function loadDashboard() {
     if (!supabase) return;
@@ -635,6 +601,7 @@ function AccountAccess() {
       setAccountType(typeof data?.account_type === "string" ? data.account_type : "participant");
       const requests = Array.isArray(data?.guardian_requests) ? data.guardian_requests as GuardianRequest[] : [];
       setGuardianRequests(requests);
+      setGuardianRegistrations(Array.isArray(data?.guardian_registrations) ? data.guardian_registrations as GuardianRegistration[] : []);
       setGuardianForms(current => {
         const next = { ...current };
         for (const request of requests) if (!next[request.id]) next[request.id] = { studentName: request.student_name || "", dob: "", accepted: false };
@@ -654,7 +621,7 @@ function AccountAccess() {
       if (!alive) return;
       setSignedIn(Boolean(data.user));
       if (data.user) await loadDashboard();
-      else { setAccountType(null); setGuardianRequests([]); }
+      else { setAccountType(null); setGuardianRequests([]); setGuardianRegistrations([]); }
     };
     void sync();
     const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
@@ -703,11 +670,29 @@ function AccountAccess() {
     finally { setBusy(false); }
   }
 
+  async function submitGuardianPayment(registration: GuardianRegistration, stage: "prebooking" | "balance") {
+    if (!supabase || accountType !== "guardian") return;
+    const key = registration.id + ":" + stage;
+    const reference = (guardianPaymentRefs[key] ?? "").trim();
+    if (!/^[A-Za-z0-9-]{6,80}$/.test(reference)) { setError("Enter a valid UPI transaction reference (6–80 letters or digits)."); return; }
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-registration-payment", {
+        body: { registration_id: registration.id, payment_stage: stage, provider_reference: reference }
+      });
+      if (invokeError || data?.error || !data?.ok) throw new Error(data?.error ?? invokeError?.message ?? "Payment submission failed.");
+      setMessage("Guardian payment reference submitted. Admin verification is pending.");
+      setGuardianPaymentRefs(current => ({ ...current, [key]: "" }));
+      await loadDashboard();
+    } catch (e) { setError(e instanceof Error ? e.message : "Payment submission failed."); }
+    finally { setBusy(false); }
+  }
+
   async function signOut() {
     if (!supabase) return;
     const { error: authError } = await supabase.auth.signOut();
     if (authError) setError(t("signOutFailed"));
-    else { setSignedIn(false); setAccountType(null); setGuardianRequests([]); setMessage(t("signedOut")); }
+    else { setSignedIn(false); setAccountType(null); setGuardianRequests([]); setGuardianRegistrations([]); setMessage(t("signedOut")); }
   }
 
   return <div className="panel">
@@ -734,6 +719,43 @@ function AccountAccess() {
                 <button className="primary" type="button" disabled={busy || !form.accepted || !form.dob || form.studentName.trim().length < 2} onClick={() => void confirmGuardianRequest(request.id)}>{busy ? "Submitting…" : "Confirm Guardian consent"}</button>
               </article>;
             })}
+          <section className="auth-form guardian-payment-section">
+            <h3>Guardian payments · பாதுகாவலர் கட்டணம்</h3>
+            <p className="form-note">போட்டிக் கட்டணத்தை Guardian account மூலமாக மட்டுமே செலுத்த முடியும். Student account-ல் payment வசதி கிடையாது.</p>
+            {guardianRegistrations.length === 0 ? <p className="form-note">Consent முடிந்து பதிவு உருவானதும், இங்கே கட்டண விவரங்களும் Pay Now இணைப்பும் வரும்.</p> :
+              guardianRegistrations.map(registration => {
+                const prebooking = registration.payments.find(p => p.payment_stage === "prebooking");
+                const balance = registration.payments.find(p => p.payment_stage === "balance");
+                const balanceReady = registration.eligibility_status === "approved" && registration.registration_status === "confirmed" && prebooking?.status === "verified";
+                const stage: "prebooking" | "balance" = balanceReady ? "balance" : "prebooking";
+                const activePayment = balanceReady ? balance : prebooking;
+                const amount = balanceReady ? registration.competition_fee_inr - registration.prebooking_fee_inr : registration.prebooking_fee_inr;
+                const paymentOpen = !registration.prebooking_payment_opens_at || Date.now() >= Date.parse(registration.prebooking_payment_opens_at);
+                const key = registration.id + ":" + stage;
+                const upi = "upi://pay?pa=karthika.abl%40oksbi&pn=VATTAMS%20International%20Abacus%20Competition&am=" + amount + "&cu=INR&tn=" + encodeURIComponent((stage === "balance" ? "R2 Balance " : "R2 Prebooking ") + registration.id);
+                return <article className="info-card" key={registration.id}>
+                  <span className="card-number">Registration · {registration.id.slice(0, 8).toUpperCase()}</span>
+                  <h3>{registration.student_display_name}</h3>
+                  <p>Eligibility: {registration.eligibility_status.replaceAll("_", " ")} · Batch: {registration.batch_no ?? "Pending"}</p>
+                  <p><strong>Pre-booking:</strong> ₹{registration.prebooking_fee_inr} · {prebooking?.status ?? "Not paid"}</p>
+                  <p><strong>Balance:</strong> ₹{registration.competition_fee_inr - registration.prebooking_fee_inr} · {balance?.status ?? (balanceReady ? "Due" : "Locked until pre-booking verification and eligibility approval")}</p>
+                  {activePayment?.status === "pending" && <p className="form-note">Payment reference submitted: {activePayment.provider_reference}. Waiting for Admin verification.</p>}
+                  {activePayment?.status === "verified" && stage === "prebooking" && <p className="form-success">Pre-booking verified. Balance payment will unlock after eligibility approval.</p>}
+                  {activePayment?.status === "rejected" && <p className="form-error">Previous payment was rejected. Contact competition support before retrying.</p>}
+                  {stage === "balance" && activePayment?.status === "verified" ? <p className="form-success">All registration payments verified.</p> :
+                    !paymentOpen && stage === "prebooking" ? <p className="form-note">Pre-booking payment link will open on {new Date(registration.prebooking_payment_opens_at as string).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}.</p> :
+                    (!activePayment || activePayment.status === "rejected") && <div className="auth-form">
+                      <p><strong>{stage === "balance" ? "Balance payment" : "Pre-booking payment"}: ₹{amount}</strong></p>
+                      <p>UPI ID: <strong>karthika.abl@oksbi</strong></p>
+                      <p><a className="primary" href={upi}>Pay Now · ₹{amount}</a></p>
+                      <label htmlFor={"guardian-upi-ref-" + registration.id}>UPI transaction reference / UTR</label>
+                      <input id={"guardian-upi-ref-" + registration.id} value={guardianPaymentRefs[key] ?? ""} onChange={e => setGuardianPaymentRefs(current => ({ ...current, [key]: e.target.value }))} maxLength={80} placeholder="Enter UPI UTR / transaction ID" />
+                      <button className="primary" type="button" disabled={busy || !/^[A-Za-z0-9-]{6,80}$/.test((guardianPaymentRefs[key] ?? "").trim())} onClick={() => void submitGuardianPayment(registration, stage)}>{busy ? "Submitting…" : "Submit payment reference"}</button>
+                    </div>}
+                  {registration.payments.filter(p => p.admin_note).map(p => <p className="form-note" key={p.id}>Admin note: {p.admin_note}</p>)}
+                </article>;
+              })}
+          </section>
         </> : <>
           <p>{t("accountSigned")}</p>
           {dashboardLoading && <p className="form-note">Loading account…</p>}
