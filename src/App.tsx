@@ -96,6 +96,24 @@ function NotificationCenter() {
   };
   useEffect(()=>{if(signedIn)void refresh();else setItems([]);},[signedIn]);
   const unread=items.filter(item=>!item.read_at).length;
+  const enablePush=async()=>{
+    setError("");
+    if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){setError("This browser does not support push notifications.");return;}
+    const publicKey=(import.meta.env.VITE_ABACUS_VAPID_PUBLIC_KEY as string|undefined)?.trim();
+    if(!publicKey){setError("Push setup pending: VAPID public key is not configured yet.");return;}
+    try{
+      const permission=await Notification.requestPermission();
+      if(permission!=="granted"){setError("Allow notifications in your browser settings to continue.");return;}
+      const normalized=publicKey.replace(/-/g,"+").replace(/_/g,"/");
+      const raw=atob(normalized+"=".repeat((4-normalized.length%4)%4));
+      const applicationServerKey=Uint8Array.from(raw,c=>c.charCodeAt(0));
+      const registration=await navigator.serviceWorker.ready;
+      const subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
+      const {data,error:invokeError}=await supabase!.functions.invoke("abacus-notifications",{body:{action:"save_subscription",subscription:subscription.toJSON()}});
+      if(invokeError||data?.error)throw new Error(invokeError?.message||data.error);
+      setError("Push notifications enabled on this device.");
+    }catch(e){setError(e instanceof Error?e.message:"Unable to enable notifications.");}
+  };
   const markRead=async(item:PortalNotification)=>{
     if(!supabase)return;
     const {error:invokeError}=await supabase.functions.invoke("abacus-notifications",{body:{action:"mark_read",ids:[item.id]}});
@@ -109,7 +127,7 @@ function NotificationCenter() {
       <span aria-hidden="true">♢</span><small>Alerts</small>{unread>0&&<b>{unread>99?"99+":unread}</b>}
     </button>
     {open&&<section className="notification-popover" aria-label="Notification centre">
-      <div className="notification-head"><strong>Notifications</strong><button type="button" onClick={()=>void refresh()} disabled={busy}>Refresh</button></div>
+      <div className="notification-head"><strong>Notifications</strong><div className="notification-actions"><button type="button" onClick={()=>void enablePush()}>Enable alerts</button><button type="button" onClick={()=>void refresh()} disabled={busy}>Refresh</button></div></div>
       {error&&<p className="form-error">{error}</p>}
       {busy&&<p>Loading notifications…</p>}
       {!busy&&items.length===0&&!error&&<p className="form-note">No notifications yet.</p>}
