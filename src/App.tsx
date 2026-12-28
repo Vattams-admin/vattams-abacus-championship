@@ -105,7 +105,7 @@ function Overview({ onRegister }: { onRegister: () => void }) {
 
 function RegisterInfo() {
   const [mode, setMode] = useState<"student" | "guardian">("student");
-  const [competitionSlug, setCompetitionSlug] = useState("");
+  const [competitionSlug, setCompetitionSlug] = useState("vattams-abacus-championship-r2");
   const [displayName, setDisplayName] = useState("");
   const [dob, setDob] = useState("");
   const [guardianEmail, setGuardianEmail] = useState("");
@@ -176,6 +176,7 @@ function RegisterInfo() {
   return <div className="panel">
     <p className="eyebrow">SECURE STUDENT / GUARDIAN REGISTRATION</p>
     <h2>Start your championship entry.</h2>
+    <div className="notice"><strong>R2 Competition fee · ₹899 total</strong><p>Pay ₹400 now as pre-booking. Pay the remaining ₹499 before the hall ticket is issued.</p><p>Registration closes 9 January 2027 · Competition date: 14 February 2027.</p></div>
     {!supabaseConfigured || !supabase ? (
       <><p>The registration service is not available in this deployment until the dedicated Abacus Supabase URL and publishable key are configured.</p><span className="status-tag">Deployment configuration required</span></>
     ) : !signedInEmail ? (
@@ -220,6 +221,9 @@ function CompetitionInfo() {
   return <div className="panel">
     <p className="eyebrow">R2 CHAMPIONSHIP FORMAT</p>
     <h2>Age-wise challenge schedule</h2>
+    <div className="notice"><strong>Registration opens 29 December 2026</strong><p>Total competition fee: ₹899 · Pre-booking now: ₹400 · Balance before hall ticket: ₹499.</p><p>Last date: 9 January 2027 · Championship: 14 February 2027.</p></div>
+    <h3>Batch timings · 14 February 2027 (IST)</h3>
+    <div className="cards">{["10:30 AM", "12:30 PM", "3:30 PM", "4:30 PM", "5:30 PM", "6:30 PM"].map((time, i) => <article className="info-card" key={time}><span className="card-number">BATCH {i + 1}</span><h3>{time}</h3></article>)}</div>
     <p>Each age band receives 30 questions. The durations below follow the R2 pilot timing record.</p>
     <div className="cards">{r2AgeBandTimings.map(group => <article className="info-card" key={group.id}>
       <span className="card-number">{group.questionCount} QUESTIONS</span>
@@ -302,6 +306,10 @@ function AdminConsole() {
   const [reviewId, setReviewId] = useState("");
   const [decision, setDecision] = useState<"approved" | "rejected" | "needs_information">("approved");
   const [reviewNote, setReviewNote] = useState("");
+  const [approvedRegistrations, setApprovedRegistrations] = useState<Array<{id:string;student_display_name:string;date_of_birth:string;batch_no:number|null;age_group?:{code:string;label:string}|null}>>([]);
+  const [batchListLoaded, setBatchListLoaded] = useState(false);
+  const [selectedRegistrationId, setSelectedRegistrationId] = useState("");
+  const [batchNo, setBatchNo] = useState("1");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -417,6 +425,19 @@ function AdminConsole() {
     else setMessage(JSON.stringify(data));
   }
 
+
+  async function loadApprovedRegistrations() {
+    if (!supabase) { setError("Supabase is not configured."); return; }
+    setBusy(true); setError(""); setMessage("");
+    const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "list_approved_registrations" } });
+    setBusy(false);
+    if (invokeError || data?.error) { setError(invokeError?.message ?? data.error); return; }
+    const rows = Array.isArray(data?.result?.registrations) ? data.result.registrations : [];
+    setApprovedRegistrations(rows);
+    setSelectedRegistrationId(rows[0]?.id ?? "");
+    setBatchListLoaded(true);
+    setMessage(rows.length ? rows.length + " approved registrations loaded." : "No approved registrations yet.");
+  }
 
   async function loadPendingAccounts() {
     if (!supabase) return;
@@ -707,6 +728,26 @@ function AdminConsole() {
         <p className="form-note">The example age band is a draft placeholder only. Replace it with competition-owner-approved age boundaries before saving. Saving creates a draft; it does not open registration.</p>
         <button className="primary" type="submit" disabled={busy}>{busy ? "Saving securely…" : "Save draft configuration"}</button>
       </form>
+      <hr />
+      <section className="auth-form">
+        <h3>Approved students · Batch allocation</h3>
+        <button className="secondary" type="button" onClick={loadApprovedRegistrations} disabled={busy}>{busy ? "Loading…" : "Load approved students"}</button>
+        {batchListLoaded && approvedRegistrations.length > 0 && <>
+          <label htmlFor="approved-registration-select">Choose student</label>
+          <select id="approved-registration-select" value={selectedRegistrationId} onChange={e => setSelectedRegistrationId(e.target.value)}>
+            {approvedRegistrations.map(student => <option key={student.id} value={student.id}>{student.student_display_name} · {student.age_group?.label ?? "Age group pending"} · {student.batch_no ? "Batch " + student.batch_no : "Not assigned"}</option>)}
+          </select>
+          <label htmlFor="batch-number">Competition batch</label>
+          <select id="batch-number" value={batchNo} onChange={e => setBatchNo(e.target.value)}>
+            <option value="1">Batch 1 · 10:30 AM</option><option value="2">Batch 2 · 12:30 PM</option><option value="3">Batch 3 · 3:30 PM</option><option value="4">Batch 4 · 4:30 PM</option><option value="5">Batch 5 · 5:30 PM</option><option value="6">Batch 6 · 6:30 PM</option>
+          </select>
+          <button className="primary" type="button" disabled={busy || !selectedRegistrationId} onClick={async () => {
+            await callAdmin("assign_registration_batch", { registration_id: selectedRegistrationId, batch_no: Number(batchNo) });
+            await loadApprovedRegistrations();
+          }}>{busy ? "Saving…" : "Save student batch"}</button>
+        </>}
+        {batchListLoaded && approvedRegistrations.length === 0 && <p className="form-note">No approved and confirmed students are available for batch allocation.</p>}
+      </section>
       <hr />
       <form className="auth-form" onSubmit={submitReview}>
         <h3>Eligibility review</h3>
