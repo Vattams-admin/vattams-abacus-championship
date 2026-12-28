@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { AdminInsights } from "./AdminInsights";
 import { supabase, supabaseConfigured } from "./lib/supabase";
 
 const authEmailForUsername = (username: string) => { const value = username.trim().toLowerCase(); return value.includes("@") ? value : value + "@accounts.abacus.invalid"; };
@@ -160,6 +161,25 @@ function App() {
       window.removeEventListener("popstate", handlePopState);
     };
   }, []);
+
+  useEffect(() => {
+    if (!supabase) return;
+    try {
+      const getId = (key: string, session: boolean) => {
+        const store = session ? window.sessionStorage : window.localStorage;
+        let value = store.getItem(key);
+        if (!value) { value = window.crypto.randomUUID(); store.setItem(key, value); }
+        return value;
+      };
+      const visitorKey = getId("vattams_abacus_visitor_v1", false);
+      const sessionKey = getId("vattams_abacus_session_v1", true);
+      const path = routePaths[view];
+      if (path && !["/admin", "/exam", "/guardian", "/account"].includes(path)) {
+        const referrerHost = document.referrer ? new URL(document.referrer).hostname : "";
+        void supabase.functions.invoke("abacus-admin-insights", { body: { action: "track_visit", visitor_key: visitorKey, session_key: sessionKey, page_path: path, referrer_host: referrerHost } });
+      }
+    } catch { /* Analytics must never interrupt portal navigation. */ }
+  }, [view]);
 
   useEffect(() => {
     const seoByView: Record<PortalView, { title: string; description: string; indexable: boolean }> = {
@@ -1449,7 +1469,7 @@ function AdminConsole() {
           </form>
         </details>
       </section>
-      {(staffRole === "super_admin" || staffRole === "competition_admin") && <PracticeVideoAdmin />}
+      {(staffRole === "super_admin" || staffRole === "competition_admin") && <><AdminInsights /><PracticeVideoAdmin /></>}
       </>}
 
     </>}
