@@ -419,7 +419,7 @@ function AccountAccess() {
         setError(t("invalidLogin") + " (" + code + ")");
       } else { setSignedIn(true); setPassword(""); setMessage(t("signedInOk")); }
     } catch {
-      setError(t("signOutFailed") + " (AUTH-04)");
+      setError(t("invalidLogin") + " (AUTH-04)");
     } finally { setBusy(false); }
   }
 
