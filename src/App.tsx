@@ -512,13 +512,13 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
         setSignedIn(true); setPassword("");
         setMustChangePassword(Boolean(authData.user?.user_metadata?.must_change_password));
         await loadDashboard();
-        setMessage(authData.user?.user_metadata?.must_change_password ? "First login: change your temporary password to continue." : "Login successful.");
+        setMessage(authData.user?.user_metadata?.must_change_password ? "First login: create your own password to continue." : "Login successful.");
       }
     } catch { setError(t("invalidLogin") + " (AUTH-04)"); }
     finally { setBusy(false); }
   }
 
-  async function changeGuardianPassword(event: React.FormEvent<HTMLFormElement>) {
+  async function changeOwnPassword(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase) return;
     if (newGuardianPassword.length < 10) { setError("New password must contain at least 10 characters."); return; }
@@ -530,7 +530,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
       const { error: updateError } = await supabase.auth.updateUser({ password: newGuardianPassword, data: { ...metadata, must_change_password: false } });
       if (updateError) throw updateError;
       setMustChangePassword(false); setNewGuardianPassword(""); setConfirmGuardianPassword("");
-      setMessage("Password changed successfully. Guardian consent and payment dashboard is now available.");
+      setMessage("Password changed successfully. Your account password has been updated.");
       await loadDashboard();
     } catch (e) { setError(e instanceof Error ? e.message : "Password could not be changed. Please retry."); }
     finally { setBusy(false); }
@@ -586,14 +586,14 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
     {!supabaseConfigured || !supabase ? <span className="status-tag">{t("accountConnection")}</span> :
       signedIn ? <>
         {mustChangePassword ? <section className="auth-form">
-          <h3>First login · Change temporary password</h3>
-          <p>Guardian Dashboard தொடர்வதற்கு முன் temporary password-ஐ மாற்றுவது கட்டாயம்.</p>
-          <form onSubmit={changeGuardianPassword}>
-            <label htmlFor="guardian-new-password">New password (minimum 10 characters)</label>
+          <h3>Create your own password</h3>
+          <p>தொடர்வதற்கு முன் உங்களுக்கான புதிய password-ஐ உருவாக்க வேண்டும்.</p>
+          <form onSubmit={changeOwnPassword}>
+            <label htmlFor="guardian-new-password">Create your password (minimum 10 characters)</label>
             <input id="guardian-new-password" type="password" autoComplete="new-password" minLength={10} required value={newGuardianPassword} onChange={e => setNewGuardianPassword(e.target.value)} />
             <label htmlFor="guardian-confirm-password">Confirm new password</label>
             <input id="guardian-confirm-password" type="password" autoComplete="new-password" minLength={10} required value={confirmGuardianPassword} onChange={e => setConfirmGuardianPassword(e.target.value)} />
-            <button className="primary" type="submit" disabled={busy}>{busy ? "Updating password…" : "Change password & continue"}</button>
+            <button className="primary" type="submit" disabled={busy}>{busy ? "Updating password…" : "Save my password & continue"}</button>
           </form>
         </section> : guardianOnly && accountType && accountType !== "guardian" ? <>
           <p role="alert">இந்த account Participant account. Guardian Login-க்கு Guardian credentials தேவை.</p>
