@@ -6,12 +6,12 @@ const authEmailForUsername = (username: string) => username.trim().toLowerCase()
 
 type Language = "en" | "ta" | "hi" | "te" | "kn" | "ml";
 const translations: Record<Language, Record<string, string>> = {
-  en: { overview:"Overview", register:"Registration", schedule:"Competition", exam:"Exam room", account:"Participant sign in", admin:"Admin / Staff sign in", help:"Help & rules", online:"Online competition portal", explore:"Explore registration", how:"How the challenge works", headline1:"Think faster.", headline2:"Calculate smarter.", intro:"An international-standard online Soroban championship format. Open to participants in India only, with Indian mobile registration, INR fees and IST schedules.", brand:"VATTAMS INTERNATIONAL ABACUS COMPETITION" },
-  ta: { overview:"முகப்பு", register:"பதிவு", schedule:"போட்டி விவரங்கள்", exam:"தேர்வு அறை", account:"பங்கேற்பாளர் உள்நுழைவு", admin:"நிர்வாகி / பணியாளர் உள்நுழைவு", help:"உதவி & விதிகள்", online:"ஆன்லைன் போட்டி தளம்", explore:"பதிவு செய்ய", how:"போட்டி முறை", headline1:"வேகமாக சிந்தியுங்கள்.", headline2:"சிறப்பாக கணக்கிடுங்கள்.", intro:"சர்வதேச தரத்திலான ஆன்லைன் சொரோபன் போட்டி. இந்தியாவில் உள்ளவர்கள் மட்டுமே பங்கேற்கலாம். இந்திய மொபைல் எண், ரூபாய் கட்டணம் மற்றும் IST நேரங்கள் பயன்படுத்தப்படும்.", brand:"வட்டம்ஸ் சர்வதேச அபாகஸ் போட்டி" },
-  hi: { overview:"मुखपृष्ठ", register:"पंजीकरण", schedule:"प्रतियोगिता", exam:"परीक्षा कक्ष", account:"प्रतिभागी लॉगिन", admin:"व्यवस्थापक / स्टाफ लॉगिन", help:"सहायता और नियम", online:"ऑनलाइन प्रतियोगिता पोर्टल", explore:"पंजीकरण देखें", how:"प्रतियोगिता कैसे काम करती है", headline1:"तेज़ सोचें।", headline2:"बेहतर गणना करें।", intro:"अंतरराष्ट्रीय मानकों वाली ऑनलाइन सोरोबान प्रतियोगिता। केवल भारत में रहने वाले प्रतिभागियों के लिए। भारतीय मोबाइल नंबर, INR शुल्क और IST समय लागू हैं।", brand:"वट्टम्स अंतरराष्ट्रीय अबेकस प्रतियोगिता" },
-  te: { overview:"ముఖపుటం", register:"నమోదు", schedule:"పోటీ", exam:"పరీక్ష గది", account:"పాల్గొనేవారి లాగిన్", admin:"అడ్మిన్ / సిబ్బంది లాగిన్", help:"సహాయం & నియమాలు", online:"ఆన్‌లైన్ పోటీ పోర్టల్", explore:"నమోదు వివరాలు", how:"పోటీ విధానం", headline1:"వేగంగా ఆలోచించండి.", headline2:"మెరుగ్గా లెక్కించండి.", intro:"అంతర్జాతీయ ప్రమాణాలతో ఆన్‌లైన్ సోరోబన్ పోటీ. భారతదేశంలో ఉన్నవారు మాత్రమే పాల్గొనవచ్చు. భారతీయ మొబైల్ నంబర్, INR ఫీజులు, IST సమయాలు వర్తిస్తాయి.", brand:"వట్టమ్స్ అంతర్జాతీయ అబాకస్ పోటీ" },
-  kn: { overview:"ಮುಖಪುಟ", register:"ನೋಂದಣಿ", schedule:"ಸ್ಪರ್ಧೆ", exam:"ಪರೀಕ್ಷಾ ಕೊಠಡಿ", account:"ಭಾಗವಹಿಸುವವರ ಲಾಗಿನ್", admin:"ನಿರ್ವಾಹಕ / ಸಿಬ್ಬಂದಿ ಲಾಗಿನ್", help:"ಸಹಾಯ ಮತ್ತು ನಿಯಮಗಳು", online:"ಆನ್‌ಲೈನ್ ಸ್ಪರ್ಧಾ ಪೋರ್ಟಲ್", explore:"ನೋಂದಣಿ ನೋಡಿ", how:"ಸ್ಪರ್ಧೆಯ ವಿಧಾನ", headline1:"ವೇಗವಾಗಿ ಯೋಚಿಸಿ.", headline2:"ಚೆನ್ನಾಗಿ ಲೆಕ್ಕ ಹಾಕಿ.", intro:"ಅಂತರರಾಷ್ಟ್ರೀಯ ಮಾನದಂಡದ ಆನ್‌ಲೈನ್ ಸೊರೊಬನ್ ಸ್ಪರ್ಧೆ. ಭಾರತದಲ್ಲಿರುವವರು ಮಾತ್ರ ಭಾಗವಹಿಸಬಹುದು. ಭಾರತೀಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ, INR ಶುಲ್ಕ ಮತ್ತು IST ಸಮಯ ಅನ್ವಯಿಸುತ್ತವೆ.", brand:"ವಟ್ಟಮ್ಸ್ ಅಂತರರಾಷ್ಟ್ರೀಯ ಅಬಾಕಸ್ ಸ್ಪರ್ಧೆ" },
-  ml: { overview:"ഹോം", register:"രജിസ്ട്രേഷൻ", schedule:"മത്സരം", exam:"പരീക്ഷാ മുറി", account:"പങ്കാളിയുടെ ലോഗിൻ", admin:"അഡ്മിൻ / സ്റ്റാഫ് ലോഗിൻ", help:"സഹായം & നിയമങ്ങൾ", online:"ഓൺലൈൻ മത്സര പോർട്ടൽ", explore:"രജിസ്ട്രേഷൻ കാണുക", how:"മത്സരം എങ്ങനെ", headline1:"വേഗത്തിൽ ചിന്തിക്കുക.", headline2:"മികച്ച രീതിയിൽ കണക്കുകൂട്ടുക.", intro:"അന്താരാഷ്ട്ര നിലവാരത്തിലുള്ള ഓൺലൈൻ സോറോബൻ മത്സരം. ഇന്ത്യയിൽ താമസിക്കുന്നവർക്ക് മാത്രം പങ്കെടുക്കാം. ഇന്ത്യൻ മൊബൈൽ നമ്പർ, INR ഫീസ്, IST സമയക്രമം എന്നിവ ബാധകം.", brand:"വട്ടംസ് അന്താരാഷ്ട്ര അബാക്കസ് മത്സരം" }
+  en: { overview:"Overview", register:"Registration", schedule:"Competition", exam:"Exam room", account:"Participant sign in", admin:"Admin / Staff sign in", help:"Help & rules", online:"Online competition portal", explore:"Explore registration", how:"How the challenge works", headline1:"Think faster.", headline2:"Calculate smarter.", intro:"An international-standard online Soroban championship format. Open to participants in India only, with Indian mobile registration, INR fees and IST schedules.", brand:"VATTAMS INTERNATIONAL ABACUS COMPETITION", fullName:"Full name", whatsapp:"WhatsApp number", accountType:"Account type", refreshPending:"Refresh pending list", approveGenerate:"Approve & generate credentials", reject:"Reject", generateCredentials:"Generate username & password", competitionSlug:"Competition slug", competitionTitleLabel:"Competition title", descriptionLabel:"Description", rulesVersionLabel:"Rules version", ageCutoffLabel:"Age cutoff date", registrationOpensLabel:"Registration opens (with timezone)", registrationClosesLabel:"Registration closes (with timezone)", competitionStartsLabel:"Competition starts (with timezone)", competitionEndsLabel:"Competition ends (with timezone)", durationLabel:"Default duration (seconds)", ageGroupsLabel:"Age groups JSON", saveDraft:"Save draft configuration", loadStudents:"Load approved students", chooseStudent:"Choose student", batchLabel:"Competition batch", saveBatch:"Save student batch", loadEnquiries:"Load registration enquiries", upiReview:"UPI payments · Admin verification", loadPayments:"Load pending payments", verifyPayment:"Verify payment", eligibilityReview:"Eligibility review", registrationId:"Registration ID", decision:"Decision", reviewNote:"Review note", submitDecision:"Submit eligibility decision" },
+  ta: { overview:"முகப்பு", register:"பதிவு", schedule:"போட்டி விவரங்கள்", exam:"தேர்வு அறை", account:"பங்கேற்பாளர் உள்நுழைவு", admin:"நிர்வாகி / பணியாளர் உள்நுழைவு", help:"உதவி & விதிகள்", online:"ஆன்லைன் போட்டி தளம்", explore:"பதிவு செய்ய", how:"போட்டி முறை", headline1:"வேகமாக சிந்தியுங்கள்.", headline2:"சிறப்பாக கணக்கிடுங்கள்.", intro:"சர்வதேச தரத்திலான ஆன்லைன் சொரோபன் போட்டி. இந்தியாவில் உள்ளவர்கள் மட்டுமே பங்கேற்கலாம். இந்திய மொபைல் எண், ரூபாய் கட்டணம் மற்றும் IST நேரங்கள் பயன்படுத்தப்படும்.", brand:"வட்டம்ஸ் சர்வதேச அபாகஸ் போட்டி", fullName:"முழுப் பெயர்", whatsapp:"WhatsApp எண்", accountType:"கணக்கு வகை", refreshPending:"நிலுவைப் பட்டியலைப் புதுப்பி", approveGenerate:"ஒப்புதல் அளித்து உள்நுழைவு விவரங்களை உருவாக்கு", reject:"நிராகரி", generateCredentials:"பயனர் பெயர் மற்றும் கடவுச்சொல் உருவாக்கு", competitionSlug:"போட்டி அடையாளப் பெயர்", competitionTitleLabel:"போட்டித் தலைப்பு", descriptionLabel:"விளக்கம்", rulesVersionLabel:"விதிகள் பதிப்பு", ageCutoffLabel:"வயது கணக்கீட்டு கடைசி தேதி", registrationOpensLabel:"பதிவு தொடங்கும் நேரம் (நேர மண்டலத்துடன்)", registrationClosesLabel:"பதிவு முடியும் நேரம் (நேர மண்டலத்துடன்)", competitionStartsLabel:"போட்டி தொடங்கும் நேரம்", competitionEndsLabel:"போட்டி முடியும் நேரம்", durationLabel:"இயல்புநிலை நேரம் (விநாடிகள்)", ageGroupsLabel:"வயது பிரிவுகள் JSON", saveDraft:"வரைவு அமைப்பைச் சேமி", loadStudents:"ஒப்புதல் பெற்ற மாணவர்களை ஏற்று", chooseStudent:"மாணவரைத் தேர்வு செய்", batchLabel:"போட்டி பேட்ச்", saveBatch:"மாணவர் பேட்சைச் சேமி", loadEnquiries:"பதிவு விசாரணைகளை ஏற்று", upiReview:"UPI கட்டணங்கள் · நிர்வாகச் சரிபார்ப்பு", loadPayments:"நிலுவைக் கட்டணங்களை ஏற்று", verifyPayment:"கட்டணத்தைச் சரிபார்", eligibilityReview:"தகுதி சரிபார்ப்பு", registrationId:"பதிவு எண்", decision:"முடிவு", reviewNote:"சரிபார்ப்பு குறிப்பு", submitDecision:"தகுதி முடிவைச் சமர்ப்பி" },
+  hi: { overview:"मुखपृष्ठ", register:"पंजीकरण", schedule:"प्रतियोगिता", exam:"परीक्षा कक्ष", account:"प्रतिभागी लॉगिन", admin:"व्यवस्थापक / स्टाफ लॉगिन", help:"सहायता और नियम", online:"ऑनलाइन प्रतियोगिता पोर्टल", explore:"पंजीकरण देखें", how:"प्रतियोगिता कैसे काम करती है", headline1:"तेज़ सोचें।", headline2:"बेहतर गणना करें।", intro:"अंतरराष्ट्रीय मानकों वाली ऑनलाइन सोरोबान प्रतियोगिता। केवल भारत में रहने वाले प्रतिभागियों के लिए। भारतीय मोबाइल नंबर, INR शुल्क और IST समय लागू हैं।", brand:"वट्टम्स अंतरराष्ट्रीय अबेकस प्रतियोगिता", fullName:"पूरा नाम", whatsapp:"WhatsApp नंबर", accountType:"खाता प्रकार", refreshPending:"लंबित सूची रीफ़्रेश करें", approveGenerate:"अनुमोदित करें और लॉगिन विवरण बनाएँ", reject:"अस्वीकार करें", generateCredentials:"यूज़रनेम और पासवर्ड बनाएँ", competitionSlug:"प्रतियोगिता स्लग", competitionTitleLabel:"प्रतियोगिता शीर्षक", descriptionLabel:"विवरण", rulesVersionLabel:"नियम संस्करण", ageCutoffLabel:"आयु कटऑफ तारीख", registrationOpensLabel:"पंजीकरण शुरू (समय क्षेत्र सहित)", registrationClosesLabel:"पंजीकरण समाप्त (समय क्षेत्र सहित)", competitionStartsLabel:"प्रतियोगिता शुरू", competitionEndsLabel:"प्रतियोगिता समाप्त", durationLabel:"डिफ़ॉल्ट अवधि (सेकंड)", ageGroupsLabel:"आयु समूह JSON", saveDraft:"ड्राफ्ट सेटिंग सहेजें", loadStudents:"स्वीकृत छात्र लोड करें", chooseStudent:"छात्र चुनें", batchLabel:"प्रतियोगिता बैच", saveBatch:"छात्र बैच सहेजें", loadEnquiries:"पंजीकरण पूछताछ लोड करें", upiReview:"UPI भुगतान · एडमिन सत्यापन", loadPayments:"लंबित भुगतान लोड करें", verifyPayment:"भुगतान सत्यापित करें", eligibilityReview:"पात्रता समीक्षा", registrationId:"पंजीकरण ID", decision:"निर्णय", reviewNote:"समीक्षा टिप्पणी", submitDecision:"पात्रता निर्णय जमा करें" },
+  te: { overview:"ముఖపుటం", register:"నమోదు", schedule:"పోటీ", exam:"పరీక్ష గది", account:"పాల్గొనేవారి లాగిన్", admin:"అడ్మిన్ / సిబ్బంది లాగిన్", help:"సహాయం & నియమాలు", online:"ఆన్‌లైన్ పోటీ పోర్టల్", explore:"నమోదు వివరాలు", how:"పోటీ విధానం", headline1:"వేగంగా ఆలోచించండి.", headline2:"మెరుగ్గా లెక్కించండి.", intro:"అంతర్జాతీయ ప్రమాణాలతో ఆన్‌లైన్ సోరోబన్ పోటీ. భారతదేశంలో ఉన్నవారు మాత్రమే పాల్గొనవచ్చు. భారతీయ మొబైల్ నంబర్, INR ఫీజులు, IST సమయాలు వర్తిస్తాయి.", brand:"వట్టమ్స్ అంతర్జాతీయ అబాకస్ పోటీ", fullName:"పూర్తి పేరు", whatsapp:"WhatsApp నంబర్", accountType:"ఖాతా రకం", refreshPending:"పెండింగ్ జాబితాను రిఫ్రెష్ చేయండి", approveGenerate:"ఆమోదించి లాగిన్ వివరాలు సృష్టించండి", reject:"తిరస్కరించండి", generateCredentials:"యూజర్‌నేమ్ మరియు పాస్‌వర్డ్ సృష్టించండి", competitionSlug:"పోటీ స్లగ్", competitionTitleLabel:"పోటీ శీర్షిక", descriptionLabel:"వివరణ", rulesVersionLabel:"నియమాల వెర్షన్", ageCutoffLabel:"వయస్సు కటాఫ్ తేదీ", registrationOpensLabel:"నమోదు ప్రారంభం (టైమ్‌జోన్‌తో)", registrationClosesLabel:"నమోదు ముగింపు (టైమ్‌జోన్‌తో)", competitionStartsLabel:"పోటీ ప్రారంభం", competitionEndsLabel:"పోటీ ముగింపు", durationLabel:"డిఫాల్ట్ వ్యవధి (సెకన్లు)", ageGroupsLabel:"వయస్సు సమూహాల JSON", saveDraft:"డ్రాఫ్ట్ సెట్టింగ్‌లను సేవ్ చేయండి", loadStudents:"ఆమోదించిన విద్యార్థులను లోడ్ చేయండి", chooseStudent:"విద్యార్థిని ఎంచుకోండి", batchLabel:"పోటీ బ్యాచ్", saveBatch:"విద్యార్థి బ్యాచ్‌ను సేవ్ చేయండి", loadEnquiries:"నమోదు విచారణలను లోడ్ చేయండి", upiReview:"UPI చెల్లింపులు · అడ్మిన్ ధృవీకరణ", loadPayments:"పెండింగ్ చెల్లింపులను లోడ్ చేయండి", verifyPayment:"చెల్లింపును ధృవీకరించండి", eligibilityReview:"అర్హత సమీక్ష", registrationId:"నమోదు ID", decision:"నిర్ణయం", reviewNote:"సమీక్ష గమనిక", submitDecision:"అర్హత నిర్ణయాన్ని సమర్పించండి" },
+  kn: { overview:"ಮುಖಪುಟ", register:"ನೋಂದಣಿ", schedule:"ಸ್ಪರ್ಧೆ", exam:"ಪರೀಕ್ಷಾ ಕೊಠಡಿ", account:"ಭಾಗವಹಿಸುವವರ ಲಾಗಿನ್", admin:"ನಿರ್ವಾಹಕ / ಸಿಬ್ಬಂದಿ ಲಾಗಿನ್", help:"ಸಹಾಯ ಮತ್ತು ನಿಯಮಗಳು", online:"ಆನ್‌ಲೈನ್ ಸ್ಪರ್ಧಾ ಪೋರ್ಟಲ್", explore:"ನೋಂದಣಿ ನೋಡಿ", how:"ಸ್ಪರ್ಧೆಯ ವಿಧಾನ", headline1:"ವೇಗವಾಗಿ ಯೋಚಿಸಿ.", headline2:"ಚೆನ್ನಾಗಿ ಲೆಕ್ಕ ಹಾಕಿ.", intro:"ಅಂತರರಾಷ್ಟ್ರೀಯ ಮಾನದಂಡದ ಆನ್‌ಲೈನ್ ಸೊರೊಬನ್ ಸ್ಪರ್ಧೆ. ಭಾರತದಲ್ಲಿರುವವರು ಮಾತ್ರ ಭಾಗವಹಿಸಬಹುದು. ಭಾರತೀಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ, INR ಶುಲ್ಕ ಮತ್ತು IST ಸಮಯ ಅನ್ವಯಿಸುತ್ತವೆ.", brand:"ವಟ್ಟಮ್ಸ್ ಅಂತರರಾಷ್ಟ್ರೀಯ ಅಬಾಕಸ್ ಸ್ಪರ್ಧೆ", fullName:"ಪೂರ್ಣ ಹೆಸರು", whatsapp:"WhatsApp ಸಂಖ್ಯೆ", accountType:"ಖಾತೆಯ ಪ್ರಕಾರ", refreshPending:"ಬಾಕಿ ಪಟ್ಟಿಯನ್ನು ರಿಫ್ರೆಶ್ ಮಾಡಿ", approveGenerate:"ಅನುಮೋದಿಸಿ ಲಾಗಿನ್ ವಿವರಗಳನ್ನು ರಚಿಸಿ", reject:"ತಿರಸ್ಕರಿಸಿ", generateCredentials:"ಬಳಕೆದಾರ ಹೆಸರು ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ರಚಿಸಿ", competitionSlug:"ಸ್ಪರ್ಧೆಯ ಸ್ಲಗ್", competitionTitleLabel:"ಸ್ಪರ್ಧೆಯ ಶೀರ್ಷಿಕೆ", descriptionLabel:"ವಿವರಣೆ", rulesVersionLabel:"ನಿಯಮಗಳ ಆವೃತ್ತಿ", ageCutoffLabel:"ವಯಸ್ಸಿನ ಕೊನೆಯ ದಿನಾಂಕ", registrationOpensLabel:"ನೋಂದಣಿ ಆರಂಭ (ಸಮಯ ವಲಯದೊಂದಿಗೆ)", registrationClosesLabel:"ನೋಂದಣಿ ಮುಕ್ತಾಯ (ಸಮಯ ವಲಯದೊಂದಿಗೆ)", competitionStartsLabel:"ಸ್ಪರ್ಧೆ ಆರಂಭ", competitionEndsLabel:"ಸ್ಪರ್ಧೆ ಮುಕ್ತಾಯ", durationLabel:"ಡೀಫಾಲ್ಟ್ ಅವಧಿ (ಸೆಕೆಂಡುಗಳು)", ageGroupsLabel:"ವಯಸ್ಸಿನ ಗುಂಪುಗಳ JSON", saveDraft:"ಕರಡು ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಉಳಿಸಿ", loadStudents:"ಅನುಮೋದಿತ ವಿದ್ಯಾರ್ಥಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಿ", chooseStudent:"ವಿದ್ಯಾರ್ಥಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ", batchLabel:"ಸ್ಪರ್ಧೆಯ ಬ್ಯಾಚ್", saveBatch:"ವಿದ್ಯಾರ್ಥಿ ಬ್ಯಾಚ್ ಉಳಿಸಿ", loadEnquiries:"ನೋಂದಣಿ ವಿಚಾರಣೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಿ", upiReview:"UPI ಪಾವತಿಗಳು · ನಿರ್ವಾಹಕ ಪರಿಶೀಲನೆ", loadPayments:"ಬಾಕಿ ಪಾವತಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಿ", verifyPayment:"ಪಾವತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ", eligibilityReview:"ಅರ್ಹತಾ ಪರಿಶೀಲನೆ", registrationId:"ನೋಂದಣಿ ID", decision:"ನಿರ್ಧಾರ", reviewNote:"ಪರಿಶೀಲನಾ ಟಿಪ್ಪಣಿ", submitDecision:"ಅರ್ಹತಾ ನಿರ್ಧಾರ ಸಲ್ಲಿಸಿ" },
+  ml: { overview:"ഹോം", register:"രജിസ്ട്രേഷൻ", schedule:"മത്സരം", exam:"പരീക്ഷാ മുറി", account:"പങ്കാളിയുടെ ലോഗിൻ", admin:"അഡ്മിൻ / സ്റ്റാഫ് ലോഗിൻ", help:"സഹായം & നിയമങ്ങൾ", online:"ഓൺലൈൻ മത്സര പോർട്ടൽ", explore:"രജിസ്ട്രേഷൻ കാണുക", how:"മത്സരം എങ്ങനെ", headline1:"വേഗത്തിൽ ചിന്തിക്കുക.", headline2:"മികച്ച രീതിയിൽ കണക്കുകൂട്ടുക.", intro:"അന്താരാഷ്ട്ര നിലവാരത്തിലുള്ള ഓൺലൈൻ സോറോബൻ മത്സരം. ഇന്ത്യയിൽ താമസിക്കുന്നവർക്ക് മാത്രം പങ്കെടുക്കാം. ഇന്ത്യൻ മൊബൈൽ നമ്പർ, INR ഫീസ്, IST സമയക്രമം എന്നിവ ബാധകം.", brand:"വട്ടംസ് അന്താരാഷ്ട്ര അബാക്കസ് മത്സരം", fullName:"പൂർണ്ണനാമം", whatsapp:"WhatsApp നമ്പർ", accountType:"അക്കൗണ്ട് തരം", refreshPending:"ബാക്കിയുള്ള പട്ടിക പുതുക്കുക", approveGenerate:"അംഗീകരിച്ച് ലോഗിൻ വിവരങ്ങൾ സൃഷ്ടിക്കുക", reject:"നിരസിക്കുക", generateCredentials:"ഉപയോക്തൃനാമവും പാസ്‌വേഡും സൃഷ്ടിക്കുക", competitionSlug:"മത്സര സ്ലഗ്", competitionTitleLabel:"മത്സര ശീർഷകം", descriptionLabel:"വിവരണം", rulesVersionLabel:"നിയമങ്ങളുടെ പതിപ്പ്", ageCutoffLabel:"പ്രായപരിധി തീയതി", registrationOpensLabel:"രജിസ്ട്രേഷൻ ആരംഭം (സമയമേഖലയോടെ)", registrationClosesLabel:"രജിസ്ട്രേഷൻ അവസാനിക്കൽ (സമയമേഖലയോടെ)", competitionStartsLabel:"മത്സരം ആരംഭിക്കുന്നു", competitionEndsLabel:"മത്സരം അവസാനിക്കുന്നു", durationLabel:"സ്ഥിര ദൈർഘ്യം (സെക്കൻഡ്)", ageGroupsLabel:"പ്രായവിഭാഗങ്ങളുടെ JSON", saveDraft:"ഡ്രാഫ്റ്റ് ക്രമീകരണം സംരക്ഷിക്കുക", loadStudents:"അംഗീകരിച്ച വിദ്യാർത്ഥികളെ ലോഡ് ചെയ്യുക", chooseStudent:"വിദ്യാർത്ഥിയെ തിരഞ്ഞെടുക്കുക", batchLabel:"മത്സര ബാച്ച്", saveBatch:"വിദ്യാർത്ഥിയുടെ ബാച്ച് സംരക്ഷിക്കുക", loadEnquiries:"രജിസ്ട്രേഷൻ അന്വേഷണങ്ങൾ ലോഡ് ചെയ്യുക", upiReview:"UPI പേയ്മെന്റുകൾ · അഡ്മിൻ പരിശോധന", loadPayments:"ബാക്കിയുള്ള പേയ്മെന്റുകൾ ലോഡ് ചെയ്യുക", verifyPayment:"പേയ്മെന്റ് പരിശോധിക്കുക", eligibilityReview:"യോഗ്യതാ പരിശോധന", registrationId:"രജിസ്ട്രേഷൻ ID", decision:"തീരുമാനം", reviewNote:"പരിശോധന കുറിപ്പ്", submitDecision:"യോഗ്യതാ തീരുമാനം സമർപ്പിക്കുക" }
 
 };
 
@@ -801,7 +801,7 @@ function AdminConsole() {
         <h3>{t("accountCreator")}</h3>
         <label htmlFor="pending-username">Username</label>
         <input id="pending-username" required minLength={3} maxLength={32} pattern="[a-zA-Z0-9][a-zA-Z0-9._-]{2,31}" value={pendingUsername} onChange={e => setPendingUsername(e.target.value.toLowerCase())} />
-        <label htmlFor="pending-type">Account type</label>
+        <label htmlFor="pending-type">{t("accountType")}</label>
         <select id="pending-type" value={pendingType} onChange={e => setPendingType(e.target.value)}><option value="participant">Participant</option><option value="staff">Staff</option></select>
         <label htmlFor="pending-phone">Recipient WhatsApp number (+91)</label>
         <input id="pending-phone" required value={pendingPhone} onChange={e => setPendingPhone(e.target.value)} placeholder="+91 9XXXXXXXXX" />
@@ -831,7 +831,7 @@ function AdminConsole() {
           <p>Username: <code>{item.username}</code> · {item.account_type.replaceAll("_", " ")} · {item.is_active ? "Active" : "Inactive"}</p>
           <label htmlFor={`account-name-${item.user_id}`}>User's full name</label>
           <input id={`account-name-${item.user_id}`} value={contactNames[item.user_id] ?? item.display_name ?? item.username} onChange={e => setContactNames(current => ({ ...current, [item.user_id]: e.target.value }))} placeholder="Full name" />
-          <label htmlFor={`account-phone-${item.user_id}`}>WhatsApp number</label>
+          <label htmlFor={`account-phone-${item.user_id}`}>{t("whatsapp")}</label>
           <input id={`account-phone-${item.user_id}`} inputMode="tel" value={contactPhones[item.user_id] ?? item.whatsapp_phone ?? ""} onChange={e => setContactPhones(current => ({ ...current, [item.user_id]: e.target.value }))} placeholder="+91 9XXXXXXXXX" />
           <button className="secondary" type="button" disabled={busy || !(contactPhones[item.user_id] ?? item.whatsapp_phone ?? "").trim() || (contactNames[item.user_id] ?? item.display_name ?? item.username).trim().length < 2} onClick={() => void manageUserAccount("save_account_contact", item, contactPhones[item.user_id] ?? item.whatsapp_phone ?? "")}>Save name & WhatsApp</button>
           <small>Created: {item.created_at ? new Date(item.created_at).toLocaleString() : "Date unavailable"}</small>
@@ -844,10 +844,10 @@ function AdminConsole() {
       </section>
       <section className="auth-form">
         <h3>{t("pendingApprovals")}</h3>
-        <button className="secondary" type="button" onClick={loadPendingAccounts}>Refresh pending list</button>
+        <button className="secondary" type="button" onClick={loadPendingAccounts}>{t("refreshPending")}</button>
         {pendingAccounts.map(item => <article className="info-card" key={item.id}>
           <strong>{item.username}</strong><p>{item.account_type} · WhatsApp {item.whatsapp_phone}</p>
-          <button className="primary" type="button" disabled={busy} onClick={() => approvePending(item.id)}>Approve & generate credentials</button>
+          <button className="primary" type="button" disabled={busy} onClick={() => approvePending(item.id)}>{t("approveGenerate")}</button>
           <button className="secondary" type="button" disabled={busy} onClick={() => rejectPending(item.id)}>Reject</button>
         </article>)}
         {whatsappLink && <p><a href={whatsappLink} target="_blank" rel="noreferrer">Open WhatsApp credential message →</a></p>}
@@ -871,7 +871,7 @@ function AdminConsole() {
         }
       }}>
         <h3>{t("createAccount")}</h3>
-        <label htmlFor="new-account-name">Full name</label>
+        <label htmlFor="new-account-name">{t("fullName")}</label>
         <input id="new-account-name" required minLength={2} maxLength={100} value={newDisplayName} onChange={e => setNewDisplayName(e.target.value)} placeholder="Enter user's full name" />
         <label htmlFor="new-account-phone">WhatsApp number</label>
         <input id="new-account-phone" required inputMode="tel" value={newWhatsappPhone} onChange={e => setNewWhatsappPhone(e.target.value)} placeholder="+91 9XXXXXXXXX" />
@@ -880,7 +880,7 @@ function AdminConsole() {
         <select id="new-account-type" value={newAccountType} onChange={e => setNewAccountType(e.target.value)}>
           <option value="participant">Participant</option><option value="student">Student</option><option value="guardian">Guardian</option><option value="staff">Staff</option><option value="competition_admin">Competition Admin</option><option value="reviewer">Reviewer</option><option value="support">Support</option>
         </select>
-        <button className="primary" type="submit" disabled={busy}>{busy ? "Creating account…" : "Generate username & password"}</button>
+        <button className="primary" type="submit" disabled={busy}>{busy ? "Creating account…" : t("generateCredentials")}</button>
         <p className="form-note">Username is derived from the full name. A secure temporary password is generated on the server.</p>
       </form>
       {createdCredential && <section className="notice">
@@ -899,48 +899,48 @@ function AdminConsole() {
         <h3>{t("configuration")}</h3>
         <label htmlFor="admin-competition-id">Existing competition ID (leave blank to create)</label>
         <input id="admin-competition-id" value={competitionId} onChange={e => setCompetitionId(e.target.value)} placeholder="UUID for an existing competition" />
-        <label htmlFor="admin-slug">Competition slug</label>
+        <label htmlFor="admin-slug">{t("competitionSlug")}</label>
         <input id="admin-slug" required maxLength={100} value={slug} onChange={e => setSlug(e.target.value)} />
-        <label htmlFor="admin-title">Competition title</label>
+        <label htmlFor="admin-title">{t("competitionTitleLabel")}</label>
         <input id="admin-title" required maxLength={160} value={title} onChange={e => setTitle(e.target.value)} />
-        <label htmlFor="admin-description">Description</label>
+        <label htmlFor="admin-description">{t("descriptionLabel")}</label>
         <textarea id="admin-description" value={description} onChange={e => setDescription(e.target.value)} />
-        <label htmlFor="admin-rules">Rules version</label>
+        <label htmlFor="admin-rules">{t("rulesVersionLabel")}</label>
         <input id="admin-rules" required value={rulesVersion} onChange={e => setRulesVersion(e.target.value)} />
-        <label htmlFor="admin-cutoff">Age cutoff date</label>
+        <label htmlFor="admin-cutoff">{t("ageCutoffLabel")}</label>
         <input id="admin-cutoff" type="date" required value={ageCutoff} onChange={e => setAgeCutoff(e.target.value)} />
-        <label htmlFor="admin-opens">Registration opens (with timezone)</label>
+        <label htmlFor="admin-opens">{t("registrationOpensLabel")}</label>
         <input id="admin-opens" type="datetime-local" value={registrationOpens} onChange={e => setRegistrationOpens(e.target.value)} />
-        <label htmlFor="admin-closes">Registration closes (with timezone)</label>
+        <label htmlFor="admin-closes">{t("registrationClosesLabel")}</label>
         <input id="admin-closes" type="datetime-local" value={registrationCloses} onChange={e => setRegistrationCloses(e.target.value)} />
-        <label htmlFor="admin-starts">Competition starts (with timezone)</label>
+        <label htmlFor="admin-starts">{t("competitionStartsLabel")}</label>
         <input id="admin-starts" type="datetime-local" value={startsAt} onChange={e => setStartsAt(e.target.value)} />
-        <label htmlFor="admin-ends">Competition ends (with timezone)</label>
+        <label htmlFor="admin-ends">{t("competitionEndsLabel")}</label>
         <input id="admin-ends" type="datetime-local" value={endsAt} onChange={e => setEndsAt(e.target.value)} />
-        <label htmlFor="admin-duration">Default duration (seconds)</label>
+        <label htmlFor="admin-duration">{t("durationLabel")}</label>
         <input id="admin-duration" type="number" min="60" max="14400" required value={duration} onChange={e => setDuration(e.target.value)} />
-        <label htmlFor="admin-age-groups">Age groups JSON</label>
+        <label htmlFor="admin-age-groups">{t("ageGroupsLabel")}</label>
         <textarea id="admin-age-groups" rows={8} required value={ageGroupsJson} onChange={e => setAgeGroupsJson(e.target.value)} />
         <p className="form-note">The example age band is a draft placeholder only. Replace it with competition-owner-approved age boundaries before saving. Saving creates a draft; it does not open registration.</p>
-        <button className="primary" type="submit" disabled={busy}>{busy ? "Saving securely…" : "Save draft configuration"}</button>
+        <button className="primary" type="submit" disabled={busy}>{busy ? "Saving securely…" : t("saveDraft")}</button>
       </form>
       <hr />
       <section className="auth-form">
         <h3>{t("batchAllocation")}</h3>
-        <button className="secondary" type="button" onClick={loadApprovedRegistrations} disabled={busy}>{busy ? "Loading…" : "Load approved students"}</button>
+        <button className="secondary" type="button" onClick={loadApprovedRegistrations} disabled={busy}>{busy ? "Loading…" : t("loadStudents")}</button>
         {batchListLoaded && approvedRegistrations.length > 0 && <>
-          <label htmlFor="approved-registration-select">Choose student</label>
+          <label htmlFor="approved-registration-select">{t("chooseStudent")}</label>
           <select id="approved-registration-select" value={selectedRegistrationId} onChange={e => setSelectedRegistrationId(e.target.value)}>
             {approvedRegistrations.map(student => <option key={student.id} value={student.id}>{student.student_display_name} · {student.age_group?.label ?? "Age group pending"} · {student.batch_no ? "Batch " + student.batch_no : "Not assigned"}</option>)}
           </select>
-          <label htmlFor="batch-number">Competition batch</label>
+          <label htmlFor="batch-number">{t("batchLabel")}</label>
           <select id="batch-number" value={batchNo} onChange={e => setBatchNo(e.target.value)}>
             <option value="1">Batch 1 · 10:30 AM</option><option value="2">Batch 2 · 12:30 PM</option><option value="3">Batch 3 · 3:30 PM</option><option value="4">Batch 4 · 4:30 PM</option><option value="5">Batch 5 · 5:30 PM</option><option value="6">Batch 6 · 6:30 PM</option>
           </select>
           <button className="primary" type="button" disabled={busy || !selectedRegistrationId} onClick={async () => {
             await callAdmin("assign_registration_batch", { registration_id: selectedRegistrationId, batch_no: Number(batchNo) });
             await loadApprovedRegistrations();
-          }}>{busy ? "Saving…" : "Save student batch"}</button>
+          }}>{busy ? "Saving…" : t("saveBatch")}</button>
         </>}
         {batchListLoaded && approvedRegistrations.length === 0 && <p className="form-note">No approved and confirmed students are available for batch allocation.</p>}
       </section>
@@ -948,7 +948,7 @@ function AdminConsole() {
       <section className="auth-form">
         <h3>{t("enquiries")}</h3>
         <p className="form-note">People who saved their name, mobile, age and email before signing in.</p>
-        <button className="secondary" type="button" onClick={loadRegistrationLeads} disabled={busy}>{busy ? "Loading…" : "Load registration enquiries"}</button>
+        <button className="secondary" type="button" onClick={loadRegistrationLeads} disabled={busy}>{busy ? "Loading…" : t("loadEnquiries")}</button>
         {registrationLeadsLoaded && registrationLeads.length === 0 && <p className="form-note">No enquiries received yet.</p>}
         {registrationLeads.map(lead => <article className="info-card" key={lead.id}>
           <h3>{lead.full_name} · Age {lead.age_years}</h3>
@@ -960,33 +960,33 @@ function AdminConsole() {
       </section>
       <hr />
       {(staffRole === "super_admin" || staffRole === "competition_admin") && <section className="auth-form">
-        <h3>UPI payments · Admin verification</h3>
+        <h3>{t("upiReview")}</h3>
         <p className="form-note">Verify the transaction in the receiving bank / UPI account before approving. Submitted references remain pending until checked.</p>
-        <button className="secondary" type="button" onClick={loadPendingPayments} disabled={busy}>{busy ? "Loading…" : "Load pending payments"}</button>
+        <button className="secondary" type="button" onClick={loadPendingPayments} disabled={busy}>{busy ? "Loading…" : t("loadPayments")}</button>
         {pendingPaymentsLoaded && pendingPayments.length === 0 && <p className="form-note">No pending payments.</p>}
         {pendingPayments.map(payment => <article className="info-card" key={payment.id}>
           <h3>{payment.registrations?.student_display_name ?? "Participant"} · ₹{payment.amount_inr}</h3>
           <p>{payment.payment_stage === "prebooking" ? "Pre-booking" : "Balance"} · UPI reference: <code>{payment.provider_reference}</code></p>
           <p>Submitted: {new Date(payment.submitted_at).toLocaleString()} · Registration: <code>{payment.registration_id.slice(0,8).toUpperCase()}</code></p>
           <div className="hero-actions">
-            <button className="primary" type="button" disabled={busy} onClick={() => void reviewPayment(payment.id, "verified")}>Verify payment</button>
+            <button className="primary" type="button" disabled={busy} onClick={() => void reviewPayment(payment.id, "verified")}>{t("verifyPayment")}</button>
             <button className="secondary" type="button" disabled={busy} onClick={() => void reviewPayment(payment.id, "rejected")}>Reject</button>
           </div>
         </article>)}
       </section>}
       <form className="auth-form" onSubmit={submitReview}>
-        <h3>Eligibility review</h3>
-        <label htmlFor="admin-registration-id">Registration ID</label>
+        <h3>{t("eligibilityReview")}</h3>
+        <label htmlFor="admin-registration-id">{t("registrationId")}</label>
         <input id="admin-registration-id" required value={reviewId} onChange={e => setReviewId(e.target.value)} placeholder="Registration UUID" />
-        <label htmlFor="admin-decision">Decision</label>
+        <label htmlFor="admin-decision">{t("decision")}</label>
         <select id="admin-decision" value={decision} onChange={e => setDecision(e.target.value as typeof decision)}>
           <option value="approved">Approve eligibility</option>
           <option value="rejected">Reject eligibility</option>
           <option value="needs_information">Request more information</option>
         </select>
-        <label htmlFor="admin-review-note">Review note</label>
+        <label htmlFor="admin-review-note">{t("reviewNote")}</label>
         <textarea id="admin-review-note" maxLength={1000} value={reviewNote} onChange={e => setReviewNote(e.target.value)} />
-        <button className="primary" type="submit" disabled={busy}>{busy ? "Submitting…" : "Submit eligibility decision"}</button>
+        <button className="primary" type="submit" disabled={busy}>{busy ? "Submitting…" : t("submitDecision")}</button>
       </form>
       </>}
 
