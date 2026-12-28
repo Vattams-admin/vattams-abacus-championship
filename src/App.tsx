@@ -63,21 +63,31 @@ const nav: { id: PortalView; label: string }[] = [
   { id: "help", label: "Help & rules" }
 ];
 
+const routePaths: Record<PortalView, string> = {
+  overview: "/", register: "/registration", schedule: "/competition",
+  exam: "/exam", account: "/account", admin: "/admin", help: "/help"
+};
+const routeViews = Object.fromEntries(Object.entries(routePaths).map(([view, path]) => [path, view])) as Record<string, PortalView>;
+
+function viewFromPath(pathname: string): PortalView {
+  return routeViews[pathname.replace(/\/$/, "") || "/"] ?? "overview";
+}
+
 function App() {
-  const [view, setView] = useState<PortalView>(() => window.location.pathname.replace(/\/$/, "") === "/registration" ? "register" : "overview");
+  const [view, setView] = useState<PortalView>(() => viewFromPath(window.location.pathname));
   const [language, setLanguage] = useState<Language>(() => { const saved = window.localStorage.getItem("vattams-abacus-language"); return saved === "ta" || saved === "hi" || saved === "te" || saved === "kn" || saved === "ml" ? saved : "en"; });
   const t = (key: string) => adminTranslations[language]?.[key] ?? extraTranslations[language]?.[key] ?? registrationTranslations[language]?.[key] ?? translations[language][key] ?? translations.en[key] ?? key;
   function changeLanguage(next: Language) { setLanguage(next); window.localStorage.setItem("vattams-abacus-language", next); }
   function navigateTo(next: PortalView) {
     setView(next);
-    const target = next === "register" ? "/registration" : "/";
+    const target = routePaths[next];
     if (window.location.pathname !== target) window.history.pushState({}, "", target);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   useEffect(() => {
     const handleNavigate = (event: Event) => navigateTo((event as CustomEvent<PortalView>).detail);
-    const handlePopState = () => setView(window.location.pathname.replace(/\/$/, "") === "/registration" ? "register" : "overview");
+    const handlePopState = () => setView(viewFromPath(window.location.pathname));
     window.addEventListener("abacus:navigate", handleNavigate);
     window.addEventListener("popstate", handlePopState);
     return () => {
@@ -97,7 +107,7 @@ function App() {
         <div className="topbar-tools"><label className="language-picker"><span>{t("languageLabel")}</span><select aria-label="Select language" value={language} onChange={e => changeLanguage(e.target.value as Language)}><option value="en">English</option><option value="ta">தமிழ்</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option></select></label><span className="online-pill"><i /> {t("online")}</span></div>
       </header>
 
-      <section className="hero hero-premium">
+      {view === "overview" && <section className="hero hero-premium">
         <div className="hero-copy">
           <div className="hero-kicker"><span className="kicker-dot" /> {t("homeHeroKicker")}</div>
           <p className="eyebrow">{t("homeEyebrow")}</p>
