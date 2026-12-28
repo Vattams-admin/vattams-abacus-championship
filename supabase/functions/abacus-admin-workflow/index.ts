@@ -295,7 +295,20 @@ Deno.serve(async req => {
     const { data: currentAuth } = await admin.auth.admin.getUserById(targetUserId);
     const { error: passwordError } = await admin.auth.admin.updateUserById(targetUserId, { password: temporaryPassword, user_metadata: { ...(currentAuth.user?.user_metadata ?? {}), must_change_password: true } });
     if (passwordError) return reply({ error: "Password reset failed" }, 422, origin);
-    return reply({ ok: true, result: { username: target.username, display_name: target.display_name ?? target.username, temporary_password: temporaryPassword, whatsapp_phone: target.whatsapp_phone, whatsapp_link: whatsappCredentialLink(target.whatsapp_phone, target.display_name ?? target.username, target.username, temporaryPassword), message: "Temporary password generated. Copy it now and share it securely; it will not be shown again." } }, 200, origin);
+
+    // Verify the exact credential with GoTrue before returning it to the administrator.
+    // This prevents a successful Admin API update response from being mistaken for a usable login.
+    const verifier = createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+    const { data: verifiedLogin, error: verificationError } = await verifier.auth.signInWithPassword({
+      email: emailFor(target.username),
+      password: temporaryPassword
+    });
+    const credentialVerified = !verificationError && verifiedLogin.user?.id === targetUserId;
+    await verifier.auth.signOut().catch(() => ({ error: null }));
+    if (!credentialVerified) {
+      return reply({ error: "Password update was accepted but login verification failed. Do not share this credential; contact technical support." }, 502, origin);
+    }
+    return reply({ ok: true, result: { username: target.username, display_name: target.display_name ?? target.username, temporary_password: temporaryPassword, credential_verified: true, whatsapp_phone: target.whatsapp_phone, whatsapp_link: whatsappCredentialLink(target.whatsapp_phone, target.display_name ?? target.username, target.username, temporaryPassword), message: "Temporary password generated and verified against live Auth login. Copy it now and share it securely; it will not be shown again." } }, 200, origin);
   }
 
   if (action === "save_account_contact") {
