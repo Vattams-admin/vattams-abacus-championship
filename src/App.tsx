@@ -389,6 +389,7 @@ type GuardianPayment = {
 
 type GuardianRegistration = {
   id: string;
+  public_registration_id: string;
   student_display_name: string;
   eligibility_status: string;
   registration_status: string;
@@ -652,9 +653,9 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
                 const amount = balanceReady ? registration.competition_fee_inr - registration.prebooking_fee_inr : registration.prebooking_fee_inr;
                 const paymentOpen = !registration.prebooking_payment_opens_at || Date.now() >= Date.parse(registration.prebooking_payment_opens_at);
                 const key = registration.id + ":" + stage;
-                const upi = "upi://pay?pa=karthika.abl%40oksbi&pn=VATTAMS%20International%20Abacus%20Competition&am=" + amount + "&cu=INR&tn=" + encodeURIComponent((stage === "balance" ? "R2 Balance " : "R2 Prebooking ") + registration.id);
+                const upi = "upi://pay?pa=karthika.abl%40oksbi&pn=VATTAMS%20International%20Abacus%20Competition&am=" + amount + "&cu=INR&tn=" + encodeURIComponent((stage === "balance" ? "R2 Balance " : "R2 Prebooking ") + registration.public_registration_id);
                 return <article className="info-card" key={registration.id}>
-                  <span className="card-number">Registration · {registration.id.slice(0, 8).toUpperCase()}</span>
+                  <span className="card-number">Registration · {registration.public_registration_id}</span>
                   <h3>{registration.student_display_name}</h3>
                   <p>Eligibility: {registration.eligibility_status.replaceAll("_", " ")} · Batch: {registration.batch_no ?? "Pending"}</p>
                   <p><strong>Pre-booking:</strong> ₹{registration.prebooking_fee_inr} · {prebooking?.status ?? "Not paid"}</p>
@@ -715,7 +716,7 @@ function AdminConsole() {
   const [approvedRegistrations, setApprovedRegistrations] = useState<Array<{id:string;student_display_name:string;date_of_birth:string;batch_no:number|null;age_group?:{code:string;label:string}|null}>>([]);
   const [registrationLeads, setRegistrationLeads] = useState<Array<{id:string;full_name:string;mobile_number:string;age_years:number;email:string;status:string;created_at:string}>>([]);
   const [registrationLeadsLoaded, setRegistrationLeadsLoaded] = useState(false);
-  const [pendingPayments, setPendingPayments] = useState<Array<{id:string;registration_id:string;payment_stage:string;amount_inr:number;provider_reference:string;status:string;submitted_at:string;registrations:{student_display_name:string;date_of_birth:string;batch_no:number|null}}>>([]);
+  const [pendingPayments, setPendingPayments] = useState<Array<{id:string;registration_id:string;payment_stage:string;amount_inr:number;provider_reference:string;status:string;submitted_at:string;registrations:{student_display_name:string;date_of_birth:string;batch_no:number|null;public_registration_id:string}}>>([]);
   const [pendingPaymentsLoaded, setPendingPaymentsLoaded] = useState(false);
   const [paymentWhatsappLink, setPaymentWhatsappLink] = useState("");
   const [batchListLoaded, setBatchListLoaded] = useState(false);
@@ -1222,7 +1223,7 @@ function AdminConsole() {
         {pendingPayments.map(payment => <article className="info-card" key={payment.id}>
           <h3>{payment.registrations?.student_display_name ?? t("participant")} · ₹{payment.amount_inr}</h3>
           <p>{payment.payment_stage === "prebooking" ? t("prebooking") : t("balance")} · {t("upiReference")}: <code>{payment.provider_reference}</code></p>
-          <p>{t("submittedLabel")}: {new Date(payment.submitted_at).toLocaleString()} · {t("registrationLabel")}: <code>{payment.registration_id.slice(0,8).toUpperCase()}</code></p>
+          <p>{t("submittedLabel")}: {new Date(payment.submitted_at).toLocaleString()} · {t("registrationLabel")}: <code>{payment.registrations.public_registration_id}</code></p>
           <div className="hero-actions">
             <button className="primary" type="button" disabled={busy} onClick={() => void reviewPayment(payment.id, "verified")}>{t("verifyPayment")}</button>
             <button className="secondary" type="button" disabled={busy} onClick={() => void reviewPayment(payment.id, "rejected")}>{t("rejectPayment")}</button>
@@ -1232,7 +1233,7 @@ function AdminConsole() {
       <form className="auth-form" onSubmit={submitReview}>
         <h3>{t("eligibilityReview")}</h3>
         <label htmlFor="admin-registration-id">{t("registrationId")}</label>
-        <input id="admin-registration-id" required value={reviewId} onChange={e => setReviewId(e.target.value)} placeholder={t("registrationUuid")} />
+        <input id="admin-registration-id" required value={reviewId} onChange={e => setReviewId(e.target.value)} placeholder="VATTAMS-2027-PARTICIPANT-000001" />
         <label htmlFor="admin-decision">{t("decision")}</label>
         <select id="admin-decision" value={decision} onChange={e => setDecision(e.target.value as typeof decision)}>
           <option value="approved">{t("approveEligibility")}</option>
