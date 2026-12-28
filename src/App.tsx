@@ -711,6 +711,8 @@ function AdminConsole() {
   const [duration, setDuration] = useState("1800");
   const [ageGroupsJson, setAgeGroupsJson] = useState('[\n  { "code": "OPEN", "label": "Age group", "min_age_months": 0, "max_age_months": 1200, "question_count": 30, "duration_seconds": 1800 }\n]');
   const [reviewId, setReviewId] = useState("");
+  const [eligibilityCandidates, setEligibilityCandidates] = useState<Array<{id:string;student_display_name:string;public_registration_id:string;date_of_birth:string;eligibility_status:string;registration_status:string;batch_no:number|null}>>([]);
+  const [eligibilityLoaded, setEligibilityLoaded] = useState(false);
   const [decision, setDecision] = useState<"approved" | "rejected" | "needs_information">("approved");
   const [reviewNote, setReviewNote] = useState("");
   const [approvedRegistrations, setApprovedRegistrations] = useState<Array<{id:string;student_display_name:string;date_of_birth:string;batch_no:number|null;age_group?:{code:string;label:string}|null}>>([]);
@@ -1010,6 +1012,38 @@ function AdminConsole() {
     });
   }
 
+  async function loadEligibilityCandidates() {
+    if (!supabase) return;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "list_eligibility_candidates" } });
+      if (invokeError || data?.error) setError(invokeError?.message ?? data?.error ?? "Unable to load paid candidates.");
+      else {
+        setEligibilityCandidates(Array.isArray(data?.result) ? data.result : []);
+        setEligibilityLoaded(true);
+        setMessage((data?.result?.length ?? 0) + " paid candidates awaiting eligibility review.");
+      }
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to load paid candidates."); }
+    finally { setBusy(false); }
+  }
+
+  async function approveEligibilityCandidate(candidate: typeof eligibilityCandidates[number]) {
+    if (!window.confirm(candidate.student_display_name + " — eligibility approve செய்யவா?")) return;
+    if (!supabase) return;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", {
+        body: { action: "review_registration", registration_id: candidate.public_registration_id || candidate.id, decision: "approved", note: "Eligibility approved by admin." }
+      });
+      if (invokeError || data?.error) setError(invokeError?.message ?? data?.error ?? "Eligibility approval failed.");
+      else {
+        setEligibilityCandidates(current => current.filter(item => item.id !== candidate.id));
+        setMessage(candidate.student_display_name + " eligibility approved. Pending list updated.");
+      }
+    } catch (e) { setError(e instanceof Error ? e.message : "Eligibility approval failed."); }
+    finally { setBusy(false); }
+  }
+
   async function submitReview(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     await callAdmin("review_registration", {
@@ -1230,20 +1264,37 @@ function AdminConsole() {
           </div>
         </article>)}
       </section>}
-      <form className="auth-form" onSubmit={submitReview}>
+      <section className="auth-form">
         <h3>{t("eligibilityReview")}</h3>
-        <label htmlFor="admin-registration-id">{t("registrationId")}</label>
-        <input id="admin-registration-id" required value={reviewId} onChange={e => setReviewId(e.target.value)} placeholder="VATTAMS-2027-PARTICIPANT-000001" />
-        <label htmlFor="admin-decision">{t("decision")}</label>
-        <select id="admin-decision" value={decision} onChange={e => setDecision(e.target.value as typeof decision)}>
-          <option value="approved">{t("approveEligibility")}</option>
-          <option value="rejected">{t("rejectEligibility")}</option>
-          <option value="needs_information">{t("requestInfo")}</option>
-        </select>
-        <label htmlFor="admin-review-note">{t("reviewNote")}</label>
-        <textarea id="admin-review-note" maxLength={1000} value={reviewNote} onChange={e => setReviewNote(e.target.value)} />
-        <button className="primary" type="submit" disabled={busy}>{busy ? t("submitting") : t("submitDecision")}</button>
-      </form>
+        <p className="form-note">Verified payment செய்த candidates மட்டும் இங்கே வரும். Eligibility approve செய்ததும் இந்த பட்டியலில் இருந்து மறையும்.</p>
+        <button className="secondary" type="button" onClick={loadEligibilityCandidates} disabled={busy}>{busy ? t("loading") : "Eligibility · Paid Candidates"}</button>
+        {eligibilityLoaded && eligibilityCandidates.length === 0 && <p className="form-note">Eligibility approval pending candidates இல்லை.</p>}
+        {eligibilityCandidates.length > 0 && <div className="eligibility-candidate-list">
+          {eligibilityCandidates.map(candidate => <article className="info-card" key={candidate.id}>
+            <h3>{candidate.student_display_name}</h3>
+            <p>Registration: <code>{candidate.public_registration_id}</code></p>
+            <p>DOB: {candidate.date_of_birth} · Batch: {candidate.batch_no ?? "Not assigned"}</p>
+            <span className="status-tag">{candidate.eligibility_status?.replaceAll("_", " ") ?? "Pending"}</span>
+            <button className="primary" type="button" disabled={busy} onClick={() => void approveEligibilityCandidate(candidate)}>Approve Eligibility</button>
+          </article>)}
+        </div>}
+        <details>
+          <summary>Manual eligibility review</summary>
+          <form className="auth-form" onSubmit={submitReview}>
+            <label htmlFor="admin-registration-id">{t("registrationId")}</label>
+            <input id="admin-registration-id" required value={reviewId} onChange={e => setReviewId(e.target.value)} placeholder="VATTAMS-2027-PARTICIPANT-000001" />
+            <label htmlFor="admin-decision">{t("decision")}</label>
+            <select id="admin-decision" value={decision} onChange={e => setDecision(e.target.value as typeof decision)}>
+              <option value="approved">{t("approveEligibility")}</option>
+              <option value="rejected">{t("rejectEligibility")}</option>
+              <option value="needs_information">{t("requestInfo")}</option>
+            </select>
+            <label htmlFor="admin-review-note">{t("reviewNote")}</label>
+            <textarea id="admin-review-note" maxLength={1000} value={reviewNote} onChange={e => setReviewNote(e.target.value)} />
+            <button className="primary" type="submit" disabled={busy}>{busy ? t("submitting") : t("submitDecision")}</button>
+          </form>
+        </details>
+      </section>
       </>}
 
     </>}
