@@ -647,7 +647,6 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
       const requests = Array.isArray(data?.guardian_requests) ? data.guardian_requests as GuardianRequest[] : [];
       setGuardianRequests(requests);
       setGuardianRegistrations(Array.isArray(data?.guardian_registrations) ? data.guardian_registrations as GuardianRegistration[] : []);
-      setGuardianPracticeSummaries(Array.isArray(data?.practice_progress) ? data.practice_progress as GuardianPracticeSummary[] : []);
       setGuardianForms(current => {
         const next = { ...current };
         for (const request of requests) if (!next[request.id]) next[request.id] = { studentName: request.student_name || "", dob: "", accepted: false };
@@ -1580,7 +1579,7 @@ function PracticeCenter() {
     <div className="practice-video-library">
       <div><p className="eyebrow">VIDEO LEARNING</p><h3>Practice & Learning Videos</h3></div>
       {videoLoading ? <p className="form-note">Loading videos…</p> : videoError ? <p className="form-error">{videoError}</p> : videos.length === 0 ? <p className="form-note">புதிய learning videos விரைவில் இங்கே வரும்.</p> :
-        <div className="practice-video-grid">{videos.map(video => <article className="practice-video-card" key={video.id}><video controls preload="metadata" playsInline src={video.signed_url}>Your browser does not support video playback.</video><h4>{video.title}</h4>{video.description && <p>{video.description}</p>}</article>)}</div></>}
+        <div className="practice-video-grid">{videos.map(video => <article className="practice-video-card" key={video.id}><video controls preload="metadata" playsInline src={video.signed_url}>Your browser does not support video playback.</video><h4>{video.title}</h4>{video.description && <p>{video.description}</p>}</article>)}</div>}
     </div>
   </section>;
 }
