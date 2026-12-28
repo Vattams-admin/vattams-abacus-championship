@@ -407,6 +407,8 @@ function AdminConsole() {
   const [approvedRegistrations, setApprovedRegistrations] = useState<Array<{id:string;student_display_name:string;date_of_birth:string;batch_no:number|null;age_group?:{code:string;label:string}|null}>>([]);
   const [registrationLeads, setRegistrationLeads] = useState<Array<{id:string;full_name:string;mobile_number:string;age_years:number;email:string;status:string;created_at:string}>>([]);
   const [registrationLeadsLoaded, setRegistrationLeadsLoaded] = useState(false);
+  const [pendingPayments, setPendingPayments] = useState<Array<{id:string;registration_id:string;payment_stage:string;amount_inr:number;provider_reference:string;status:string;submitted_at:string;registrations:{student_display_name:string;date_of_birth:string;batch_no:number|null}}>>([]);
+  const [pendingPaymentsLoaded, setPendingPaymentsLoaded] = useState(false);
   const [batchListLoaded, setBatchListLoaded] = useState(false);
   const [selectedRegistrationId, setSelectedRegistrationId] = useState("");
   const [batchNo, setBatchNo] = useState("1");
@@ -534,6 +536,33 @@ function AdminConsole() {
       if (invokeError || data?.error) setError(invokeError?.message ?? data?.error ?? "Unable to load enquiries.");
       else { setRegistrationLeads(Array.isArray(data?.result) ? data.result : []); setRegistrationLeadsLoaded(true); }
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to load enquiries."); }
+    finally { setBusy(false); }
+  }
+
+  async function loadPendingPayments() {
+    if (!supabase) return;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "list_pending_registration_payments" } });
+      if (invokeError || data?.error) setError(invokeError?.message ?? data?.error ?? "Unable to load pending payments.");
+      else { setPendingPayments(Array.isArray(data?.result) ? data.result : []); setPendingPaymentsLoaded(true); }
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to load pending payments."); }
+    finally { setBusy(false); }
+  }
+
+  async function reviewPayment(paymentId: string, decision: "verified" | "rejected") {
+    if (!supabase) return;
+    const note = decision === "rejected" ? (window.prompt("Reason for rejecting this payment (required):") ?? "").trim() : (window.prompt("Optional verification note:") ?? "").trim();
+    if (decision === "rejected" && !note) { setError("Enter a rejection reason. No payment status was changed."); return; }
+    if (!window.confirm(decision === "verified" ? "Confirm that the UPI transaction is visible in the receiving account and verify this payment?" : "Reject this payment reference?")) return;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", {
+        body: { action: "review_registration_payment", payment_id: paymentId, decision, note }
+      });
+      if (invokeError || data?.error) setError(invokeError?.message ?? data?.error ?? "Payment review failed.");
+      else { setMessage(data?.message ?? "Payment review saved."); await loadPendingPayments(); }
+    } catch (e) { setError(e instanceof Error ? e.message : "Payment review failed."); }
     finally { setBusy(false); }
   }
 
@@ -874,6 +903,21 @@ function AdminConsole() {
         </article>)}
       </section>
       <hr />
+      {["super_admin", "competition_admin"].includes(staffRole) && <section className="auth-form">
+        <h3>UPI payments · Admin verification</h3>
+        <p className="form-note">Verify the transaction in the receiving bank / UPI account before approving. Submitted references remain pending until checked.</p>
+        <button className="secondary" type="button" onClick={loadPendingPayments} disabled={busy}>{busy ? "Loading…" : "Load pending payments"}</button>
+        {pendingPaymentsLoaded && pendingPayments.length === 0 && <p className="form-note">No pending payments.</p>}
+        {pendingPayments.map(payment => <article className="info-card" key={payment.id}>
+          <h3>{payment.registrations?.student_display_name ?? "Participant"} · ₹{payment.amount_inr}</h3>
+          <p>{payment.payment_stage === "prebooking" ? "Pre-booking" : "Balance"} · UPI reference: <code>{payment.provider_reference}</code></p>
+          <p>Submitted: {new Date(payment.submitted_at).toLocaleString()} · Registration: <code>{payment.registration_id.slice(0,8).toUpperCase()}</code></p>
+          <div className="hero-actions">
+            <button className="primary" type="button" disabled={busy} onClick={() => void reviewPayment(payment.id, "verified")}>Verify payment</button>
+            <button className="secondary" type="button" disabled={busy} onClick={() => void reviewPayment(payment.id, "rejected")}>Reject</button>
+          </div>
+        </article>)}
+      </section>}
       <form className="auth-form" onSubmit={submitReview}>
         <h3>Eligibility review</h3>
         <label htmlFor="admin-registration-id">Registration ID</label>
