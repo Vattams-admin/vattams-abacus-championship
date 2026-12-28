@@ -23,6 +23,14 @@ const registrationTranslations: Record<Language, Record<string, string>> = {
   kn: { registerEyebrow:"ವಿದ್ಯಾರ್ಥಿ / ಪೋಷಕರ ಸುರಕ್ಷಿತ ನೋಂದಣಿ", registerTitle:"ನಿಮ್ಮ ಸ್ಪರ್ಧೆಯ ನೋಂದಣಿಯನ್ನು ಪ್ರಾರಂಭಿಸಿ.", registerNoticeTitle:"ಭಾರತದಲ್ಲಿರುವವರಿಗೆ ಮಾತ್ರ · R2 ಒಟ್ಟು ಶುಲ್ಕ ₹899", registerIntro:"ಈ ಸ್ಪರ್ಧೆಯನ್ನು ಅಂತರರಾಷ್ಟ್ರೀಯ ಮಾನದಂಡಗಳು ಮತ್ತು ನ್ಯಾಯಯುತ ಸ್ಪರ್ಧೆಯ ತತ್ವಗಳೊಂದಿಗೆ ನಡೆಸಲಾಗುತ್ತದೆ. ಪ್ರಸ್ತುತ ಭಾರತದಲ್ಲಿರುವವರು ಮಾತ್ರ ನೋಂದಣಿ ಮಾಡಿ ಭಾಗವಹಿಸಬಹುದು. ಭಾರತೀಯ 10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (+91) ಅಗತ್ಯ. ಶುಲ್ಕವನ್ನು INRನಲ್ಲಿ ಭಾರತೀಯ UPI ಮೂಲಕ ಪಾವತಿಸಬೇಕು; ಎಲ್ಲಾ ಸಮಯಗಳು IST.", registerPayment:"ಪಾವತಿ ಪ್ರಾರಂಭವಾಗುವ ಮೊದಲು ನೋಂದಣಿ ಮತ್ತು ಪೋಷಕರ ಪರಿಶೀಲನೆಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಬಹುದು. ₹400 ಮುಂಗಡ ಪಾವತಿ 29 ಡಿಸೆಂಬರ್ 2026 ರಾತ್ರಿ 12:00 ISTಕ್ಕೆ ಆರಂಭವಾಗುತ್ತದೆ. ಹಾಲ್ ಟಿಕೆಟ್ ನೀಡುವ ಮೊದಲು ಉಳಿದ ₹499 ಪಾವತಿಸಬೇಕು.", registerDates:"ನೋಂದಣಿ ಕೊನೆಯ ದಿನ: 9 ಜನವರಿ 2027 · ಸ್ಪರ್ಧೆಯ ದಿನ: 14 ಫೆಬ್ರವರಿ 2027." },
   ml: { registerEyebrow:"വിദ്യാർത്ഥി / രക്ഷിതാവ് സുരക്ഷിത രജിസ്ട്രേഷൻ", registerTitle:"നിങ്ങളുടെ മത്സര എൻട്രി ആരംഭിക്കുക.", registerNoticeTitle:"ഇന്ത്യയിൽ ഉള്ളവർക്ക് മാത്രം · R2 ആകെ ഫീസ് ₹899", registerIntro:"അന്താരാഷ്ട്ര നിലവാരവും നീതിയുക്തമായ മത്സര തത്വങ്ങളും പാലിച്ചാണ് ഈ മത്സരം നടത്തുന്നത്. നിലവിൽ ഇന്ത്യയിൽ ഉള്ളവർക്ക് മാത്രമേ രജിസ്റ്റർ ചെയ്ത് പങ്കെടുക്കാനാകൂ. ഇന്ത്യൻ 10 അക്ക മൊബൈൽ നമ്പർ (+91) ആവശ്യമാണ്. ഫീസ് INR-ൽ ഇന്ത്യൻ UPI വഴി അടയ്ക്കണം; എല്ലാ സമയങ്ങളും IST ആണ്.", registerPayment:"പേയ്മെന്റ് ആരംഭിക്കുന്നതിന് മുമ്പ് രജിസ്ട്രേഷനും രക്ഷിതാവിന്റെ പരിശോധനയും പൂർത്തിയാക്കാം. ₹400 മുൻകൂർ പേയ്മെന്റ് 29 ഡിസംബർ 2026 രാത്രി 12:00 IST-ന് ആരംഭിക്കും. ഹാൾ ടിക്കറ്റ് നൽകുന്നതിന് മുമ്പ് ബാക്കി ₹499 അടയ്ക്കണം.", registerDates:"രജിസ്ട്രേഷൻ അവസാനിക്കുന്നത്: 9 ജനുവരി 2027 · മത്സരം: 14 ഫെബ്രുവരി 2027." }
 };
+const extraTranslations: Record<Language, Record<string, string>> = {
+  en: { competitionEyebrow:"R2 CHAMPIONSHIP FORMAT", competitionTitle:"Age-wise challenge schedule", competitionNotice:"India-only participation · Registration opens 29 December 2026 at 12:00 AM IST", competitionIntro:"International-standard competition format; entries are accepted only from participants in India. Indian mobile number (+91), INR payment and IST schedule apply.", competitionFee:"Pre-booking payment opens 29 December at 12:00 AM IST. Total fee: ₹899 · ₹400 pre-booking · ₹499 balance before hall ticket.", competitionDates:"Last date: 9 January 2027 · Championship: 14 February 2027.", batchTimes:"Batch timings · 14 February 2027 (IST)", ageQuestions:"Each age band receives 30 questions. The durations below follow the R2 pilot timing record.", approvedOnly:"Only approved registrations receive an attempt.", serverTiming:"The server authorises the start time and deadline.", noKeys:"Questions are delivered without answer keys or scoring data.", recoverAnswers:"Responses are saved and can recover after a network interruption.", finalSubmit:"Final submission is locked and scored on the server.", resultsModerated:"Results are published only after moderation and approval.", noExam:"No live exam is open yet · timings are pilot-based", helpEyebrow:"FAIR PLAY & SUPPORT", helpTitle:"Rules and participant support", helpIntro:"This is an international-standard competition format, currently operated for participants in India only. An Indian 10-digit mobile number (+91) is required for registration support. Fees are in INR, payments use the stated Indian UPI method, and all schedules follow IST.", helpRules:"Competition-specific dates, fees, age bands, permitted devices, accessibility arrangements and attempt rules will be published in the approved official rules before registration opens.", helpPrivacy:"Do not share passwords, one-time codes or private answer materials with anyone claiming to provide competition support.", accountEyebrow:"PARTICIPANT ACCESS", accountTitle:"Username and password sign in", accountConnection:"Supabase connection required", accountSigned:"Your account is signed in. Registration eligibility and exam access still require admin approval.", signOut:"Sign out", username:"Username", password:"Password", usernamePlaceholder:"Your username", passwordPlaceholder:"Password provided by admin", signIn:"Sign in", signingIn:"Signing in…", accountPolicy:"Accounts are created and issued directly by the competition admin. Public sign-up is disabled.", signedInOk:"Signed in successfully.", signedOut:"Signed out.", invalidLogin:"Username or password is incorrect, or the account is inactive.", examEyebrow:"LIVE COMPETITION · PARTICIPANT EXAM ROOM", examTitle:"Official Soroban challenge", examAuth:"{t("examAuth")}", examSignIn:"Sign in with your verified participant account before entering the exam room.", examGoSignIn:"Go to secure sign in", examList:"Your registered competitions", examLoading:"Loading your secure competition list…", examEmpty:"No confirmed competition entries are linked to this account yet. Your entry must be confirmed and eligibility approved before an exam appears here.", examStart:"Start / resume exam", examClosed:"Not open for exam", examSave:"Save now", examSubmit:"Submit final answers", examSubmitting:"Submitting…", examSubmitted:"Submitted", examOffline:"Offline · answers queued", examConnected:"Connected" },
+  ta: { competitionEyebrow:"R2 சாம்பியன்ஷிப் முறை", competitionTitle:"வயதுக்கேற்ற போட்டி அட்டவணை", competitionNotice:"இந்தியாவில் உள்ளவர்களுக்கு மட்டும் · பதிவு 29 டிசம்பர் 2026 அதிகாலை 12:00 IST தொடங்கும்", competitionIntro:"சர்வதேச தரத்திலான போட்டி முறை. இந்தியாவில் உள்ளவர்கள் மட்டுமே பங்கேற்கலாம். இந்திய மொபைல் எண் (+91), INR கட்டணம், IST நேரம் பொருந்தும்.", competitionFee:"முன்பதிவு கட்டணம் 29 டிசம்பர் அதிகாலை 12:00 IST தொடங்கும். மொத்தம் ₹899 · முன்பணம் ₹400 · ஹால் டிக்கெட்டுக்கு முன் மீதி ₹499.", competitionDates:"கடைசி நாள்: 9 ஜனவரி 2027 · போட்டி: 14 பிப்ரவரி 2027.", batchTimes:"பேட்ச் நேரங்கள் · 14 பிப்ரவரி 2027 (IST)", ageQuestions:"ஒவ்வொரு வயது பிரிவிலும் 30 கேள்விகள். கீழே உள்ள நேரங்கள் R2 சோதனை அட்டவணைப்படி.", approvedOnly:"அனுமதி பெற்ற பதிவுகளுக்கு மட்டுமே தேர்வு வாய்ப்பு.", serverTiming:"தொடக்க நேரம் மற்றும் முடிவு நேரத்தை சர்வர் நிர்ணயிக்கும்.", noKeys:"விடைகள் அல்லது மதிப்பீட்டு விவரங்கள் இல்லாமல் கேள்விகள் வழங்கப்படும்.", recoverAnswers:"இணையத் தடங்கலுக்குப் பிறகும் பதில்களை மீட்டெடுக்கலாம்.", finalSubmit:"இறுதி சமர்ப்பிப்பு சர்வரில் பூட்டப்பட்டு மதிப்பிடப்படும்.", resultsModerated:"சரிபார்ப்பு மற்றும் ஒப்புதலுக்குப் பிறகே முடிவுகள் வெளியிடப்படும்.", noExam:"நேரடி தேர்வு இன்னும் திறக்கப்படவில்லை · நேரங்கள் சோதனை அடிப்படையிலானவை", helpEyebrow:"நேர்மை & உதவி", helpTitle:"விதிமுறைகள் மற்றும் பங்கேற்பாளர் உதவி", helpIntro:"இது சர்வதேச தரத்திலான போட்டி முறை; தற்போது இந்தியாவில் உள்ளவர்களுக்கு மட்டுமே நடத்தப்படுகிறது. பதிவுக்கு இந்திய 10 இலக்க மொபைல் எண் (+91) அவசியம். கட்டணம் INR-ல், குறிப்பிட்ட இந்திய UPI மூலம்; நேரங்கள் IST.", helpRules:"போட்டி தேதி, கட்டணம், வயது பிரிவுகள், அனுமதிக்கப்பட்ட சாதனங்கள், அணுகல் வசதிகள் மற்றும் முயற்சி விதிகள் அதிகாரப்பூர்வ விதிகளில் வெளியிடப்படும்.", helpPrivacy:"போட்டி உதவி எனக் கூறுபவர்களிடமும் கடவுச்சொல், OTP அல்லது தனிப்பட்ட விடைப் பொருட்களைப் பகிர வேண்டாம்.", accountEyebrow:"பங்கேற்பாளர் அணுகல்", accountTitle:"பயனர்பெயர் மற்றும் கடவுச்சொல் உள்நுழைவு", accountConnection:"Supabase இணைப்பு தேவை", accountSigned:"உங்கள் கணக்கு உள்நுழைந்துள்ளது. பதிவு தகுதி மற்றும் தேர்வு அணுகலுக்கு நிர்வாகி ஒப்புதல் தேவை.", signOut:"வெளியேறு", username:"பயனர்பெயர்", password:"கடவுச்சொல்", usernamePlaceholder:"உங்கள் பயனர்பெயர்", passwordPlaceholder:"நிர்வாகி வழங்கிய கடவுச்சொல்", signIn:"உள்நுழை", signingIn:"உள்நுழைகிறது…", accountPolicy:"கணக்குகளை போட்டி நிர்வாகி மட்டுமே உருவாக்கி வழங்குவார். பொது பதிவு இல்லை.", signedInOk:"வெற்றிகரமாக உள்நுழைந்தீர்கள்.", signedOut:"வெளியேறிவிட்டீர்கள்.", invalidLogin:"பயனர்பெயர் அல்லது கடவுச்சொல் தவறு; அல்லது கணக்கு செயலற்றது.", examEyebrow:"நேரலை போட்டி · பங்கேற்பாளர் தேர்வு அறை", examTitle:"அதிகாரப்பூர்வ சொரோபன் சவால்", examAuth:"இந்த வெளியீட்டில் போட்டிக்கான அங்கீகார இணைப்பு அமைக்கப்படவில்லை.", examSignIn:"தேர்வு அறைக்குச் செல்ல சரிபார்க்கப்பட்ட பங்கேற்பாளர் கணக்கில் உள்நுழையவும்.", examGoSignIn:"பாதுகாப்பான உள்நுழைவுக்குச் செல்லவும்", examList:"உங்கள் பதிவு செய்யப்பட்ட போட்டிகள்", examLoading:"உங்கள் பாதுகாப்பான போட்டிப் பட்டியல் ஏற்றப்படுகிறது…", examEmpty:"இந்தக் கணக்குடன் உறுதிப்படுத்தப்பட்ட போட்டிப் பதிவு இணைக்கப்படவில்லை. தேர்வு தோன்றுவதற்கு முன் தகுதி ஒப்புதல் தேவை.", examStart:"தேர்வைத் தொடங்கு / தொடரவும்", examClosed:"தேர்வு இன்னும் திறக்கப்படவில்லை", examSave:"இப்போது சேமி", examSubmit:"இறுதி விடைகளைச் சமர்ப்பி", examSubmitting:"சமர்ப்பிக்கிறது…", examSubmitted:"சமர்ப்பிக்கப்பட்டது", examOffline:"இணையமில்லை · பதில்கள் வரிசையில் உள்ளன", examConnected:"இணைக்கப்பட்டுள்ளது" },
+  hi: { competitionEyebrow:"R2 प्रतियोगिता प्रारूप", competitionTitle:"आयु-वार प्रतियोगिता समय-सारणी", competitionNotice:"केवल भारत में · पंजीकरण 29 दिसंबर 2026 रात 12:00 IST से", competitionIntro:"अंतरराष्ट्रीय मानकों वाला प्रारूप; केवल भारत के प्रतिभागी प्रवेश कर सकते हैं। भारतीय मोबाइल (+91), INR भुगतान और IST समय लागू हैं।", competitionFee:"अग्रिम भुगतान 29 दिसंबर रात 12:00 IST से। कुल ₹899 · अग्रिम ₹400 · हॉल टिकट से पहले शेष ₹499।", competitionDates:"अंतिम तिथि: 9 जनवरी 2027 · प्रतियोगिता: 14 फरवरी 2027.", batchTimes:"बैच समय · 14 फरवरी 2027 (IST)", ageQuestions:"हर आयु वर्ग में 30 प्रश्न होंगे। समय R2 पायलट रिकॉर्ड के अनुसार है।", approvedOnly:"केवल स्वीकृत पंजीकरण को परीक्षा का प्रयास मिलेगा।", serverTiming:"सर्वर प्रारंभ समय और समय-सीमा निर्धारित करता है।", noKeys:"प्रश्नों के साथ उत्तर कुंजी या स्कोरिंग डेटा नहीं दिया जाता।", recoverAnswers:"नेटवर्क बाधित होने पर उत्तर पुनः प्राप्त किए जा सकते हैं।", finalSubmit:"अंतिम उत्तर सर्वर पर लॉक और स्कोर किए जाते हैं।", resultsModerated:"समीक्षा और अनुमोदन के बाद ही परिणाम प्रकाशित होंगे।", noExam:"अभी कोई लाइव परीक्षा खुली नहीं है · समय पायलट पर आधारित", helpEyebrow:"निष्पक्ष खेल और सहायता", helpTitle:"नियम और प्रतिभागी सहायता", helpIntro:"यह अंतरराष्ट्रीय मानकों वाला प्रारूप है, फिलहाल केवल भारत के प्रतिभागियों के लिए। पंजीकरण सहायता हेतु भारतीय 10 अंकों का मोबाइल (+91) आवश्यक है। शुल्क INR में, भारतीय UPI से और समय IST के अनुसार है।", helpRules:"तिथि, शुल्क, आयु समूह, अनुमत उपकरण, सुगम्यता और प्रयास नियम आधिकारिक नियमों में प्रकाशित होंगे।", helpPrivacy:"सहायता का दावा करने वाले किसी भी व्यक्ति को पासवर्ड, OTP या निजी उत्तर सामग्री न दें।", accountEyebrow:"प्रतिभागी प्रवेश", accountTitle:"यूज़रनेम और पासवर्ड से लॉगिन", accountConnection:"Supabase कनेक्शन आवश्यक", accountSigned:"आप लॉगिन हैं। पंजीकरण पात्रता और परीक्षा प्रवेश के लिए व्यवस्थापक की मंज़ूरी आवश्यक है।", signOut:"लॉग आउट", username:"यूज़रनेम", password:"पासवर्ड", usernamePlaceholder:"आपका यूज़रनेम", passwordPlaceholder:"व्यवस्थापक द्वारा दिया गया पासवर्ड", signIn:"लॉगिन", signingIn:"लॉगिन हो रहा है…", accountPolicy:"खाते केवल प्रतियोगिता व्यवस्थापक बनाते और देते हैं। सार्वजनिक साइन-अप बंद है।", signedInOk:"सफलतापूर्वक लॉगिन हुआ।", signedOut:"लॉग आउट हो गया।", invalidLogin:"यूज़रनेम या पासवर्ड गलत है, या खाता सक्रिय नहीं है।", examEyebrow:"लाइव प्रतियोगिता · प्रतिभागी परीक्षा कक्ष", examTitle:"आधिकारिक सोरोबान चुनौती", examAuth:"इस डिप्लॉयमेंट में प्रतियोगिता प्रमाणीकरण कनेक्शन कॉन्फ़िगर नहीं है।", examSignIn:"परीक्षा कक्ष में जाने से पहले सत्यापित प्रतिभागी खाते से लॉगिन करें।", examGoSignIn:"सुरक्षित लॉगिन पर जाएँ", examList:"आपकी पंजीकृत प्रतियोगिताएँ", examLoading:"आपकी सुरक्षित प्रतियोगिता सूची लोड हो रही है…", examEmpty:"इस खाते से कोई पुष्ट प्रतियोगिता प्रविष्टि जुड़ी नहीं है। परीक्षा दिखने से पहले पात्रता मंज़ूर होनी चाहिए।", examStart:"परीक्षा शुरू / जारी रखें", examClosed:"परीक्षा अभी उपलब्ध नहीं", examSave:"अभी सहेजें", examSubmit:"अंतिम उत्तर जमा करें", examSubmitting:"जमा हो रहा है…", examSubmitted:"जमा हुआ", examOffline:"ऑफ़लाइन · उत्तर कतार में हैं", examConnected:"कनेक्टेड" },
+  te: {}, kn: {}, ml: {}
+};
+for (const lang of ["te","kn","ml"] as Language[]) extraTranslations[lang] = { ...extraTranslations.en };
+
 const LanguageContext = createContext<{ t: (key: string) => string }>({ t: key => translations.en[key] ?? key });
 const useLanguage = () => useContext(LanguageContext);
 
@@ -41,7 +49,7 @@ const nav: { id: PortalView; label: string }[] = [
 function App() {
   const [view, setView] = useState<PortalView>("overview");
   const [language, setLanguage] = useState<Language>(() => { const saved = window.localStorage.getItem("vattams-abacus-language"); return saved === "ta" || saved === "hi" || saved === "te" || saved === "kn" || saved === "ml" ? saved : "en"; });
-  const t = (key: string) => registrationTranslations[language]?.[key] ?? translations[language][key] ?? translations.en[key] ?? key;
+  const t = (key: string) => extraTranslations[language]?.[key] ?? registrationTranslations[language]?.[key] ?? translations[language][key] ?? translations.en[key] ?? key;
   function changeLanguage(next: Language) { setLanguage(next); window.localStorage.setItem("vattams-abacus-language", next); }
 
   useEffect(() => {
@@ -344,24 +352,26 @@ function RegisterInfo() {
 }
 
 function CompetitionInfo() {
+  const { t } = useLanguage();
   return <div className="panel">
-    <p className="eyebrow">R2 CHAMPIONSHIP FORMAT</p>
-    <h2>Age-wise challenge schedule</h2>
-    <div className="notice"><strong>India-only participation · Registration opens 29 December 2026 at 12:00 AM IST</strong><p>International-standard competition format; entries are accepted only from participants in India. Indian mobile number (+91), INR payment and IST schedule apply.</p><p>Pre-booking payment opens separately on 29 December at 12:00 AM IST. Total fee: ₹899 · ₹400 pre-booking · ₹499 balance before hall ticket.</p><p>Last date: 9 January 2027 · Championship: 14 February 2027.</p></div>
-    <h3>Batch timings · 14 February 2027 (IST)</h3>
+    <p className="eyebrow">{t("competitionEyebrow")}</p>
+    <h2>{t("competitionTitle")}</h2>
+    <div className="notice"><strong>{t("competitionNotice")}</strong><p>{t("competitionIntro")}</p><p>{t("competitionFee")}</p><p>{t("competitionDates")}</p></div>
+    <h3>{t("batchTimes")}</h3>
     <div className="cards">{["10:30 AM", "12:30 PM", "3:30 PM", "4:30 PM", "5:30 PM", "6:30 PM"].map((time, i) => <article className="info-card" key={time}><span className="card-number">BATCH {i + 1}</span><h3>{time}</h3></article>)}</div>
-    <p>Each age band receives 30 questions. The durations below follow the R2 pilot timing record.</p>
+    <p>{t("ageQuestions")}</p>
     <div className="cards">{r2AgeBandTimings.map(group => <article className="info-card" key={group.id}>
       <span className="card-number">{group.questionCount} QUESTIONS</span>
       <h3>{group.id === "up-to-8" ? "Up to age 8" : group.id === "16-plus" ? "Ages 16+" : "Ages " + group.id}</h3>
       <p>{Math.floor(group.durationSeconds / 60)} min {String(group.durationSeconds % 60).padStart(2, "0")} sec</p>
     </article>)}</div>
-    <ol><li>Only approved registrations receive an attempt.</li><li>The server authorises the start time and deadline.</li><li>Questions are delivered without answer keys or scoring data.</li><li>Responses are saved and can recover after a network interruption.</li><li>Final submission is locked and scored on the server.</li><li>Results are published only after moderation and approval.</li></ol>
-    <span className="status-tag">No live exam is open yet · timings are pilot-based</span>
+    <ol><li>{t("approvedOnly")}</li><li>{t("serverTiming")}</li><li>{t("noKeys")}</li><li>{t("recoverAnswers")}</li><li>{t("finalSubmit")}</li><li>{t("resultsModerated")}</li></ol>
+    <span className="status-tag">{t("noExam")}</span>
   </div>;
 }
 
 function AccountAccess() {
+  const { t } = useLanguage();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -385,31 +395,31 @@ function AccountAccess() {
       email: authEmailForUsername(username), password
     });
     setBusy(false);
-    if (authError) setError("Username or password is incorrect, or the account is inactive.");
-    else { setSignedIn(true); setPassword(""); setMessage("Signed in successfully."); }
+    if (authError) setError(t("invalidLogin"));
+    else { setSignedIn(true); setPassword(""); setMessage(t("signedInOk")); }
   }
 
   async function signOut() {
     if (!supabase) return;
     const { error: authError } = await supabase.auth.signOut();
     if (authError) setError(authError.message);
-    else { setSignedIn(false); setMessage("Signed out."); }
+    else { setSignedIn(false); setMessage(t("signedOut")); }
   }
 
   return <div className="panel">
-    <p className="eyebrow">PARTICIPANT ACCESS</p>
-    <h2>Username and password sign in</h2>
-    {!supabaseConfigured || !supabase ? <span className="status-tag">Supabase connection required</span> :
+    <p className="eyebrow">{t("accountEyebrow")}</p>
+    <h2>{t("accountTitle")}</h2>
+    {!supabaseConfigured || !supabase ? <span className="status-tag">{t("accountConnection")}</span> :
       signedIn ? <>
-        <p>Your account is signed in. Registration eligibility and exam access still require admin approval.</p>
-        <button className="primary" onClick={signOut}>Sign out</button>
+        <p>{t("accountSigned")}</p>
+        <button className="primary" onClick={signOut}>{t("signOut")}</button>
       </> : <form className="auth-form" onSubmit={signIn}>
-        <label htmlFor="participant-username">Username</label>
-        <input id="participant-username" autoComplete="username" required minLength={3} maxLength={32} value={username} onChange={e => setUsername(e.target.value.toLowerCase())} placeholder="Your username" />
-        <label htmlFor="participant-password">Password</label>
-        <input id="participant-password" type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} placeholder="Password provided by admin" />
-        <button className="primary" type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
-        <p className="form-note">Accounts are created and issued directly by the competition admin. Public sign-up is disabled.</p>
+        <label htmlFor="participant-username">{t("username")}</label>
+        <input id="participant-username" autoComplete="username" required minLength={3} maxLength={32} value={username} onChange={e => setUsername(e.target.value.toLowerCase())} placeholder={t("usernamePlaceholder")} />
+        <label htmlFor="participant-password">{t("password")}</label>
+        <input id="participant-password" type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} placeholder={t("passwordPlaceholder")} />
+        <button className="primary" type="submit" disabled={busy}>{busy ? t("signingIn") : t("signIn")}</button>
+        <p className="form-note">{t("accountPolicy")}</p>
       </form>}
     {message && <p role="status" className="form-success">{message}</p>}
     {error && <p role="alert" className="form-error">{error}</p>}
@@ -1007,6 +1017,7 @@ function ExamQuestionCard({ item, answer, waiting, disabled, onAnswer }: {
 }
 
 function StudentExamRoom() {
+  const { t } = useLanguage();
   const [competitionId, setCompetitionId] = useState("");
   const [competitions, setCompetitions] = useState<CompetitionEntry[]>([]);
   const [loadingCompetitions, setLoadingCompetitions] = useState(false);
@@ -1190,13 +1201,13 @@ function StudentExamRoom() {
   };
 
   return <div className="panel exam-room">
-    <p className="eyebrow">LIVE COMPETITION · PARTICIPANT EXAM ROOM</p>
-    <h2>Official Soroban challenge</h2>
+    <p className="eyebrow">{t("examEyebrow")}</p>
+    <h2>{t("examTitle")}</h2>
     {!supabaseConfigured || !supabase ? <p className="form-error">The dedicated competition authentication connection is not configured in this deployment.</p> :
-      !signedIn ? <><p>Sign in with your verified participant account before entering the exam room.</p><button className="secondary" onClick={() => window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: "account" }))}>Go to secure sign in</button></> :
+      !signedIn ? <><p>{t("examSignIn")}</p><button className="secondary" onClick={() => window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: "account" }))}>{t("examGoSignIn")}</button></> :
       !session ? <div className="auth-form">
-        <h3>Your registered competitions</h3>
-        {loadingCompetitions ? <p>Loading your secure competition list…</p> : competitions.length === 0 ? <p>No confirmed competition entries are linked to this account yet. Your entry must be confirmed and eligibility approved before an exam appears here.</p> :
+        <h3>{t("examList")}</h3>
+        {loadingCompetitions ? <p>{t("examLoading")}</p> : competitions.length === 0 ? <p>{t("examEmpty")}</p> :
           <div className="competition-entry-list">{competitions.map(entry => <article className="info-card" key={entry.competition_id}>
             <span className="card-number">{entry.age_group ?? "PARTICIPANT"}</span>
             <h3>{entry.title}</h3>
@@ -1204,14 +1215,14 @@ function StudentExamRoom() {
             <p><strong>Eligibility:</strong> {entry.eligibility_status.replaceAll("_", " ")} · <strong>Registration:</strong> {entry.registration_status.replaceAll("_", " ")}</p>
             <p>{entry.starts_at ? "Starts: " + new Date(entry.starts_at).toLocaleString() : "Schedule to be announced"}</p>
             <button className="primary" disabled={busy || !online || !entry.can_start} onClick={() => { setCompetitionId(entry.competition_id); void startOrResumeFor(entry.competition_id); }}>
-              {entry.can_start ? "Start / resume exam" : "Not open for exam"}
+              {entry.can_start ? t("examStart") : t("examClosed")}
             </button>
           </article>)}</div>}
         <p className="form-note">This list is generated by the server for your signed-in account only. The exam engine independently rechecks all eligibility and timing rules when you start.</p>
       </div> :
       <>
         <div className="exam-status-row">
-          <span className={online ? "connection-state connected" : "connection-state"}>{online ? "● Connected" : "● Offline · answers queued"}</span>
+          <span className={online ? "connection-state connected" : "connection-state"}>{online ? "● " + t("examConnected") : "● " + t("examOffline")}</span>
           <strong className="exam-clock" aria-live="off">{remaining === null ? "--:--" : formatTime(remaining)}</strong>
         </div>
         <p className="form-note">Server deadline: {new Date(session.deadline_at).toLocaleString()} · Attempt: {session.attempt_id}</p>
@@ -1223,8 +1234,8 @@ function StudentExamRoom() {
             onAnswer={value => updateAnswer(item.question_id, value)} />)}
         </div>
         <div className="exam-actions">
-          <button className="secondary" onClick={() => void flushPending().then(() => setMessage("All current answers are saved on the competition server.")).catch(e => setError(e.message))} disabled={busy || !online || Object.keys(pending).length === 0}>Save now</button>
-          <button className="primary" onClick={() => void submitExam()} disabled={busy || !online || submitted || remaining === 0}>{busy ? "Submitting…" : submitted ? "Submitted" : "Submit final answers"}</button>
+          <button className="secondary" onClick={() => void flushPending().then(() => setMessage("All current answers are saved on the competition server.")).catch(e => setError(e.message))} disabled={busy || !online || Object.keys(pending).length === 0}>{t("examSave")}</button>
+          <button className="primary" onClick={() => void submitExam()} disabled={busy || !online || submitted || remaining === 0}>{busy ? t("examSubmitting") : submitted ? t("examSubmitted") : t("examSubmit")}</button>
         </div>
         <p className="form-note">Local pending answers are kept on this device during network interruptions. Server confirmation is required before they count as saved.</p>
       </>
@@ -1235,7 +1246,8 @@ function StudentExamRoom() {
 }
 
 function HelpInfo() {
-  return <div className="panel"><p className="eyebrow">FAIR PLAY & SUPPORT</p><h2>Rules and participant support</h2><p>This is an international-standard competition format, currently operated for participants in India only. An Indian 10-digit mobile number (+91) is required for registration support. Fees are in INR, payments use the stated Indian UPI method, and all schedules follow IST.</p><p>Competition-specific dates, fees, age bands, permitted devices, accessibility arrangements and attempt rules will be published in the approved official rules before registration opens.</p><p>Do not share passwords, one-time codes or private answer materials with anyone claiming to provide competition support.</p></div>;
+  const { t } = useLanguage();
+  return <div className="panel"><p className="eyebrow">{t("helpEyebrow")}</p><h2>{t("helpTitle")}</h2><p>{t("helpIntro")}</p><p>{t("helpRules")}</p><p>{t("helpPrivacy")}</p></div>;
 }
 
 export default App;
