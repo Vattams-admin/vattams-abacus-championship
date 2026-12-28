@@ -322,8 +322,9 @@ function AdminConsole() {
   const [pendingType, setPendingType] = useState("participant");
   const [pendingPhone, setPendingPhone] = useState("");
   const [pendingAccounts, setPendingAccounts] = useState<Array<{id:string;username:string;account_type:string;whatsapp_phone:string}>>([]);
-  const [userAccounts, setUserAccounts] = useState<Array<{username:string;account_type:string;created_at:string|null;is_active:boolean}>>([]);
+  const [userAccounts, setUserAccounts] = useState<Array<{user_id:string;username:string;account_type:string;created_at:string|null;is_active:boolean}>>([]);
   const [whatsappLink, setWhatsappLink] = useState("");
+  const [temporaryCredential, setTemporaryCredential] = useState("");
 
 
   useEffect(() => {
@@ -423,12 +424,32 @@ function AdminConsole() {
 
   async function loadUserAccounts() {
     if (!supabase) return;
-    setBusy(true); setError("");
+    setBusy(true); setError(""); setTemporaryCredential("");
     const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "list_accounts" } });
     setBusy(false);
     if (invokeError) setError(invokeError.message);
     else if (data?.error) setError(data.error);
     else setUserAccounts(Array.isArray(data?.result) ? data.result : []);
+  }
+  async function manageUserAccount(action: "set_account_active" | "reset_account_password", item: {user_id:string;username:string;is_active:boolean}) {
+    if (!supabase) return;
+    if (action === "set_account_active" && !window.confirm(`${item.is_active ? "Deactivate" : "Activate"} ${item.username}'s account?`)) return;
+    if (action === "reset_account_password" && !window.confirm(`Generate a new temporary password for ${item.username}? The current password will stop working.`)) return;
+    setBusy(true); setError(""); setMessage(""); setTemporaryCredential("");
+    const body = action === "set_account_active"
+      ? { action, target_user_id: item.user_id, is_active: !item.is_active }
+      : { action, target_user_id: item.user_id };
+    const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body });
+    setBusy(false);
+    if (invokeError) setError(invokeError.message);
+    else if (data?.error) setError(data.error);
+    else if (action === "reset_account_password") {
+      setTemporaryCredential(data?.result?.temporary_password ?? "");
+      setMessage(data?.result?.message ?? "Password reset.");
+    } else {
+      setMessage(`${item.username}: account ${data?.result?.is_active ? "activated" : "deactivated"}.`);
+      await loadUserAccounts();
+    }
   }
   async function createKarthika(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -570,11 +591,16 @@ function AdminConsole() {
         <h3>All User Accounts</h3>
         <p className="form-note">Only Super Admin can view the complete account directory.</p>
         <button className="secondary" type="button" disabled={busy} onClick={loadUserAccounts}>{busy ? "Loading…" : "View / Refresh all user accounts"}</button>
-        {userAccounts.length > 0 ? userAccounts.map((item, index) => <article className="info-card" key={item.username + "-" + index}>
+        {userAccounts.length > 0 ? userAccounts.map(item => <article className="info-card" key={item.user_id}>
           <strong>{item.username}</strong>
           <p>{item.account_type.replaceAll("_", " ")} · {item.is_active ? "Active" : "Inactive"}</p>
           <small>Created: {item.created_at ? new Date(item.created_at).toLocaleString() : "Date unavailable"}</small>
+          <div className="hero-actions">
+            <button className="secondary" type="button" disabled={busy} onClick={() => void manageUserAccount("set_account_active", item)}>{item.is_active ? "Deactivate" : "Activate"}</button>
+            <button className="primary" type="button" disabled={busy || !item.is_active} onClick={() => void manageUserAccount("reset_account_password", item)}>Reset password</button>
+          </div>
         </article>) : <p className="form-note">Tap “View / Refresh all user accounts” to load the account list.</p>}
+        {temporaryCredential && <div className="notice"><strong>Temporary password · copy now</strong><p><code>{temporaryCredential}</code></p><button className="secondary" type="button" onClick={() => void navigator.clipboard.writeText(temporaryCredential)}>Copy password</button><p className="form-note">This password is displayed only once. Share it privately with the account owner.</p></div>}
       </section>
       <section className="auth-form">
         <h3>Pending account approvals</h3>
