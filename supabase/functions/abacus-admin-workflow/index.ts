@@ -98,9 +98,44 @@ Deno.serve(async req => {
 
   if (action === "list_accounts") {
     if (role !== "super_admin") return reply({ error: "Only super admin can view accounts" }, 403, origin);
-    const { data, error } = await admin.schema("abacus").from("login_accounts").select("username,account_type,created_at,is_active").order("created_at", { ascending: false }).limit(300);
+    const { data, error } = await admin.schema("abacus").from("login_accounts").select("user_id,username,account_type,created_at,is_active").order("created_at", { ascending: false }).limit(300);
     if (error) return reply({ error: "Unable to list accounts" }, 500, origin);
     return reply({ ok: true, result: data }, 200, origin);
+  }
+
+  if (action === "set_account_active") {
+    if (role !== "super_admin") return reply({ error: "Only super admin can change account status" }, 403, origin);
+    const targetUserId = typeof body.target_user_id === "string" ? body.target_user_id : "";
+    const isActive = body.is_active;
+    if (!targetUserId || typeof isActive !== "boolean") return reply({ error: "A target account and valid active status are required" }, 400, origin);
+    if (targetUserId === user.id) return reply({ error: "You cannot deactivate your own signed-in account" }, 409, origin);
+    const { data: target, error: targetError } = await admin.schema("abacus").from("login_accounts").select("user_id,username,account_type").eq("user_id", targetUserId).maybeSingle();
+    if (targetError || !target) return reply({ error: "Account not found" }, 404, origin);
+    const { error: authUpdateError } = await admin.auth.admin.updateUserById(targetUserId, { ban_duration: isActive ? "none" : "876000h" });
+    if (authUpdateError) return reply({ error: "Could not update authentication status" }, 422, origin);
+    const { error: accountUpdateError } = await admin.schema("abacus").from("login_accounts").update({ is_active: isActive }).eq("user_id", targetUserId);
+    if (accountUpdateError) {
+      await admin.auth.admin.updateUserById(targetUserId, { ban_duration: isActive ? "876000h" : "none" });
+      return reply({ error: "Could not save account status; authentication status was rolled back" }, 500, origin);
+    }
+    return reply({ ok: true, result: { username: target.username, is_active: isActive } }, 200, origin);
+  }
+
+  if (action === "reset_account_password") {
+    if (role !== "super_admin") return reply({ error: "Only super admin can reset passwords" }, 403, origin);
+    const targetUserId = typeof body.target_user_id === "string" ? body.target_user_id : "";
+    if (!targetUserId) return reply({ error: "Target account is required" }, 400, origin);
+    if (targetUserId === user.id) return reply({ error: "Use your own account security settings to change your password" }, 409, origin);
+    const { data: target, error: targetError } = await admin.schema("abacus").from("login_accounts").select("user_id,username,is_active").eq("user_id", targetUserId).maybeSingle();
+    if (targetError || !target) return reply({ error: "Account not found" }, 404, origin);
+    if (!target.is_active) return reply({ error: "Activate the account before resetting its password" }, 409, origin);
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
+    const random = new Uint8Array(24);
+    crypto.getRandomValues(random);
+    const temporaryPassword = Array.from(random, value => alphabet[value % alphabet.length]).join("");
+    const { error: passwordError } = await admin.auth.admin.updateUserById(targetUserId, { password: temporaryPassword });
+    if (passwordError) return reply({ error: "Password reset failed" }, 422, origin);
+    return reply({ ok: true, result: { username: target.username, temporary_password: temporaryPassword, message: "Temporary password generated. Copy it now and share it securely; it will not be shown again." } }, 200, origin);
   }
 
   if (action === "save_configuration") {
