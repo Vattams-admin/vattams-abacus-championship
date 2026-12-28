@@ -105,6 +105,13 @@ function Overview({ onRegister }: { onRegister: () => void }) {
 
 function RegisterInfo() {
   const [mode, setMode] = useState<"student" | "guardian">("student");
+  const [leadCaptured, setLeadCaptured] = useState(false);
+  const [leadName, setLeadName] = useState("");
+  const [leadMobile, setLeadMobile] = useState("");
+  const [leadAge, setLeadAge] = useState("");
+  const [leadEmail, setLeadEmail] = useState("");
+  const [leadConsent, setLeadConsent] = useState(false);
+  const [leadId, setLeadId] = useState("");
   const [competitionSlug, setCompetitionSlug] = useState("vattams-abacus-championship-r2");
   const [displayName, setDisplayName] = useState("");
   const [dob, setDob] = useState("");
@@ -139,6 +146,21 @@ function RegisterInfo() {
       listener.subscription.unsubscribe();
     };
   }, []);
+
+  async function submitLead(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase) return;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-registration-lead", {
+        body: { full_name: leadName.trim(), mobile_number: leadMobile.replace(/\\D/g, ""), age_years: Number(leadAge), email: leadEmail.trim().toLowerCase(), contact_consent: leadConsent, website: "" }
+      });
+      if (invokeError || data?.error) setError(data?.error ?? invokeError?.message ?? "Unable to save your details.");
+      else if (!data?.ok || typeof data?.lead_id !== "string") setError("Your details were not confirmed as saved. Please retry.");
+      else { setLeadId(data.lead_id); setLeadCaptured(true); setMessage("Your contact details are saved. Continue to sign in."); }
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not save your details. Check your connection."); }
+    finally { setBusy(false); }
+  }
 
   async function submitIntent(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -200,14 +222,33 @@ function RegisterInfo() {
     <div className="notice"><strong>R2 Competition fee · ₹899 total</strong><p>Registration and guardian verification can be completed before payment opens. ₹400 pre-booking payment is the final step and opens 29 December 2026 at 12:00 AM IST. Pay the remaining ₹499 before the hall ticket is issued.</p><p>Registration closes 9 January 2027 · Competition date: 14 February 2027.</p></div>
     {!supabaseConfigured || !supabase ? (
       <><p>The registration service is not available in this deployment until the dedicated Abacus Supabase URL and publishable key are configured.</p><span className="status-tag">Deployment configuration required</span></>
+    ) : paymentClock < Date.parse(paymentOpensAt) ? (
+      <section className="notice"><strong>Registration opens 29 December 2026 at 12:00 AM IST</strong><p>Registration details and ₹400 pre-booking payment are locked until midnight. Please return after the opening time.</p></section>
+    ) : !leadCaptured ? (
+      <form className="auth-form" onSubmit={submitLead}>
+        <h3>Step 1 · Participant contact details</h3>
+        <label htmlFor="lead-full-name">Student / participant full name</label>
+        <input id="lead-full-name" required minLength={2} maxLength={120} value={leadName} onChange={e => setLeadName(e.target.value)} placeholder="Enter full name" autoComplete="name" />
+        <label htmlFor="lead-mobile">Mobile number</label>
+        <input id="lead-mobile" type="tel" inputMode="numeric" required pattern="[6-9][0-9]{9}" maxLength={10} value={leadMobile} onChange={e => setLeadMobile(e.target.value.replace(/\\D/g, "").slice(0,10))} placeholder="10-digit mobile number" autoComplete="tel-national" />
+        <label htmlFor="lead-age">Age (in completed years)</label>
+        <input id="lead-age" type="number" inputMode="numeric" min="3" max="99" required value={leadAge} onChange={e => setLeadAge(e.target.value)} placeholder="Participant age" />
+        <label htmlFor="lead-email">Email address</label>
+        <input id="lead-email" type="email" required maxLength={254} value={leadEmail} onChange={e => setLeadEmail(e.target.value)} placeholder="name@example.com" autoComplete="email" />
+        <label className="consent-check"><input type="checkbox" checked={leadConsent} onChange={e => setLeadConsent(e.target.checked)} required /> I agree that the VATTAMS competition team may contact me using these details to help with registration and login support.</label>
+        <button className="primary" type="submit" disabled={busy || !leadConsent}>{busy ? "Saving details…" : "Save details & continue →"}</button>
+        <p className="form-note">These details are used to assist with registration and login support. This is not a completed competition registration and no payment is taken at this step.</p>
+      </form>
     ) : !signedInEmail ? (
-      <><p>Sign in with a verified email before starting. Student and guardian accounts must be separate for this consent workflow.</p><button className="primary" onClick={() => window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: "account" }))}>Go to sign in →</button></>
+      <section className="notice">
+        <strong>Step 2 · Sign in</strong>
+        <p>Your contact details have been saved securely. If login does not work, the competition team can use your submitted contact details to help.</p>
+        <button className="primary" onClick={() => window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: "account" }))}>Continue to participant / guardian sign in →</button>
+        <p className="form-note">Enquiry reference: {leadId.slice(0,8).toUpperCase()}</p>
+      </section>
     ) : (
       <>
-        {paymentClock < Date.parse(paymentOpensAt) ? (
-          <section className="notice"><strong>Registration opens 29 December 2026 at 12:00 AM IST</strong><p>Registration requests and ₹400 pre-booking payment are locked until midnight. You can return after the opening time to complete the steps.</p></section>
-        ) : <>
-        <p>Signed in as <strong>{signedInEmail}</strong>. Choose the correct step for this account.</p>
+        <p>Step 2 · Signed in as <strong>{signedInEmail}</strong>. Choose the correct step for this account.</p>
         <div className="mode-tabs">
           <button type="button" className={mode === "student" ? "selected" : ""} onClick={() => { setMode("student"); setError(""); setMessage(""); }}>Student request</button>
           <button type="button" className={mode === "guardian" ? "selected" : ""} onClick={() => { setMode("guardian"); setError(""); setMessage(""); }}>Guardian consent</button>
