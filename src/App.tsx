@@ -434,7 +434,7 @@ function AdminConsole() {
     else if (data?.error) setError(data.error);
     else setUserAccounts(Array.isArray(data?.result) ? data.result : []);
   }
-  async function manageUserAccount(action: "set_account_active" | "reset_account_password" | "save_account_contact", item: {user_id:string;username:string;is_active:boolean}, phone?: string) {
+  async function manageUserAccount(action: "set_account_active" | "reset_account_password" | "save_account_contact", item: {user_id:string;username:string;display_name:string|null;is_active:boolean}, phone?: string) {
     if (!supabase) return;
     if (action === "set_account_active" && !window.confirm(`${item.is_active ? "Deactivate" : "Activate"} ${item.username}'s account?`)) return;
     if (action === "reset_account_password" && !window.confirm(`Generate a new temporary password for ${item.username}? The current password will stop working.`)) return;
@@ -442,7 +442,7 @@ function AdminConsole() {
     const body = action === "set_account_active"
       ? { action, target_user_id: item.user_id, is_active: !item.is_active }
       : action === "save_account_contact"
-        ? { action, target_user_id: item.user_id, whatsapp_phone: phone ?? "", display_name: contactNames[item.user_id] ?? "" }
+        ? { action, target_user_id: item.user_id, whatsapp_phone: phone ?? "", display_name: contactNames[item.user_id] ?? item.display_name ?? item.username }
         : { action, target_user_id: item.user_id };
     const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body });
     setBusy(false);
@@ -453,8 +453,17 @@ function AdminConsole() {
       setWhatsappLink(data?.result?.whatsapp_link ?? "");
       setMessage(data?.result?.message ?? "Password reset.");
     } else if (action === "save_account_contact") {
-      setMessage(`${item.username}: WhatsApp number saved.`);
-      await loadUserAccounts();
+      const saved = data?.result;
+      if (!saved?.user_id && !saved?.username) {
+        setError("Save was not confirmed by the server. Please try again.");
+        return;
+      }
+      setUserAccounts(current => current.map(account => account.user_id === item.user_id
+        ? { ...account, display_name: saved.display_name, whatsapp_phone: saved.whatsapp_phone }
+        : account));
+      setContactNames(current => ({ ...current, [item.user_id]: saved.display_name }));
+      setContactPhones(current => ({ ...current, [item.user_id]: saved.whatsapp_phone }));
+      setMessage(`${item.username}: name and WhatsApp number saved successfully.`);
     } else {
       setMessage(`${item.username}: account ${data?.result?.is_active ? "activated" : "deactivated"}.`);
       await loadUserAccounts();
