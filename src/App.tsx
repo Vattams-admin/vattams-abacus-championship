@@ -219,6 +219,9 @@ function CompetitionInfo() {
     <p className="eyebrow">R2 CHAMPIONSHIP FORMAT</p>
     <h2>Age-wise challenge schedule</h2>
     <p>Each age band receives 30 questions. The durations below follow the R2 pilot timing record.</p>
+    <h3>Batch timings · 14 February 2027 (IST)</h3>
+    <div className="cards">{["10:30 AM", "12:30 PM", "3:30 PM", "4:30 PM", "5:30 PM", "6:30 PM"].map((time, i) => <article className="info-card" key={time}><span className="card-number">BATCH {i + 1}</span><h3>{time}</h3></article>)}</div>
+    <p>Batch allocation is subject to registration approval.</p>
     <div className="cards">{r2AgeBandTimings.map(group => <article className="info-card" key={group.id}>
       <span className="card-number">{group.questionCount} QUESTIONS</span>
       <h3>{group.id === "up-to-8" ? "Up to age 8" : group.id === "16-plus" ? "Ages 16+" : "Ages " + group.id}</h3>
