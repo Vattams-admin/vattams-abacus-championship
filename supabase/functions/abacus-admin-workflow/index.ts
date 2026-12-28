@@ -33,18 +33,24 @@ const makeTemporaryPassword = () => {
 };
 const normalizeWhatsapp = (value: unknown) => {
   const raw = typeof value === "string" ? value.trim() : "";
-  let digits = raw.replace(/\\D/g, "");
+  let digits = raw.replace(/\D/g, "");
   if (digits.length === 10) digits = "91" + digits;
   if (digits.length < 11 || digits.length > 15 || digits.startsWith("0")) return null;
   return digits;
 };
 const whatsappCredentialLink = (phone: string | null, name: string, username: string, password: string) => {
   if (!phone) return null;
-  const message = `VATTAMS Abacus Beads Championship\\nHello ${name}, your account is ready.\\nName: ${name}\\nUsername: ${username}\\nTemporary password: ${password}\\nLogin: https://abacus.vattams.net\\nPlease sign in and change your password after your first login. Keep these credentials private.`;
+  const message = "VATTAMS Abacus Beads Championship\n" +
+    "Hello " + name + ", your account is ready.\n" +
+    "Name: " + name + "\n" +
+    "Username: " + username + "\n" +
+    "Temporary password: " + password + "\n" +
+    "Login: https://abacus.vattams.net\n" +
+    "Please sign in and change your password after your first login. Keep these credentials private.";
   return "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
 };
 const makeUsernameBase = (name: string) => {
-  const cleaned = name.normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\\.+|\\.+$/g, "");
+  const cleaned = name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.+|\.+$/g, "");
   return (cleaned || "user").slice(0, 24).replace(/[.]$/g, "") || "user";
 };
 
