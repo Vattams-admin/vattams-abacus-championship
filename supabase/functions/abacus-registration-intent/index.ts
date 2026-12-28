@@ -39,6 +39,7 @@ Deno.serve(async (req: Request) => {
     const body = await req.json();
     const competitionSlug = typeof body.competition_slug === "string" ? body.competition_slug.trim() : "";
     const guardianEmail = typeof body.guardian_email === "string" ? body.guardian_email.trim().toLowerCase() : "";
+    const guardianWhatsappPhone = typeof body.guardian_whatsapp_phone === "string" ? body.guardian_whatsapp_phone.replace(/\\D/g, "") : "";
     const preferredBatchNo = Number(body.preferred_batch_no);
     if (!Number.isInteger(preferredBatchNo) || preferredBatchNo < 1 || preferredBatchNo > 6) return reply({ error: "Choose one of the six available competition batches" }, 400, origin);
     if (!/^[a-z0-9][a-z0-9-]{1,79}$/.test(competitionSlug)) return reply({ error: "Invalid competition" }, 400, origin);
@@ -51,6 +52,9 @@ Deno.serve(async (req: Request) => {
       p_preferred_batch_no: preferredBatchNo,
     });
     if (error) return reply({ error: error.message }, error.code === "23505" ? 409 : 400, origin);
+    const { error: phoneError } = await admin.schema("abacus").from("registration_intents")
+      .update({ guardian_whatsapp_phone: guardianWhatsappPhone }).eq("id", data.intent_id);
+    if (phoneError) return reply({ error: "Registration request was created, but guardian WhatsApp number could not be saved. Please retry." }, 500, origin);
     return reply({ ...data, message: "No participant name or date of birth has been collected yet. Share this reference with the named guardian; the guardian will enter the participant details after reviewing the consent statement." }, 201, origin);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Request could not be processed";
