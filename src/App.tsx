@@ -1753,10 +1753,10 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
     return () => window.clearInterval(timer);
   }, [practice?.attempt_id, result, remainingSeconds]);
   useEffect(() => {
-    if (!practice || result || remainingSeconds !== 0 || timeoutTriggered) return;
+    if (!practice || result || remainingSeconds !== 0 || timeoutTriggered || busy) return;
     setTimeoutTriggered(true);
     void submit();
-  }, [practice?.attempt_id, result, remainingSeconds, timeoutTriggered]);
+  }, [practice?.attempt_id, result, remainingSeconds, timeoutTriggered, busy]);
   async function selectAnswer(questionId: string, option: string) {
     if (!practice || result || busy) return;
     setAnswers(current => ({ ...current, [questionId]: option }));
@@ -1775,7 +1775,7 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
     } finally { setBusy(false); }
   }
   async function submit() {
-    if (!practice) return;
+    if (!practice || busy || result) return;
     if (!navigator.onLine) { setError("Connection unavailable. Your answers are still on this screen. Reconnect and submit again."); return; }
     setBusy(true); setError("");
     try {
@@ -1792,6 +1792,14 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
     }
     finally { setBusy(false); }
   }
+  useEffect(() => {
+    if (!practice || !timeoutTriggered || remainingSeconds !== 0 || result || busy) return;
+    const retryTimedOutSubmission = () => {
+      if (navigator.onLine) void submit();
+    };
+    window.addEventListener("online", retryTimedOutSubmission);
+    return () => window.removeEventListener("online", retryTimedOutSubmission);
+  }, [practice?.attempt_id, timeoutTriggered, remainingSeconds, result, busy, answers]);
   return <section className="info-card daily-practice-card">
     <span className="card-number">DAILY PRACTICE · 10 QUESTIONS</span>
     <h3>Today's Abacus Practice</h3>
