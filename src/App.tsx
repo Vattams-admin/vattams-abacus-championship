@@ -529,28 +529,37 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
     if (newGuardianPassword !== confirmGuardianPassword) { setError("The new passwords do not match."); return; }
     setBusy(true); setError(""); setMessage("");
     try {
-      // Read the already-authenticated local session first. getUser() makes an
-      // extra network round-trip and can leave the first-login form waiting.
-      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-      if (sessionError) throw sessionError;
-      const session = sessionData.session;
-      if (!session?.user) throw new Error("Your login session expired. Please sign in again.");
-      const metadata = session.user.user_metadata ?? {};
+      // updateUser reads the authenticated session internally. Avoid calling
+      // getSession/getUser first: those calls can contend for the Auth storage
+      // lock while the first-login screen is mounted.
       const updatePromise = supabase.auth.updateUser({
         password: newGuardianPassword,
-        data: { ...metadata, must_change_password: false }
+        data: { must_change_password: false }
       });
+      let timeoutId: number | undefined;
       const timeoutPromise = new Promise<never>((_, reject) => {
-        window.setTimeout(() => reject(new Error("Password update is taking too long. Please keep this page open and contact support; do not reset the password repeatedly.")), 20000);
+        timeoutId = window.setTimeout(
+          () => reject(new Error("Password update timed out before Supabase responded. Your password may not have changed. Please do not repeat resets; contact support.")),
+          20000
+        );
       });
-      const { error: updateError } = await Promise.race([updatePromise, timeoutPromise]);
-      if (updateError) throw updateError;
-      setMustChangePassword(false); setNewGuardianPassword(""); setConfirmGuardianPassword("");
+      let updateResult: Awaited<typeof updatePromise>;
+      try {
+        updateResult = await Promise.race([updatePromise, timeoutPromise]);
+      } finally {
+        if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      }
+      if (updateResult.error) throw updateResult.error;
+      setMustChangePassword(false);
+      setNewGuardianPassword("");
+      setConfirmGuardianPassword("");
       setMessage("Password changed successfully. Your account password has been updated.");
-      // Do not keep the password button in a loading state while dashboard data refreshes.
       void loadDashboard();
-    } catch (e) { setError(e instanceof Error ? e.message : "Password could not be changed. Please retry."); }
-    finally { setBusy(false); }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Password could not be changed. Please retry.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function confirmGuardianRequest(requestId: string) {
