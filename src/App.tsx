@@ -37,10 +37,10 @@ function App() {
 
       <section className="hero hero-premium">
         <div className="hero-copy">
-          <div className="hero-kicker"><span className="kicker-dot" /> INTERNATIONAL ONLINE CHAMPIONSHIP</div>
+          <div className="hero-kicker"><span className="kicker-dot" /> INTERNATIONAL-STANDARD FORMAT · INDIA ONLY</div>
           <p className="eyebrow">VATTAMS · SOROBAN CHALLENGE</p>
           <h1>Think faster.<br /><em>Calculate smarter.</em></h1>
-          <p className="intro">A focused online Soroban championship built around speed, accuracy and confident mental calculation. Prepare, qualify and compete in a secure scheduled challenge.</p>
+          <p className="intro">An international-standard online Soroban championship format built around speed, accuracy and confident mental calculation. Open to participants in India only, with Indian mobile registration, INR fees and IST schedules.</p>
           <div className="hero-actions">
             <button className="primary" onClick={() => setView("register")}>Explore registration <span>→</span></button>
             <button className="secondary" onClick={() => setView("schedule")}>How the challenge works</button>
@@ -223,7 +223,7 @@ function RegisterInfo() {
   return <div className="panel">
     <p className="eyebrow">SECURE STUDENT / GUARDIAN REGISTRATION</p>
     <h2>Start your championship entry.</h2>
-    <div className="notice"><strong>R2 Competition fee · ₹899 total</strong><p>Registration and guardian verification can be completed before payment opens. ₹400 pre-booking payment is the final step and opens 29 December 2026 at 12:00 AM IST. Pay the remaining ₹499 before the hall ticket is issued.</p><p>Registration closes 9 January 2027 · Competition date: 14 February 2027.</p></div>
+    <div className="notice"><strong>India-only entry · R2 Competition fee ₹899 total</strong><p>This competition follows international-standard presentation and fair-play principles, but registration and participation are currently limited to people in India. Indian 10-digit mobile number (+91) is required. Fees are collected in INR through the listed Indian UPI account; all timings are IST.</p><p>Registration and guardian verification can be completed before payment opens. ₹400 pre-booking payment is the final step and opens 29 December 2026 at 12:00 AM IST. Pay the remaining ₹499 before the hall ticket is issued.</p><p>Registration closes 9 January 2027 · Competition date: 14 February 2027.</p></div>
     {!supabaseConfigured || !supabase ? (
       <><p>The registration service is not available in this deployment until the dedicated Abacus Supabase URL and publishable key are configured.</p><span className="status-tag">Deployment configuration required</span></>
     ) : paymentClock < Date.parse(paymentOpensAt) ? (
@@ -234,7 +234,7 @@ function RegisterInfo() {
         <label htmlFor="lead-full-name">Student / participant full name</label>
         <input id="lead-full-name" required minLength={2} maxLength={120} value={leadName} onChange={e => setLeadName(e.target.value)} placeholder="Enter full name" autoComplete="name" />
         <label htmlFor="lead-mobile">Mobile number</label>
-        <input id="lead-mobile" type="tel" inputMode="numeric" required pattern="[6-9][0-9]{9}" maxLength={10} value={leadMobile} onChange={e => setLeadMobile(e.target.value.replace(/\D/g, "").slice(0,10))} placeholder="10-digit mobile number" autoComplete="tel-national" />
+        <input id="lead-mobile" type="tel" inputMode="numeric" required pattern="[6-9][0-9]{9}" maxLength={10} value={leadMobile} onChange={e => setLeadMobile(e.target.value.replace(/\D/g, "").slice(0,10))} placeholder="Indian mobile number · 10 digits" autoComplete="tel-national" />
         <label htmlFor="lead-age">Age (in completed years)</label>
         <input id="lead-age" type="number" inputMode="numeric" min="3" max="99" required value={leadAge} onChange={e => setLeadAge(e.target.value)} placeholder="Participant age" />
         <label htmlFor="lead-email">Email address</label>
@@ -319,7 +319,7 @@ function CompetitionInfo() {
   return <div className="panel">
     <p className="eyebrow">R2 CHAMPIONSHIP FORMAT</p>
     <h2>Age-wise challenge schedule</h2>
-    <div className="notice"><strong>Registration opens 29 December 2026 at 12:00 AM IST</strong><p>Pre-booking payment opens separately on 29 December at 12:00 AM IST. Total fee: ₹899 · ₹400 pre-booking · ₹499 balance before hall ticket.</p><p>Last date: 9 January 2027 · Championship: 14 February 2027.</p></div>
+    <div className="notice"><strong>India-only participation · Registration opens 29 December 2026 at 12:00 AM IST</strong><p>International-standard competition format; entries are accepted only from participants in India. Indian mobile number (+91), INR payment and IST schedule apply.</p><p>Pre-booking payment opens separately on 29 December at 12:00 AM IST. Total fee: ₹899 · ₹400 pre-booking · ₹499 balance before hall ticket.</p><p>Last date: 9 January 2027 · Championship: 14 February 2027.</p></div>
     <h3>Batch timings · 14 February 2027 (IST)</h3>
     <div className="cards">{["10:30 AM", "12:30 PM", "3:30 PM", "4:30 PM", "5:30 PM", "6:30 PM"].map((time, i) => <article className="info-card" key={time}><span className="card-number">BATCH {i + 1}</span><h3>{time}</h3></article>)}</div>
     <p>Each age band receives 30 questions. The durations below follow the R2 pilot timing record.</p>
@@ -1207,7 +1207,7 @@ function StudentExamRoom() {
 }
 
 function HelpInfo() {
-  return <div className="panel"><p className="eyebrow">FAIR PLAY & SUPPORT</p><h2>Rules and participant support</h2><p>Competition-specific dates, fees, age bands, permitted devices, accessibility arrangements and attempt rules will be published in the approved official rules before registration opens.</p><p>Do not share passwords, one-time codes or private answer materials with anyone claiming to provide competition support.</p></div>;
+  return <div className="panel"><p className="eyebrow">FAIR PLAY & SUPPORT</p><h2>Rules and participant support</h2><p>This is an international-standard competition format, currently operated for participants in India only. An Indian 10-digit mobile number (+91) is required for registration support. Fees are in INR, payments use the stated Indian UPI method, and all schedules follow IST.</p><p>Competition-specific dates, fees, age bands, permitted devices, accessibility arrangements and attempt rules will be published in the approved official rules before registration opens.</p><p>Do not share passwords, one-time codes or private answer materials with anyone claiming to provide competition support.</p></div>;
 }
 
 export default App;
