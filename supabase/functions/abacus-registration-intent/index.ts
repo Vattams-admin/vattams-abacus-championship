@@ -23,11 +23,11 @@ const usernameBase = (email: string) => {
   return (local || "guardian").slice(0, 24);
 };
 const whatsappCredentialLink = (phone: string, username: string, password: string) => {
-  const message = "VATTAMS International Abacus Competition\\n" +
-    "Your Guardian account is ready.\\n" +
-    "Username: " + username + "\\n" +
-    "Temporary password: " + password + "\\n" +
-    "Login: https://abacus.vattams.net/account\\n" +
+  const message = "VATTAMS International Abacus Competition\n" +
+    "Your Guardian account is ready.\n" +
+    "Username: " + username + "\n" +
+    "Temporary password: " + password + "\n" +
+    "Login: https://abacus.vattams.net/account\n" +
     "Please sign in and change your password after first login.";
   return "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
 };
