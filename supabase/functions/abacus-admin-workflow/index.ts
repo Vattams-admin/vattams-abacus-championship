@@ -292,7 +292,8 @@ Deno.serve(async req => {
     const random = new Uint8Array(24);
     crypto.getRandomValues(random);
     const temporaryPassword = Array.from(random, value => alphabet[value % alphabet.length]).join("");
-    const { error: passwordError } = await admin.auth.admin.updateUserById(targetUserId, { password: temporaryPassword });
+    const { data: currentAuth } = await admin.auth.admin.getUserById(targetUserId);
+    const { error: passwordError } = await admin.auth.admin.updateUserById(targetUserId, { password: temporaryPassword, user_metadata: { ...(currentAuth.user?.user_metadata ?? {}), must_change_password: true } });
     if (passwordError) return reply({ error: "Password reset failed" }, 422, origin);
     return reply({ ok: true, result: { username: target.username, display_name: target.display_name ?? target.username, temporary_password: temporaryPassword, whatsapp_phone: target.whatsapp_phone, whatsapp_link: whatsappCredentialLink(target.whatsapp_phone, target.display_name ?? target.username, target.username, temporaryPassword), message: "Temporary password generated. Copy it now and share it securely; it will not be shown again." } }, 200, origin);
   }
