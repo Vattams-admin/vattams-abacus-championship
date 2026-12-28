@@ -59,6 +59,7 @@ Standalone online Japanese Soroban competition platform.
 - Never place Supabase service-role or secret keys in Vite variables, browser bundles, Git history or chat.
 - Never paste Cloudflare API tokens into chat or commit them. Configure deployment credentials in Cloudflare's secure dashboard/secret store.
 - Cloudflare Pages build: `npm run build`; output directory: `dist`.
+- After changing these Cloudflare Pages variables, trigger a fresh production build from the latest `main` branch so Vite embeds the updated values.
 
 ## Repository validation commands
 - `npm run typecheck`
