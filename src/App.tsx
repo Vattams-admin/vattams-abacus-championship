@@ -215,103 +215,31 @@ function Overview({ onRegister }: { onRegister: () => void }) {
 
 function RegisterInfo() {
   const { t } = useLanguage();
-  const [mode, setMode] = useState<"student" | "guardian">("student");
-  const [leadCaptured, setLeadCaptured] = useState(false);
-  const [leadName, setLeadName] = useState("");
-  const [leadMobile, setLeadMobile] = useState("");
-  const [leadAge, setLeadAge] = useState("");
-  const [leadEmail, setLeadEmail] = useState("");
-  const [leadConsent, setLeadConsent] = useState(false);
-  const [leadId, setLeadId] = useState("");
   const [competitionSlug, setCompetitionSlug] = useState("vattams-abacus-championship-r2");
-  const [displayName, setDisplayName] = useState("");
-  const [dob, setDob] = useState("");
   const [guardianEmail, setGuardianEmail] = useState("");
   const [guardianWhatsappPhone, setGuardianWhatsappPhone] = useState("");
-  useEffect(() => { const savedPhone = window.sessionStorage.getItem("abacus-r2-guardian-whatsapp"); if (savedPhone) setGuardianWhatsappPhone(savedPhone); }, []);
   const [intentId, setIntentId] = useState("");
   const [guardianToken, setGuardianToken] = useState("");
   const [guardianLink, setGuardianLink] = useState("");
   const [guardianCredentialsLink, setGuardianCredentialsLink] = useState("");
   const [guardianCompleted, setGuardianCompleted] = useState(false);
-  const [guardianRequestStatus, setGuardianRequestStatus] = useState("awaiting_guardian");
-  const [consentVersion, setConsentVersion] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [dob, setDob] = useState("");
   const [consentAccepted, setConsentAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
-  const [signedInUserId, setSignedInUserId] = useState<string | null>(null);
-  const [studentUserId, setStudentUserId] = useState("");
-  const [preferredBatchNo, setPreferredBatchNo] = useState("1");
-  const [flowRestored, setFlowRestored] = useState(false);
+  const paymentOpensAt = "2026-12-29T00:00:00+05:30";
+  const [paymentClock, setPaymentClock] = useState(Date.now());
+
   useEffect(() => {
     const token = new URLSearchParams(window.location.search).get("guardian_token") ?? "";
     if (/^[a-f0-9]{64}$/i.test(token)) setGuardianToken(token);
   }, []);
   useEffect(() => {
-    try {
-      const saved = window.sessionStorage.getItem("abacus-r2-registration-flow");
-      if (saved) {
-        const flow = JSON.parse(saved) as { mode?: string; intentId?: string; consentVersion?: string; guardianEmail?: string; studentUserId?: string; preferredBatchNo?: string; guardianLink?: string };
-        if (flow.mode === "guardian") setMode("guardian");
-        if (flow.intentId) setIntentId(flow.intentId);
-        if (flow.consentVersion) setConsentVersion(flow.consentVersion);
-        if (flow.guardianEmail) setGuardianEmail(flow.guardianEmail);
-        if (flow.studentUserId) setStudentUserId(flow.studentUserId);
-        if (flow.preferredBatchNo) setPreferredBatchNo(flow.preferredBatchNo);
-        if (flow.guardianLink) setGuardianLink(flow.guardianLink);
-      }
-    } catch {
-      window.sessionStorage.removeItem("abacus-r2-registration-flow");
-    } finally {
-      setFlowRestored(true);
-    }
+    const timer = window.setInterval(() => setPaymentClock(Date.now()), 15000);
+    return () => window.clearInterval(timer);
   }, []);
-  useEffect(() => {
-    if (!flowRestored) return;
-    if (intentId) {
-      window.sessionStorage.setItem("abacus-r2-registration-flow", JSON.stringify({
-        mode, intentId, consentVersion, guardianEmail, studentUserId, preferredBatchNo, guardianLink
-      }));
-    } else {
-      window.sessionStorage.removeItem("abacus-r2-registration-flow");
-    }
-  }, [flowRestored, mode, intentId, consentVersion, guardianEmail, studentUserId, preferredBatchNo, guardianLink]);
-  const paymentOpensAt = "2026-12-29T00:00:00+05:30";
-  const [paymentClock, setPaymentClock] = useState(Date.now());
-  useEffect(() => { const timer = window.setInterval(() => setPaymentClock(Date.now()), 15000); return () => window.clearInterval(timer); }, []);
-
-  useEffect(() => {
-    if (!supabase) return;
-    let alive = true;
-    supabase.auth.getUser().then(({ data }) => {
-      if (alive) { setSignedInEmail(data.user?.email ?? null); setSignedInUserId(data.user?.id ?? null); }
-    });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSignedInEmail(session?.user?.email ?? null);
-      setSignedInUserId(session?.user?.id ?? null);
-    });
-    return () => {
-      alive = false;
-      listener.subscription.unsubscribe();
-    };
-  }, []);
-
-  async function submitLead(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!supabase) return;
-    setBusy(true); setError(""); setMessage("");
-    try {
-      const { data, error: invokeError } = await supabase.functions.invoke("abacus-registration-lead", {
-        body: { full_name: leadName.trim(), mobile_number: leadMobile.replace(/\D/g, ""), age_years: Number(leadAge), email: leadEmail.trim().toLowerCase(), contact_consent: leadConsent, website: "" }
-      });
-      if (invokeError || data?.error) setError(t("connectionSave") + " (REG-LEAD-02)");
-      else if (!data?.ok || typeof data?.lead_id !== "string") setError(t("saveFailed") + " (REG-LEAD-03)");
-      else { setLeadId(data.lead_id); window.sessionStorage.setItem("abacus-r2-support-lead", data.lead_id); window.sessionStorage.setItem("abacus-r2-guardian-whatsapp", leadMobile); setGuardianWhatsappPhone(leadMobile); setLeadCaptured(true); setMessage(t("detailsSaved")); }
-    } catch (e) { setError(t("connectionSave") + " (REG-LEAD-04)"); }
-    finally { setBusy(false); }
-  }
 
   async function submitIntent(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -330,44 +258,25 @@ function RegisterInfo() {
         const errorContext = invokeError && typeof invokeError === "object" && "context" in invokeError
           ? (invokeError as { context?: unknown }).context : null;
         if (!backendMessage && errorContext instanceof Response) {
-          try { const payload = await errorContext.clone().json() as { error?: unknown }; if (typeof payload.error === "string") backendMessage = payload.error; } catch { /* retain SDK message */ }
+          try {
+            const payload = await errorContext.clone().json() as { error?: unknown };
+            if (typeof payload.error === "string") backendMessage = payload.error;
+          } catch { /* use the SDK message */ }
         }
-        setError((backendMessage || invokeError?.message || t("requestFailed")) + " (REG-INTENT-02)");
+        setError(backendMessage || invokeError?.message || t("requestFailed"));
       } else if (!data?.intent_id || typeof data.guardian_consent_url !== "string") {
-        setError(t("missingRequest") + " (REG-INTENT-03)");
+        setError(t("missingRequest"));
       } else {
         setIntentId(data.intent_id);
         setGuardianLink(data.guardian_consent_url);
         setGuardianCredentialsLink(typeof data.guardian_whatsapp_link === "string" ? data.guardian_whatsapp_link : "");
-        setGuardianRequestStatus("awaiting_guardian");
-        setConsentVersion(data.consent_version ?? "");
-        setStudentUserId("");
-        setLeadCaptured(true);
-        setMode("guardian");
-        setMessage("Guardian consent link created. No Participant account or batch has been created.");
+        setMessage("Guardian consent request created. No Participant account or batch has been created.");
       }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t("requestFailed"));
-    } finally { setBusy(false); }
-  }
-
-  async function refreshGuardianConsent() {
-    if (!supabase || !intentId) return;
-    setBusy(true); setError("");
-    try {
-      const { data, error: statusError } = await supabase.functions.invoke("abacus-registration-intent-status", { body: { intent_id: intentId } });
-      if (statusError || data?.error) throw new Error(data?.error ?? statusError?.message ?? "Unable to refresh guardian status.");
-      setGuardianRequestStatus(data.status ?? "unknown");
-      if (data.status === "confirmed" && typeof data.registration_id === "string") {
-        setMessage("Guardian consent confirmed. You can continue to payment.");
-      } else if (data.status === "expired") {
-        setMessage("Guardian link expired. Create a new guardian request.");
-      } else {
-        setMessage("Waiting for guardian consent.");
-      }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to refresh guardian status.");
-    } finally { setBusy(false); }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : t("requestFailed"));
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function confirmConsent(event: React.FormEvent<HTMLFormElement>) {
@@ -383,23 +292,18 @@ function RegisterInfo() {
           date_of_birth: dob
         }
       });
-      if (invokeError || data?.error) setError(t("consentFailed") + " (REG-CONSENT-02)");
-      else if (typeof data?.registration_id !== "string") setError(t("noRegistrationRef") + " (REG-CONSENT-03)");
-      else {
-        setMessage(t("consentRecorded"));
-        if (guardianToken) {
-          setGuardianCompleted(true);
-          setGuardianToken("");
-          window.history.replaceState({}, "", window.location.pathname);
-        }
-        setStudentUserId("");
-        setMode("student");
-        setIntentId("");
-        setConsentVersion("");
-        setConsentAccepted(false);
+      if (invokeError || data?.error) {
+        setError(typeof data?.error === "string" ? data.error : invokeError?.message || t("consentFailed"));
+      } else if (typeof data?.registration_id !== "string") {
+        setError(t("noRegistrationRef"));
+      } else {
+        setMessage("Guardian consent saved. Sign in to Guardian Login to pay ₹399.");
+        setGuardianCompleted(true);
+        setGuardianToken("");
+        window.history.replaceState({}, "", window.location.pathname);
       }
-    } catch (e) {
-      setError(t("consentFailed") + " (REG-CONSENT-04)");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : t("consentFailed"));
     } finally {
       setBusy(false);
     }
@@ -408,7 +312,12 @@ function RegisterInfo() {
   return <div className="panel">
     <p className="eyebrow">{t("registerEyebrow")}</p>
     <h2>{t("registerTitle")}</h2>
-    <div className="notice"><strong>{t("registerNoticeTitle")}</strong><p>{t("registerIntro")}</p><p>{t("registerPayment")}</p><p>{t("registerDates")}</p></div>
+    <div className="notice">
+      <strong>{t("registerNoticeTitle")}</strong>
+      <p>{t("registerIntro")}</p>
+      <p>{t("registerPayment")}</p>
+      <p>{t("registerDates")}</p>
+    </div>
     {!supabaseConfigured || !supabase ? (
       <><p>{t("serviceUnavailable")}</p><span className="status-tag">{t("configRequired")}</span></>
     ) : paymentClock < Date.parse(paymentOpensAt) ? (
@@ -416,17 +325,21 @@ function RegisterInfo() {
     ) : guardianToken ? (
       <form className="auth-form" onSubmit={confirmConsent}>
         <h3>Guardian consent · பாதுகாவலர் ஒப்புதல்</h3>
-        <p className="form-note">இந்த தனிப்பட்ட இணைப்பு மூலம் பாதுகாவலர் நேரடியாக ஒப்புதல் அளிக்கலாம். உள்நுழைவு தேவையில்லை.</p>
+        <p className="form-note">இந்த தனிப்பட்ட இணைப்பை Guardian மட்டுமே திறந்து விவரங்களைச் சரிபார்த்து ஒப்புதல் அளிக்க வேண்டும். இதற்குப் Participant login தேவையில்லை.</p>
         <label htmlFor="guardian-student-name">{t("participantNameLabel")}</label>
         <input id="guardian-student-name" required minLength={2} maxLength={120} value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder={t("entryName")} />
         <label htmlFor="guardian-student-dob">{t("dob")}</label>
         <input id="guardian-student-dob" type="date" required value={dob} onChange={e => setDob(e.target.value)} />
-        <label className="consent-check"><input type="checkbox" checked={consentAccepted} onChange={e => setConsentAccepted(e.target.checked)} required /> {t("guardianDeclaration")}</label>
         <div className="consent-summary"><strong>{t("consentSummary")}</strong><p>{t("consentSummaryText")}</p></div>
-        <button className="primary" type="submit" disabled={busy || !consentAccepted}>{busy ? t("confirmingConsent") : "Confirm guardian consent"}</button>
+        <label className="consent-check"><input type="checkbox" checked={consentAccepted} onChange={e => setConsentAccepted(e.target.checked)} required /> {t("guardianDeclaration")}</label>
+        <button className="primary" type="submit" disabled={busy || !consentAccepted}>{busy ? t("confirmingConsent") : "Confirm Guardian consent"}</button>
       </form>
     ) : guardianCompleted ? (
-      <section className="notice"><strong>Guardian consent completed successfully.</strong><p>பாதுகாவலர் ஒப்புதல் பதிவு செய்யப்பட்டது. இப்போது Guardian Login-ல் உள்நுழைந்து ₹399 payment-ஐ செலுத்த வேண்டும். Payment verify ஆன பிறகே Participant account மற்றும் Batch உருவாகும்.</p><p><a href="/guardian" onClick={event => { event.preventDefault(); window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: "guardian" })); }}>Open Guardian Login →</a></p></section>
+      <section className="notice">
+        <strong>Guardian consent completed successfully.</strong>
+        <p>இப்போது Guardian Login-ல் உள்நுழைந்து ₹399 payment செய்ய வேண்டும். Payment verify ஆன பிறகே Participant account மற்றும் Batch உருவாகும்.</p>
+        <p><a href="/guardian" onClick={event => { event.preventDefault(); window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: "guardian" })); }}>Open Guardian Login →</a></p>
+      </section>
     ) : guardianLink ? (
       <section className="notice">
         <strong>Guardian consent request created.</strong>
@@ -448,33 +361,10 @@ function RegisterInfo() {
         <button className="primary" type="submit" disabled={busy}>{busy ? "Creating consent form…" : "Continue to Guardian consent →"}</button>
       </form>
     )}
-    {message && <p role="status" className="form-success">{message}{intentId && mode === "student" ? <><br /><strong>{t("requestReference")}:</strong> <code>{intentId}</code><br /><strong>{t("consentVersionLabel")}:</strong> {consentVersion}</> : null}</p>}
+    {message && <p role="status" className="form-success">{message}</p>}
     {error && <p role="alert" className="form-error">{error}</p>}
   </div>;
 }
-
-function CompetitionInfo() {
-  const { t } = useLanguage();
-  return <div className="panel">
-    <p className="eyebrow">{t("competitionEyebrow")}</p>
-    <h2>{t("competitionTitle")}</h2>
-    <div className="notice"><strong>{t("competitionNotice")}</strong><p>{t("competitionIntro")}</p><p>{t("competitionFee")}</p><p>{t("competitionDates")}</p></div>
-    <h3>{t("batchTimes")}</h3>
-    <div className="cards">{["10:30 AM", "12:30 PM", "3:30 PM", "4:30 PM", "5:30 PM", "6:30 PM"].map((time, i) => <article className="info-card" key={time}><span className="card-number">{t("batchLabel")} {i + 1}</span><h3>{time}</h3></article>)}</div>
-    <p>{t("ageQuestions")}</p>
-    <div className="cards">{r2AgeBandTimings.map(group => <article className="info-card" key={group.id}>
-      <span className="card-number">{group.questionCount} {t("questionsLabel")}</span>
-      <h3>{group.id === "up-to-8" ? t("upToAge8") : group.id === "16-plus" ? t("agesLabel") + " 16+" : t("agesLabel") + " " + group.id}</h3>
-      <p>{Math.floor(group.durationSeconds / 60)} {t("minutesShort")} {String(group.durationSeconds % 60).padStart(2, "0")} {t("secondsShort")}</p>
-    </article>)}</div>
-    <ol><li>{t("approvedOnly")}</li><li>{t("serverTiming")}</li><li>{t("noKeys")}</li><li>{t("recoverAnswers")}</li><li>{t("finalSubmit")}</li><li>{t("resultsModerated")}</li></ol>
-    <span className="status-tag">{t("noExam")}</span>
-  </div>;
-}
-
-type GuardianRequest = { id: string; student_name: string; preferred_batch_no: number; expires_at: string; created_at: string };
-type GuardianRequestForm = { studentName: string; dob: string; accepted: boolean };
-type GuardianRegistration = { id: string; student_display_name: string; batch_no: number | null; eligibility_status: string; registration_status: string; prebooking_fee_inr: number; competition_fee_inr: number; prebooking_payment_opens_at: string | null; payments: Array<{ id: string; payment_stage: string; amount_inr: number; status: string; provider_reference: string | null; submitted_at: string | null; admin_note: string | null }> };
 
 function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
   const { t } = useLanguage();
