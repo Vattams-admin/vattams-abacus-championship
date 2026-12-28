@@ -15,7 +15,6 @@ as $function$
   ),
   question_results as (
     select b.operation_profile,
-      (resp.response_payload #>> '{}') is not null as answered,
       (resp.response_payload #>> '{}') = (q.correct_answer #>> '{}') as is_correct
     from eligible_attempts a
     join abacus.practice_attempt_questions q on q.attempt_id = a.id
@@ -26,9 +25,9 @@ as $function$
   grouped as (
     select operation_profile,
       count(*)::int as attempted,
-      count(*) filter (where is_correct)::int as correct,
-      count(*) filter (where not is_correct)::int as incorrect,
-      round(100.0 * count(*) filter (where is_correct) / nullif(count(*),0),1) as accuracy
+      count(*) filter (where is_correct is true)::int as correct,
+      count(*) filter (where is_correct is not true)::int as incorrect,
+      round(100.0 * count(*) filter (where is_correct is true) / nullif(count(*),0),1) as accuracy
     from question_results
     group by operation_profile
   )
