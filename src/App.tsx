@@ -430,7 +430,7 @@ function RegisterInfo() {
         <button className="primary" type="submit" disabled={busy || !consentAccepted}>{busy ? t("confirmingConsent") : "Confirm guardian consent"}</button>
       </form>
     ) : guardianCompleted ? (
-      <section className="notice"><strong>Guardian consent completed successfully.</strong><p>பாதுகாவலர் ஒப்புதல் பதிவு செய்யப்பட்டது. பதிவு தகுதி சரிபார்ப்புக்காக அனுப்பப்பட்டுள்ளது.</p><p>Guardian Login-ல் உள்நுழைந்து ₹399 payment-ஐ தொடரவும்.</p></section>
+      <section className="notice"><strong>Guardian consent completed successfully.</strong><p>பாதுகாவலர் ஒப்புதல் பதிவு செய்யப்பட்டது. இப்போது Guardian Login-ல் உள்நுழைந்து ₹399 payment-ஐ செலுத்த வேண்டும். Payment verify ஆன பிறகே Participant account மற்றும் Batch உருவாகும்.</p><p><a href="/guardian" onClick={event => { event.preventDefault(); window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: "guardian" })); }}>Open Guardian Login →</a></p></section>
     ) : guardianLink ? (
       <section className="notice">
         <strong>Guardian consent request created.</strong>
@@ -699,6 +699,7 @@ function AdminConsole() {
   const [registrationLeadsLoaded, setRegistrationLeadsLoaded] = useState(false);
   const [pendingPayments, setPendingPayments] = useState<Array<{id:string;registration_id:string;payment_stage:string;amount_inr:number;provider_reference:string;status:string;submitted_at:string;registrations:{student_display_name:string;date_of_birth:string;batch_no:number|null}}>>([]);
   const [pendingPaymentsLoaded, setPendingPaymentsLoaded] = useState(false);
+  const [paymentWhatsappLink, setPaymentWhatsappLink] = useState("");
   const [batchListLoaded, setBatchListLoaded] = useState(false);
   const [selectedRegistrationId, setSelectedRegistrationId] = useState("");
   const [batchNo, setBatchNo] = useState("1");
@@ -851,7 +852,7 @@ function AdminConsole() {
         body: { action: "review_registration_payment", payment_id: paymentId, decision, note }
       });
       if (invokeError || data?.error) setError(invokeError?.message ?? data?.error ?? "Payment review failed.");
-      else { setMessage(data?.message ?? "Payment review saved."); await loadPendingPayments(); }
+      else { setMessage(data?.message ?? "Payment review saved."); setPaymentWhatsappLink(typeof data?.guardian_whatsapp_credentials_link === "string" ? data.guardian_whatsapp_credentials_link : ""); await loadPendingPayments(); }
     } catch (e) { setError(e instanceof Error ? e.message : "Payment review failed."); }
     finally { setBusy(false); }
   }
@@ -1198,6 +1199,7 @@ function AdminConsole() {
         <p className="form-note">{t("verifyBankNote")}</p>
         <button className="secondary" type="button" onClick={loadPendingPayments} disabled={busy}>{busy ? t("loading") : t("loadPayments")}</button>
         {pendingPaymentsLoaded && pendingPayments.length === 0 && <p className="form-note">{t("noPayments")}</p>}
+        {paymentWhatsappLink && <p><a className="primary" href={paymentWhatsappLink} target="_blank" rel="noopener noreferrer">Send new Participant login details to Guardian on WhatsApp</a></p>}
         {pendingPayments.map(payment => <article className="info-card" key={payment.id}>
           <h3>{payment.registrations?.student_display_name ?? t("participant")} · ₹{payment.amount_inr}</h3>
           <p>{payment.payment_stage === "prebooking" ? t("prebooking") : t("balance")} · {t("upiReference")}: <code>{payment.provider_reference}</code></p>
