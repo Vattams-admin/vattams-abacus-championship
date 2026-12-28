@@ -337,7 +337,18 @@ function RegisterInfo() {
           preferred_batch_no: Number(preferredBatchNo)
         }
       });
-      if (invokeError || data?.error) setError(t("requestFailed") + " (REG-INTENT-02)");
+      if (invokeError || data?.error) {
+        let backendMessage = typeof data?.error === "string" ? data.error : "";
+        const errorContext = invokeError && typeof invokeError === "object" && "context" in invokeError
+          ? (invokeError as { context?: unknown }).context : null;
+        if (!backendMessage && errorContext instanceof Response) {
+          try {
+            const payload = await errorContext.clone().json() as { error?: unknown };
+            if (typeof payload.error === "string") backendMessage = payload.error;
+          } catch { /* retain the SDK message below */ }
+        }
+        setError((backendMessage || invokeError?.message || t("requestFailed")) + " (REG-INTENT-02)");
+      }
       else if (!data?.intent_id) setError(t("missingRequest") + " (REG-INTENT-03)");
       else {
         setIntentId(data.intent_id);
