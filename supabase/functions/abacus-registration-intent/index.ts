@@ -81,7 +81,7 @@ Deno.serve(async (req: Request) => {
     if (!Number.isInteger(preferredBatchNo) || preferredBatchNo < 1 || preferredBatchNo > 6) return reply({ error: "Choose one of the six available competition batches" }, 400, origin);
     if (!/^[a-z0-9][a-z0-9-]{1,79}$/.test(competitionSlug)) return reply({ error: "Invalid competition" }, 400, origin);
     if (guardianEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardianEmail)) return reply({ error: "Enter a valid guardian email address" }, 400, origin);
-    if (!/^\\d{10}$/.test(guardianWhatsappPhone)) return reply({ error: "Enter a valid 10-digit Indian Guardian WhatsApp number." }, 400, origin);
+    if (!/^\d{10}$/.test(guardianWhatsappPhone)) return reply({ error: "Enter a valid 10-digit Indian Guardian WhatsApp number." }, 400, origin);
     if (guardianEmail === user.email.toLowerCase()) return reply({ error: "A separate guardian account is required for this consent workflow" }, 400, origin);
     const { data, error } = await admin.rpc("abacus_create_registration_intent", {
       p_competition_slug: competitionSlug,
