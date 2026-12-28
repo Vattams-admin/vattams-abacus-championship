@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /exam
+Disallow: /account
+Disallow: /guardian
+Disallow: /admin
 
 Sitemap: https://abacus.vattams.net/sitemap.xml
