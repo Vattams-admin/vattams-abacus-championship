@@ -305,6 +305,15 @@ Deno.serve(async req => {
     return reply({ ok: true, result: data }, 200, origin);
   }
 
+  if (action === "list_registration_support_leads") {
+    if (!["super_admin", "competition_admin", "reviewer", "support"].includes(role)) return reply({ error: "Support lead access denied" }, 403, origin);
+    const { data, error } = await admin.schema("abacus").from("registration_support_leads")
+      .select("id,full_name,mobile_number,age_years,email,status,created_at")
+      .order("created_at", { ascending: false }).limit(200);
+    if (error) return reply({ error: "Unable to load registration enquiries" }, 500, origin);
+    return reply({ ok: true, result: data ?? [] }, 200, origin);
+  }
+
   if (action === "save_configuration") {
     if (!["super_admin", "competition_admin"].includes(role)) return reply({ error: "Competition administrator permission required" }, 403, origin);
     const config = body.config, competitionId = body.competition_id ?? null;
