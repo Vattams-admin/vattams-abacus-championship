@@ -40,10 +40,10 @@ function PwaInstallPrompt() {
         registration = await navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" });
         navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
         if (registration.waiting) registration.waiting.postMessage({ type: "SKIP_WAITING" });
-        const checkForUpdate = () => { if (document.visibilityState === "visible") void registration?.update(); };
+        checkForUpdate = () => { if (document.visibilityState === "visible") void registration?.update(); };
         window.addEventListener("focus", checkForUpdate);
         document.addEventListener("visibilitychange", checkForUpdate);
-        window.setInterval(() => { if (document.visibilityState === "visible") void registration?.update(); }, 6 * 60 * 60 * 1000);
+        updateInterval = window.setInterval(() => { if (document.visibilityState === "visible") void registration?.update(); }, 6 * 60 * 60 * 1000);
       } catch (error) {
         console.error("PWA service worker registration failed", error);
       }
