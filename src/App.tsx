@@ -144,18 +144,24 @@ function RegisterInfo() {
     event.preventDefault();
     if (!supabase) return;
     setBusy(true); setError(""); setMessage("");
-    const { data, error: invokeError } = await supabase.functions.invoke("abacus-registration-intent", {
-      body: {
-        competition_slug: competitionSlug.trim(),
-        guardian_email: guardianEmail.trim().toLowerCase()
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-registration-intent", {
+        body: {
+          competition_slug: competitionSlug.trim(),
+          guardian_email: guardianEmail.trim().toLowerCase()
+        }
+      });
+      if (invokeError || data?.error) setError(invokeError?.message ?? data.error);
+      else if (!data?.intent_id) setError("The registration service did not return a request reference. Please retry.");
+      else {
+        setIntentId(data.intent_id);
+        setConsentVersion(data.consent_version ?? "");
+        setMessage("Request created. Share the request reference with the named guardian. The guardian must sign in using that exact email and confirm consent.");
       }
-    });
-    setBusy(false);
-    if (invokeError) setError(invokeError.message);
-    else {
-      setIntentId(data.intent_id ?? "");
-      setConsentVersion(data.consent_version ?? "");
-      setMessage("Request created. Share the request reference with the named guardian. The guardian must sign in using that exact email and confirm consent.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Registration request failed. Check your connection and retry.");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -163,22 +169,28 @@ function RegisterInfo() {
     event.preventDefault();
     if (!supabase) return;
     setBusy(true); setError(""); setMessage("");
-    const { data, error: invokeError } = await supabase.functions.invoke("abacus-guardian-consent", {
-      body: {
-        intent_id: intentId.trim(),
-        consent_accepted: consentAccepted,
-        student_display_name: displayName.trim(),
-        date_of_birth: dob
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-guardian-consent", {
+        body: {
+          intent_id: intentId.trim(),
+          consent_accepted: consentAccepted,
+          student_display_name: displayName.trim(),
+          date_of_birth: dob
+        }
+      });
+      if (invokeError || data?.error) setError(invokeError?.message ?? data.error);
+      else if (typeof data?.registration_id !== "string") setError("Guardian consent was received, but no registration reference was returned. Contact support before paying.");
+      else {
+        setMessage(data.message ?? "Guardian consent recorded. Registration is awaiting eligibility review.");
+        setPaymentRegistrationId(data.registration_id);
+        setIntentId("");
+        setConsentVersion("");
+        setConsentAccepted(false);
       }
-    });
-    setBusy(false);
-    if (invokeError) setError(invokeError.message);
-    else {
-      setMessage(data.message ?? "Guardian consent recorded. Registration is awaiting eligibility review.");
-      setPaymentRegistrationId(typeof data.registration_id === "string" ? data.registration_id : "");
-      setIntentId("");
-      setConsentVersion("");
-      setConsentAccepted(false);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Guardian consent failed. Check your connection and retry.");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -234,12 +246,18 @@ function RegisterInfo() {
       <button className="primary" type="button" disabled={busy || upiReference.trim().length < 6} onClick={async () => {
         if (!supabase) return;
         setBusy(true); setPaymentError(""); setPaymentMessage("");
-        const { data, error: paymentInvokeError } = await supabase.functions.invoke("abacus-registration-payment", {
-          body: { registration_id: paymentRegistrationId, payment_stage: "prebooking", provider_reference: upiReference.trim() }
-        });
-        setBusy(false);
-        if (paymentInvokeError || data?.error) setPaymentError(paymentInvokeError?.message ?? data.error);
-        else { setPaymentMessage(data.message ?? "Payment reference submitted for admin verification."); setUpiReference(""); }
+        try {
+          const { data, error: paymentInvokeError } = await supabase.functions.invoke("abacus-registration-payment", {
+            body: { registration_id: paymentRegistrationId, payment_stage: "prebooking", provider_reference: upiReference.trim() }
+          });
+          if (paymentInvokeError || data?.error) setPaymentError(paymentInvokeError?.message ?? data.error);
+          else if (!data?.ok) setPaymentError("Payment reference was not confirmed as saved. Please check status before retrying.");
+          else { setPaymentMessage(data.message ?? "Payment reference submitted for admin verification."); setUpiReference(""); }
+        } catch (e) {
+          setPaymentError(e instanceof Error ? e.message : "Payment submission failed. Check your connection and retry.");
+        } finally {
+          setBusy(false);
+        }
       }}>{busy ? "Submitting…" : "Submit payment reference"}</button>
       <p className="form-note">Do not submit until payment is completed. Payment is not confirmed until an admin verifies the UPI transaction.</p>
       {paymentMessage && <p className="form-success">{paymentMessage}</p>}
