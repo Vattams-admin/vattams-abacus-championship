@@ -1837,6 +1837,8 @@ type PracticeProgress = {
   recent: Array<{date:string;score:number;total:number;percent:number;status:string;submitted_at:string|null}>;
 };
 
+type PracticeWeakArea = { operation:string; attempted:number; correct:number; incorrect:number; accuracy:number };
+
 const learningLabels: Record<Language, Record<string,string>> = {
  en:{journey:"YOUR LEARNING JOURNEY",title:"Personal Learning Dashboard",subtitle:"Daily practice results and milestones · latest 30 records",refresh:"Refresh",loading:"Loading your progress securely…",completed:"Completed practices",days:"Practice days",average:"Average score",best:"Best score",milestones:"Achievement milestones",first:"First Step",firstDesc:"Complete your first daily practice",consistency:"Consistency",consistencyDesc:"Complete 5 practice days",dedicated:"Dedicated Learner",dedicatedDesc:"Complete 10 practice sessions",perfect:"Perfect Practice",perfectDesc:"Achieve a 100% practice score",earned:"Earned",progress:"In progress",history:"Recent practice history",empty:"No completed practice yet. Start today's practice to begin your learning record.",disclaimer:"Practice milestones are learning achievements, not official competition ranks or certificate eligibility.",guardianTitle:"Student learning progress",guardianNote:"Progress summary for students linked to your Guardian account only. This is not an official competition result.",recent:"Recent practice",noPractice:"No completed practice yet."},
  ta:{journey:"உங்கள் கற்றல் பயணம்",title:"தனிப்பட்ட கற்றல் முன்னேற்றம்",subtitle:"தினசரி பயிற்சி முடிவுகள் · சமீபத்திய 30 பதிவுகள்",refresh:"புதுப்பி",loading:"முன்னேற்றம் பாதுகாப்பாக ஏற்றப்படுகிறது…",completed:"முடித்த பயிற்சிகள்",days:"பயிற்சி நாட்கள்",average:"சராசரி மதிப்பெண்",best:"சிறந்த மதிப்பெண்",milestones:"சாதனை நிலைகள்",first:"முதல் படி",firstDesc:"முதல் தினசரி பயிற்சியை முடிக்கவும்",consistency:"தொடர்ச்சி",consistencyDesc:"5 நாட்கள் பயிற்சி செய்யவும்",dedicated:"அர்ப்பணிப்பு பயிற்சியாளர்",dedicatedDesc:"10 பயிற்சிகளை முடிக்கவும்",perfect:"முழுமையான பயிற்சி",perfectDesc:"100% மதிப்பெண் பெறவும்",earned:"பெற்றது",progress:"முன்னேற்றத்தில்",history:"சமீபத்திய பயிற்சி வரலாறு",empty:"இன்னும் பயிற்சி முடிக்கப்படவில்லை. இன்றைய பயிற்சியைத் தொடங்குங்கள்.",disclaimer:"இவை பயிற்சி சாதனைகள் மட்டுமே; அதிகாரப்பூர்வ போட்டி தரவரிசை அல்லது சான்றிதழ் தகுதி அல்ல.",guardianTitle:"மாணவர் கற்றல் முன்னேற்றம்",guardianNote:"உங்கள் பாதுகாவலர் கணக்குடன் இணைக்கப்பட்ட மாணவர்களின் பயிற்சி விவரங்கள் மட்டுமே. இது அதிகாரப்பூர்வ போட்டி முடிவு அல்ல.",recent:"சமீபத்திய பயிற்சி",noPractice:"இன்னும் பயிற்சி முடிக்கப்படவில்லை."},
@@ -1855,6 +1857,14 @@ const performanceInsightLabels: Record<Language, {title:string; improving:string
  ml:{title:"പ്രകടന അവലോകനം",improving:"സമീപകാല സ്കോറുകൾ മെച്ചപ്പെടുന്നു. ദിവസേന പരിശീലനം തുടരുക.",steady:"സ്കോറുകൾ സ്ഥിരമാണ്. വേഗത്തിന് മുമ്പ് കൃത്യത മെച്ചപ്പെടുത്തുക.",focus:"മെച്ചപ്പെടുത്താൻ അവസരമുണ്ട്. പരിഹാരരീതികൾ പരിശീലിക്കുക.",strong:"മികച്ച സ്ഥിരത. ദിവസേന പരിശീലനം തുടരുക.",insufficient:"കുറഞ്ഞത് 3 പരിശീലനങ്ങൾ പൂർത്തിയാക്കുക."}
 };
 
+const weakAreaLabels: Record<Language, {title:string;subtitle:string;empty:string;correct:string;incorrect:string;addition:string;subtraction:string;multiplication:string;division:string}> = {
+ en:{title:"Topic-wise accuracy",subtitle:"Based on submitted daily practice questions",empty:"Complete a daily practice to see your operation-wise accuracy.",correct:"Correct",incorrect:"Incorrect",addition:"Addition",subtraction:"Subtraction",multiplication:"Multiplication",division:"Division"},
+ ta:{title:"கணக்குப் பிரிவு வாரியான துல்லியம்",subtitle:"முடிக்கப்பட்ட தினசரி பயிற்சி விடைகளின் அடிப்படையில்",empty:"பிரிவு வாரியான துல்லியத்தைப் பார்க்க தினசரி பயிற்சியை முடிக்கவும்.",correct:"சரி",incorrect:"தவறு",addition:"கூட்டல்",subtraction:"கழித்தல்",multiplication:"பெருக்கல்",division:"வகுத்தல்"},
+ hi:{title:"विषय-वार सटीकता",subtitle:"पूरे किए गए दैनिक अभ्यास के आधार पर",empty:"विषय-वार सटीकता देखने के लिए दैनिक अभ्यास पूरा करें।",correct:"सही",incorrect:"गलत",addition:"जोड़",subtraction:"घटाव",multiplication:"गुणा",division:"भाग"},
+ te:{title:"విభాగాల వారీ ఖచ్చితత్వం",subtitle:"పూర్తి చేసిన రోజువారీ అభ్యాస ప్రశ్నల ఆధారంగా",empty:"విభాగాల వారీ ఖచ్చితత్వం కోసం రోజువారీ అభ్యాసం పూర్తి చేయండి.",correct:"సరైనవి",incorrect:"తప్పులు",addition:"కూడిక",subtraction:"తీసివేత",multiplication:"గుణకారం",division:"భాగహారం"},
+ kn:{title:"ವಿಭಾಗವಾರು ನಿಖರತೆ",subtitle:"ಪೂರ್ಣಗೊಂಡ ದೈನಂದಿನ ಅಭ್ಯಾಸದ ಆಧಾರದಲ್ಲಿ",empty:"ವಿಭಾಗವಾರು ನಿಖರತೆ ನೋಡಲು ದೈನಂದಿನ ಅಭ್ಯಾಸ ಪೂರ್ಣಗೊಳಿಸಿ.",correct:"ಸರಿ",incorrect:"ತಪ್ಪು",addition:"ಸಂಕಲನ",subtraction:"ವ್ಯವಕಲನ",multiplication:"ಗುಣಾಕಾರ",division:"ಭಾಗಾಕಾರ"},
+ ml:{title:"വിഭാഗം തിരിച്ചുള്ള കൃത്യത",subtitle:"പൂർത്തിയാക്കിയ ദൈനംദിന പരിശീലനത്തിന്റെ അടിസ്ഥാനത്തിൽ",empty:"വിഭാഗം തിരിച്ചുള്ള കൃത്യത കാണാൻ ദൈനംദിന പരിശീലനം പൂർത്തിയാക്കുക.",correct:"ശരി",incorrect:"തെറ്റ്",addition:"സങ്കലനം",subtraction:"വ്യവകലനം",multiplication:"ഗുണനം",division:"ഹരണം"}
+};
 const practiceCalendarLabels: Record<Language, string> = {
  en:"30-day practice calendar",ta:"30 நாள் பயிற்சி நாட்காட்டி",hi:"30-दिन अभ्यास कैलेंडर",
  te:"30 రోజుల అభ్యాస క్యాలెండర్",kn:"30 ದಿನಗಳ ಅಭ್ಯಾಸ ಕ್ಯಾಲೆಂಡರ್",ml:"30 ദിവസത്തെ പരിശീലന കലണ്ടർ"
@@ -1901,6 +1911,7 @@ function StudentLearningDashboard() {
   const { language } = useLanguage();
   const L = learningLabels[language];
   const [progress,setProgress]=useState<PracticeProgress|null>(null);
+  const [weakAreas,setWeakAreas]=useState<PracticeWeakArea[]>([]);
   const [loading,setLoading]=useState(true),[error,setError]=useState("");
   const [refresh,setRefresh]=useState(0);
   useEffect(()=>{
@@ -1911,7 +1922,11 @@ function StudentLearningDashboard() {
       const {data,error:invokeError}=await supabase.functions.invoke("abacus-exam-engine",{body:{action:"get_practice_progress"}});
       if(!active)return;
       if(invokeError||data?.error){setError(data?.error??invokeError?.message??"Progress is temporarily unavailable.");setProgress(null);}
-      else setProgress(data?.result as PracticeProgress);
+      else {
+        setProgress(data?.result as PracticeProgress);
+        const {data:weakData,error:weakError}=await supabase.functions.invoke("abacus-exam-engine",{body:{action:"get_practice_weak_areas"}});
+        if(active) setWeakAreas(!weakError && Array.isArray(weakData?.result) ? weakData.result as PracticeWeakArea[] : []);
+      }
       setLoading(false);
     }
     void load();return ()=>{active=false;};
@@ -1945,6 +1960,7 @@ function StudentLearningDashboard() {
         <article><small>{L.best}</small><strong>{progress.best_score}/{progress.best_total}</strong></article>
       </div>
       <article className="info-card learning-insight" aria-live="polite"><h4>{performanceInsightLabels[language].title}</h4><p>{insight}</p><small>Based on recent daily practice scores · not an official competition assessment.</small></article>
+      <section className="weak-area-panel"><div><h4>{weakAreaLabels[language].title}</h4><p className="form-note">{weakAreaLabels[language].subtitle}</p></div>{weakAreas.length ? <div className="weak-area-grid">{weakAreas.map(area=>{const label=weakAreaLabels[language][area.operation as "addition"|"subtraction"|"multiplication"|"division"]??area.operation;return <article key={area.operation}><div className="weak-area-head"><strong>{label}</strong><b>{area.accuracy}%</b></div><div className="learning-progress-track"><i style={{width:Math.max(0,Math.min(100,area.accuracy))+"%"}}/></div><small>{weakAreaLabels[language].correct}: {area.correct} · {weakAreaLabels[language].incorrect}: {area.incorrect} · {area.attempted} total</small></article>;})}</div> : <p>{weakAreaLabels[language].empty}</p>}</section>
       <div className="learning-badges"><h4>{L.milestones}</h4><div className="learning-badge-grid">{badges.map(b=><article key={b.name} className={b.earned?"earned":""}><span aria-hidden="true">{b.earned?"★":"☆"}</span><div><strong>{b.name}</strong><small>{b.description}</small></div><b>{b.earned?L.earned:L.progress}</b></article>)}</div></div>
       <section className="practice-calendar"><h4>{practiceCalendarLabels[language]}</h4><div className="practice-streak-stats"><div><small>{practiceStreakLabels[language].streak}</small><strong>{getPracticeStreak(progress.recent).streak}</strong></div><div><small>{practiceStreakLabels[language].active}</small><strong>{getPracticeStreak(progress.recent).activeDays}/30</strong></div></div><div className="practice-calendar-grid" role="group" aria-label={practiceCalendarLabels[language]}>{getPracticeCalendarDays(progress.recent).map(day=><span key={day.date} className={day.record?"practice-day completed":"practice-day"} title={day.date+(day.record?" · "+day.record.score+"/"+day.record.total:" · No practice")} aria-label={day.date+(day.record?" · completed":" · no practice")}>{day.record?"✓":""}</span>)}</div><p className="form-note">Completed days are marked. Empty days mean no submitted practice was recorded.</p></section>
       <div className="learning-history"><h4>{L.history}</h4>{progress.recent.length?progress.recent.map((item,i)=><article key={item.date+"-"+i}><span>{item.date}</span><div className="learning-progress-track"><i style={{width:Math.max(0,Math.min(100,item.percent))+"%"}}/></div><strong>{item.score}/{item.total} · {item.percent}%</strong></article>):<p>{L.empty}</p>}</div>
