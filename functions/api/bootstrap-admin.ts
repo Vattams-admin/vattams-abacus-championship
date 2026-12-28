@@ -1,7 +1,7 @@
 const SUPABASE_FUNCTION = "https://barghfaltgyopknnxmsv.supabase.co/functions/v1/abacus-admin-workflow";
 const PUBLISHABLE_KEY = "sb_publishable_XJ-psGSE_6M9LYCxmeMg0g_hIKp_0Jk";
 
-export const onRequestPost: PagesFunction = async ({ request }) => {
+export const onRequestPost = async ({ request }: { request: Request }) => {
   const origin = new URL(request.url).origin;
   const hostname = new URL(origin).hostname;
   const trusted = hostname === "abacus.vattams.net" ||
