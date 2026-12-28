@@ -525,10 +525,9 @@ function RegisterInfo() {
           </form>
         ) : studentUserId && signedInUserId === studentUserId ? (
           <section className="notice">
-            <strong>Guardian link ready · பாதுகாவலர் இணைப்பு தயார்</strong>
-            <p>இந்த இணைப்பை WhatsApp மூலம் பாதுகாவலருக்கு அனுப்புங்கள். உள்நுழைவு அல்லது admin account தேவையில்லை.</p>
+            <strong>Guardian account login required · பாதுகாவலர் கணக்கு உள்நுழைவு</strong>
+            <p>Admin உருவாக்கி WhatsApp மூலம் அனுப்பிய Guardian username/password-ஐ பயன்படுத்தி பாதுகாவலர் <a href="/account" onClick={event => { event.preventDefault(); window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: "account" })); }}>Account Sign In</a> பக்கத்தில் login செய்து consent வழங்க வேண்டும்.</p>
             <p><strong>{t("requestReference")}:</strong> <code>{intentId}</code></p>
-            {guardianRequestStatus === "awaiting_guardian" && guardianLink && <><a className="primary" href={"https://wa.me/?text=" + encodeURIComponent("VATTAMS Abacus Championship – Guardian consent link: " + guardianLink)} target="_blank" rel="noopener noreferrer">Send guardian link on WhatsApp</a><p className="form-note">இந்த இணைப்பு ஒருமுறை மட்டுமே பயன்படுத்த முடியும்; request expiry வரை செல்லுபடியாகும்.</p></>}
             <p><strong>Guardian status:</strong> {guardianRequestStatus.replaceAll("_", " ")}</p>
             <button type="button" className="secondary" disabled={busy} onClick={() => void refreshGuardianConsent()}>{busy ? "Checking…" : "Refresh guardian consent status"}</button>
           </section>
@@ -601,20 +600,57 @@ function CompetitionInfo() {
   </div>;
 }
 
+type GuardianRequest = { id: string; student_name: string; preferred_batch_no: number; expires_at: string; created_at: string };
+type GuardianRequestForm = { studentName: string; dob: string; accepted: boolean };
+
 function AccountAccess() {
   const { t } = useLanguage();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [dashboardLoading, setDashboardLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [signedIn, setSignedIn] = useState(false);
+  const [accountType, setAccountType] = useState<string | null>(null);
+  const [guardianRequests, setGuardianRequests] = useState<GuardianRequest[]>([]);
+  const [guardianForms, setGuardianForms] = useState<Record<string, GuardianRequestForm>>({});
+
+  async function loadDashboard() {
+    if (!supabase) return;
+    setDashboardLoading(true);
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-guardian-portal", { body: { action: "dashboard" } });
+      if (invokeError || data?.error) throw new Error(data?.error ?? invokeError?.message ?? "Unable to load account dashboard.");
+      setAccountType(typeof data?.account_type === "string" ? data.account_type : "participant");
+      const requests = Array.isArray(data?.guardian_requests) ? data.guardian_requests as GuardianRequest[] : [];
+      setGuardianRequests(requests);
+      setGuardianForms(current => {
+        const next = { ...current };
+        for (const request of requests) if (!next[request.id]) next[request.id] = { studentName: request.student_name || "", dob: "", accepted: false };
+        return next;
+      });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to load account dashboard.");
+    } finally { setDashboardLoading(false); }
+  }
 
   useEffect(() => {
     if (!supabase) return;
     let alive = true;
-    supabase.auth.getUser().then(({ data }) => { if (alive) setSignedIn(Boolean(data.user)); });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setSignedIn(Boolean(session?.user)));
+    const sync = async () => {
+      const { data } = await supabase.auth.getUser();
+      if (!alive) return;
+      setSignedIn(Boolean(data.user));
+      if (data.user) await loadDashboard();
+      else { setAccountType(null); setGuardianRequests([]); }
+    };
+    void sync();
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSignedIn(Boolean(session?.user));
+      if (session?.user) window.setTimeout(() => { if (alive) void loadDashboard(); }, 0);
+      else { setAccountType(null); setGuardianRequests([]); }
+    });
     return () => { alive = false; listener.subscription.unsubscribe(); };
   }, []);
 
@@ -623,24 +659,44 @@ function AccountAccess() {
     if (!supabase) return;
     setBusy(true); setError(""); setMessage("");
     try {
-      const { error: authError } = await supabase.auth.signInWithPassword({
-        email: authEmailForUsername(username), password
-      });
+      const { error: authError } = await supabase.auth.signInWithPassword({ email: authEmailForUsername(username), password });
       if (authError) {
         const authMessage = authError.message.toLowerCase();
         const code = authMessage.includes("not confirmed") ? "AUTH-02" : authMessage.includes("rate") ? "AUTH-03" : "AUTH-01";
         setError(t("invalidLogin") + " (" + code + ")");
-      } else { setSignedIn(true); setPassword(""); setMessage(t("signedInOk")); }
-    } catch {
-      setError(t("invalidLogin") + " (AUTH-04)");
-    } finally { setBusy(false); }
+      } else {
+        setSignedIn(true); setPassword("");
+        await loadDashboard();
+        setMessage("Login successful.");
+      }
+    } catch { setError(t("invalidLogin") + " (AUTH-04)"); }
+    finally { setBusy(false); }
+  }
+
+  async function confirmGuardianRequest(requestId: string) {
+    if (!supabase) return;
+    const form = guardianForms[requestId];
+    if (!form?.accepted || form.studentName.trim().length < 2 || !form.dob) {
+      setError("Enter the student's full name and date of birth, then accept the Guardian declaration.");
+      return;
+    }
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-guardian-portal", {
+        body: { action: "confirm", intent_id: requestId, student_display_name: form.studentName.trim(), date_of_birth: form.dob, consent_accepted: true }
+      });
+      if (invokeError || data?.error) throw new Error(data?.error ?? invokeError?.message ?? "Guardian consent could not be saved.");
+      setMessage("Guardian consent confirmed. Student registration is submitted for eligibility review.");
+      await loadDashboard();
+    } catch (e) { setError(e instanceof Error ? e.message : "Guardian consent could not be saved."); }
+    finally { setBusy(false); }
   }
 
   async function signOut() {
     if (!supabase) return;
     const { error: authError } = await supabase.auth.signOut();
     if (authError) setError(t("signOutFailed"));
-    else { setSignedIn(false); setMessage(t("signedOut")); }
+    else { setSignedIn(false); setAccountType(null); setGuardianRequests([]); setMessage(t("signedOut")); }
   }
 
   return <div className="panel">
@@ -648,8 +704,30 @@ function AccountAccess() {
     <h2>{t("accountTitle")}</h2>
     {!supabaseConfigured || !supabase ? <span className="status-tag">{t("accountConnection")}</span> :
       signedIn ? <>
-        <p>{t("accountSigned")}</p>
-        <button className="primary" onClick={signOut}>{t("signOut")}</button>
+        {accountType === "guardian" ? <>
+          <h3>Guardian consent dashboard · பாதுகாவலர் ஒப்புதல்</h3>
+          <p>உங்கள் Guardian account-க்கு ஒதுக்கப்பட்டுள்ள மாணவர் பதிவு கோரிக்கைகள் இங்கே தெரியும்.</p>
+          <button className="secondary" type="button" disabled={dashboardLoading} onClick={() => void loadDashboard()}>{dashboardLoading ? "Loading…" : "Refresh consent requests"}</button>
+          {guardianRequests.length === 0 ? <p className="form-note">{dashboardLoading ? "Loading Guardian requests…" : "இப்போது ஒப்புதல் வழங்க வேண்டிய பதிவு கோரிக்கைகள் இல்லை."}</p> :
+            guardianRequests.map(request => {
+              const form = guardianForms[request.id] ?? { studentName: request.student_name || "", dob: "", accepted: false };
+              return <article className="info-card" key={request.id}>
+                <span className="card-number">Guardian consent required</span>
+                <h3>{request.student_name}</h3>
+                <p>Preferred batch: {request.preferred_batch_no} · Expires: {new Date(request.expires_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</p>
+                <label htmlFor={"guardian-student-name-" + request.id}>Student full name</label>
+                <input id={"guardian-student-name-" + request.id} required minLength={2} maxLength={120} value={form.studentName} onChange={e => setGuardianForms(current => ({ ...current, [request.id]: { ...form, studentName: e.target.value } }))} />
+                <label htmlFor={"guardian-student-dob-" + request.id}>Student date of birth</label>
+                <input id={"guardian-student-dob-" + request.id} type="date" required value={form.dob} onChange={e => setGuardianForms(current => ({ ...current, [request.id]: { ...form, dob: e.target.value } }))} />
+                <label className="consent-check"><input type="checkbox" checked={form.accepted} onChange={e => setGuardianForms(current => ({ ...current, [request.id]: { ...form, accepted: e.target.checked } }))} /> I confirm that I am the parent or legal guardian and I give consent for this student's competition registration.</label>
+                <button className="primary" type="button" disabled={busy || !form.accepted || !form.dob || form.studentName.trim().length < 2} onClick={() => void confirmGuardianRequest(request.id)}>{busy ? "Submitting…" : "Confirm Guardian consent"}</button>
+              </article>;
+            })}
+        </> : <>
+          <p>{t("accountSigned")}</p>
+          {dashboardLoading && <p className="form-note">Loading account…</p>}
+        </>}
+        <button className="secondary" onClick={signOut}>{t("signOut")}</button>
       </> : <form className="auth-form" onSubmit={signIn}>
         <label htmlFor="participant-username">{t("username")}</label>
         <input id="participant-username" autoComplete="username" required minLength={3} maxLength={32} value={username} onChange={e => setUsername(e.target.value.toLowerCase())} placeholder={t("usernamePlaceholder")} />
