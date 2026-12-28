@@ -1000,7 +1000,7 @@ function AdminConsole() {
     if (invokeError) setError(invokeError.message);
     else if (data?.error) setError(data.error);
     else {
-      const messageText = "VATTAMS Abacus Staff Account\nUsername: karthika\nPassword: " + password + "\nLogin: https://abacus.vattams.net\nPermission: Create Staff and Participant accounts only. All new accounts require main Admin approval.";
+      const messageText = "VATTAMS Abacus Staff Account\nUsername: karthika\nPassword: " + password + "\nLogin: https://abacus.vattams.net/account\nPermission: Create Staff and Participant accounts only. All new accounts require main Admin approval.";
       setWhatsappLink("https://wa.me/919786211982?text=" + encodeURIComponent(messageText));
       setMessage("Karthika account created. Send her login credentials using WhatsApp.");
     }
