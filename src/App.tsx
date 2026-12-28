@@ -307,7 +307,7 @@ function RegisterInfo() {
     supabase.auth.getUser().then(({ data }) => {
       if (alive) { setSignedInEmail(data.user?.email ?? null); setSignedInUserId(data.user?.id ?? null); }
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
       setSignedInEmail(session?.user?.email ?? null);
       setSignedInUserId(session?.user?.id ?? null);
     });
@@ -636,10 +636,11 @@ function AccountAccess() {
   }
 
   useEffect(() => {
-    if (!supabase) return;
+    const client = supabase;
+    if (!client) return;
     let alive = true;
     const sync = async () => {
-      const { data } = await supabase.auth.getUser();
+      const { data } = await client.auth.getUser();
       if (!alive) return;
       setSignedIn(Boolean(data.user));
       if (data.user) await loadDashboard();
