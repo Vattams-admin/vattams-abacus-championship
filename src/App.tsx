@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase, supabaseConfigured } from "./lib/supabase";
+import { r2AgeBandTimings } from "./competition/ageBandTimings";
 
 type PortalView = "overview" | "register" | "schedule" | "exam" | "account" | "admin" | "help";
 
@@ -214,7 +215,18 @@ function RegisterInfo() {
 }
 
 function CompetitionInfo() {
-  return <div className="panel"><p className="eyebrow">SCHEDULED ONLINE ATTEMPT</p><h2>How the online challenge will work</h2><ol><li>Only approved registrations receive an attempt.</li><li>The server authorises the start time and deadline.</li><li>Questions are delivered without answer keys or scoring data.</li><li>Responses are saved and can recover after a network interruption.</li><li>Final submission is locked and scored on the server.</li><li>Results are published only after moderation and approval.</li></ol><span className="status-tag">No live exam is open yet</span></div>;
+  return <div className="panel">
+    <p className="eyebrow">R2 CHAMPIONSHIP FORMAT</p>
+    <h2>Age-wise challenge schedule</h2>
+    <p>Each age band receives 30 questions. The durations below follow the R2 pilot timing record.</p>
+    <div className="cards">{r2AgeBandTimings.map(group => <article className="info-card" key={group.id}>
+      <span className="card-number">{group.questionCount} QUESTIONS</span>
+      <h3>{group.id === "up-to-8" ? "Up to age 8" : group.id === "16-plus" ? "Ages 16+" : "Ages " + group.id}</h3>
+      <p>{Math.floor(group.durationSeconds / 60)} min {String(group.durationSeconds % 60).padStart(2, "0")} sec</p>
+    </article>)}</div>
+    <ol><li>Only approved registrations receive an attempt.</li><li>The server authorises the start time and deadline.</li><li>Questions are delivered without answer keys or scoring data.</li><li>Responses are saved and can recover after a network interruption.</li><li>Final submission is locked and scored on the server.</li><li>Results are published only after moderation and approval.</li></ol>
+    <span className="status-tag">No live exam is open yet · timings are pilot-based</span>
+  </div>;
 }
 
 function AccountAccess() {
