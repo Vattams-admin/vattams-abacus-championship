@@ -246,16 +246,6 @@ function RegisterInfo() {
   const [studentUserId, setStudentUserId] = useState("");
   const [preferredBatchNo, setPreferredBatchNo] = useState("1");
   const [flowRestored, setFlowRestored] = useState(false);
-  const [paymentRegistrationId, setPaymentRegistrationId] = useState("");
-  const [upiReference, setUpiReference] = useState("");
-  const [paymentMessage, setPaymentMessage] = useState("");
-  const [paymentError, setPaymentError] = useState("");
-  const [registrationStatus, setRegistrationStatus] = useState<{
-    registration: { batch_no: number | null; eligibility_status: string; registration_status: string };
-    competition: { prebooking_fee_inr: number; competition_fee_inr: number };
-    payments: Array<{ payment_stage: string; amount_inr: number; status: string; submitted_at: string }>;
-  } | null>(null);
-  const [statusLoading, setStatusLoading] = useState(false);
   useEffect(() => {
     const token = new URLSearchParams(window.location.search).get("guardian_token") ?? "";
     if (/^[a-f0-9]{64}$/i.test(token)) setGuardianToken(token);
@@ -264,14 +254,13 @@ function RegisterInfo() {
     try {
       const saved = window.sessionStorage.getItem("abacus-r2-registration-flow");
       if (saved) {
-        const flow = JSON.parse(saved) as { mode?: string; intentId?: string; consentVersion?: string; guardianEmail?: string; studentUserId?: string; preferredBatchNo?: string; paymentRegistrationId?: string; guardianLink?: string };
+        const flow = JSON.parse(saved) as { mode?: string; intentId?: string; consentVersion?: string; guardianEmail?: string; studentUserId?: string; preferredBatchNo?: string; guardianLink?: string };
         if (flow.mode === "guardian") setMode("guardian");
         if (flow.intentId) setIntentId(flow.intentId);
         if (flow.consentVersion) setConsentVersion(flow.consentVersion);
         if (flow.guardianEmail) setGuardianEmail(flow.guardianEmail);
         if (flow.studentUserId) setStudentUserId(flow.studentUserId);
         if (flow.preferredBatchNo) setPreferredBatchNo(flow.preferredBatchNo);
-        if (flow.paymentRegistrationId) setPaymentRegistrationId(flow.paymentRegistrationId);
         if (flow.guardianLink) setGuardianLink(flow.guardianLink);
       }
     } catch {
@@ -282,27 +271,17 @@ function RegisterInfo() {
   }, []);
   useEffect(() => {
     if (!flowRestored) return;
-    if (intentId || paymentRegistrationId) {
+    if (intentId) {
       window.sessionStorage.setItem("abacus-r2-registration-flow", JSON.stringify({
-        mode, intentId, consentVersion, guardianEmail, studentUserId, preferredBatchNo, paymentRegistrationId, guardianLink
+        mode, intentId, consentVersion, guardianEmail, studentUserId, preferredBatchNo, guardianLink
       }));
     } else {
       window.sessionStorage.removeItem("abacus-r2-registration-flow");
     }
-  }, [flowRestored, mode, intentId, consentVersion, guardianEmail, studentUserId, preferredBatchNo, paymentRegistrationId, guardianLink]);
+  }, [flowRestored, mode, intentId, consentVersion, guardianEmail, studentUserId, preferredBatchNo, guardianLink]);
   const paymentOpensAt = "2026-12-29T00:00:00+05:30";
   const [paymentClock, setPaymentClock] = useState(Date.now());
   useEffect(() => { const timer = window.setInterval(() => setPaymentClock(Date.now()), 15000); return () => window.clearInterval(timer); }, []);
-  const prebookingPayment = registrationStatus?.payments.find(p => p.payment_stage === "prebooking");
-  const balancePayment = registrationStatus?.payments.find(p => p.payment_stage === "balance");
-  const balanceUnlocked = registrationStatus?.registration.eligibility_status === "approved" && registrationStatus?.registration.registration_status === "confirmed" && prebookingPayment?.status === "verified";
-  const paymentStage = balanceUnlocked ? "balance" : "prebooking";
-  const paymentAmount = balanceUnlocked
-    ? Number(registrationStatus?.competition.competition_fee_inr ?? 1198) - Number(registrationStatus?.competition.prebooking_fee_inr ?? 399)
-    : Number(registrationStatus?.competition.prebooking_fee_inr ?? 399);
-  const activeStagePayment = balanceUnlocked ? balancePayment : prebookingPayment;
-  const canSubmitPayment = !activeStagePayment || activeStagePayment.status === "rejected";
-  const upiLink = paymentRegistrationId ? "upi://pay?pa=karthika.abl%40oksbi&pn=VATTAMS%20International%20Abacus%20Competition&am=" + paymentAmount + "&cu=INR&tn=" + encodeURIComponent((paymentStage === "balance" ? "R2 Balance " : "R2 Prebooking ") + paymentRegistrationId) : "";
 
   useEffect(() => {
     if (!supabase) return;
@@ -388,7 +367,6 @@ function RegisterInfo() {
       if (statusError || data?.error) throw new Error(data?.error ?? statusError?.message ?? "Unable to refresh guardian status.");
       setGuardianRequestStatus(data.status ?? "unknown");
       if (data.status === "confirmed" && typeof data.registration_id === "string") {
-        setPaymentRegistrationId(data.registration_id);
         setMessage("Guardian consent confirmed. You can continue to payment.");
       } else if (data.status === "expired") {
         setMessage("Guardian link expired. Create a new guardian request.");
@@ -435,28 +413,6 @@ function RegisterInfo() {
       setBusy(false);
     }
   }
-
-  async function loadRegistrationStatus() {
-    if (!supabase || !paymentRegistrationId) return;
-    setStatusLoading(true);
-    try {
-      const { data, error: statusError } = await supabase.functions.invoke("abacus-registration-status", {
-        body: { registration_id: paymentRegistrationId }
-      });
-      if (statusError || data?.error || !data?.result) setPaymentError(t("paymentFailed") + " (REG-STATUS-02)");
-      else { setRegistrationStatus(data.result); setPaymentError(""); }
-    } catch {
-      setPaymentError(t("paymentFailed") + " (REG-STATUS-03)");
-    } finally {
-      setStatusLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    if (!flowRestored || !paymentRegistrationId || !signedInUserId) return;
-    void loadRegistrationStatus();
-  }, [flowRestored, paymentRegistrationId, signedInUserId]);
-
 
   return <div className="panel">
     <p className="eyebrow">{t("registerEyebrow")}</p>
@@ -627,7 +583,7 @@ function AccountAccess() {
     const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
       setSignedIn(Boolean(session?.user));
       if (session?.user) window.setTimeout(() => { if (alive) void loadDashboard(); }, 0);
-      else { setAccountType(null); setGuardianRequests([]); }
+      else { setAccountType(null); setGuardianRequests([]); setGuardianRegistrations([]); }
     });
     return () => { alive = false; listener.subscription.unsubscribe(); };
   }, []);
@@ -741,7 +697,7 @@ function AccountAccess() {
                   <p><strong>Balance:</strong> ₹{registration.competition_fee_inr - registration.prebooking_fee_inr} · {balance?.status ?? (balanceReady ? "Due" : "Locked until pre-booking verification and eligibility approval")}</p>
                   {activePayment?.status === "pending" && <p className="form-note">Payment reference submitted: {activePayment.provider_reference}. Waiting for Admin verification.</p>}
                   {activePayment?.status === "verified" && stage === "prebooking" && <p className="form-success">Pre-booking verified. Balance payment will unlock after eligibility approval.</p>}
-                  {activePayment?.status === "rejected" && <p className="form-error">Previous payment was rejected. Contact competition support before retrying.</p>}
+                  {activePayment?.status === "rejected" && <p className="form-error">Previous payment was rejected. Check the UPI details and submit the correct reference again.</p>}
                   {stage === "balance" && activePayment?.status === "verified" ? <p className="form-success">All registration payments verified.</p> :
                     !paymentOpen && stage === "prebooking" ? <p className="form-note">Pre-booking payment link will open on {new Date(registration.prebooking_payment_opens_at as string).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}.</p> :
                     (!activePayment || activePayment.status === "rejected") && <div className="auth-form">
