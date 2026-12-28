@@ -136,3 +136,8 @@ button,a{font:inherit}.shell{max-width:1180px;margin:auto;padding:0 30px}.topbar
  .nav-group .nav-tabs{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding-bottom:4px}
  .nav-group .nav-tabs button{flex:0 0 auto;padding:10px 11px;font-size:11px}
 }
+
+.nav-group .nav-tabs a{display:inline-flex;align-items:center;white-space:nowrap;text-decoration:none;background:transparent;border:0;color:#91a1b7;padding:10px 13px;border-radius:7px;cursor:pointer;font-size:12px}
+.nav-group .nav-tabs a.active{background:#d7b66c18;color:#f0cf7d}
+.nav-group .nav-tabs a:focus-visible{outline:2px solid #ffe4a0;outline-offset:3px}
+@media(max-width:760px){.nav-group .nav-tabs a{flex:0 0 auto;padding:10px 11px;font-size:11px}}
