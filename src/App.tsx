@@ -1712,12 +1712,25 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
   const [error, setError] = useState("");
   async function call(action: string, extra: Record<string, unknown> = {}) {
     if (!supabase) throw new Error("Participant sign-in is required.");
-    const { data, error: invokeError } = await supabase.functions.invoke("abacus-exam-engine", { body: { action, ...extra } });
-    if (invokeError) throw new Error(invokeError.message);
-    if (data?.error) throw new Error(data.error);
-    return data?.result;
+    let lastError: Error | null = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const { data, error: invokeError } = await supabase.functions.invoke("abacus-exam-engine", { body: { action, ...extra } });
+        if (invokeError) throw new Error(invokeError.message);
+        if (data?.error) throw new Error(data.error);
+        return data?.result;
+      } catch (cause) {
+        const message = cause instanceof Error ? cause.message : "Network request failed";
+        lastError = new Error(message);
+        const transient = /network|fetch|timeout|connection|429|500|502|503|504|temporar|unavailable/i.test(message);
+        if (!transient || attempt === 2) break;
+        await new Promise(resolve => window.setTimeout(resolve, 700 * (2 ** attempt)));
+      }
+    }
+    throw lastError ?? new Error("Unable to reach the practice server.");
   }
   async function start() {
+    if (!navigator.onLine) { setError("You are offline. Reconnect before starting today's practice."); return; }
     setBusy(true); setError(""); setResult(null);
     try {
       const value = await call("start_daily_practice", { competition_id: competitionId });
@@ -1729,6 +1742,7 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
   }
   async function submit() {
     if (!practice) return;
+    if (!navigator.onLine) { setError("Connection unavailable. Your answers are still on this screen. Reconnect and submit again."); return; }
     setBusy(true); setError("");
     try {
       for (const q of practice.questions) {
@@ -1736,7 +1750,12 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
       }
       const value = await call("submit_daily_practice", { attempt_id: practice.attempt_id });
       setResult({ score: Number(value.score ?? 0), total_marks: Number(value.total_marks ?? 10) });
-    } catch (e) { setError(e instanceof Error ? e.message : "Unable to submit practice."); }
+    } catch (e) {
+      const message = e instanceof Error ? e.message : "Unable to submit practice.";
+      setError(/network|fetch|timeout|connection|429|500|502|503|504|temporar|unavailable/i.test(message)
+        ? "Connection interrupted. Your answers are still on this screen. Check your network and submit again."
+        : message);
+    }
     finally { setBusy(false); }
   }
   return <section className="info-card daily-practice-card">
