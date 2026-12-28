@@ -777,7 +777,7 @@ function AdminConsole() {
           <input id="bootstrap-username" required minLength={3} maxLength={32} value={bootstrapUsername} onChange={e => setBootstrapUsername(e.target.value.toLowerCase())} />
           <label htmlFor="bootstrap-password">{t("adminPassword")}</label>
           <input id="bootstrap-password" type="password" required minLength={12} value={bootstrapPassword} onChange={e => setBootstrapPassword(e.target.value)} />
-          <button className="secondary" type="submit" disabled={authBusy}>{authBusy ? "Creating…" : "Create first Admin"}</button>
+          <button className="secondary" type="submit" disabled={authBusy}>{authBusy ? t("creating") : t("createFirst")}</button>
         </form>
         <hr />
         <h3>{t("staffLogin")}</h3>
@@ -880,7 +880,7 @@ function AdminConsole() {
         <select id="new-account-type" value={newAccountType} onChange={e => setNewAccountType(e.target.value)}>
           <option value="participant">Participant</option><option value="student">Student</option><option value="guardian">Guardian</option><option value="staff">Staff</option><option value="competition_admin">Competition Admin</option><option value="reviewer">Reviewer</option><option value="support">Support</option>
         </select>
-        <button className="primary" type="submit" disabled={busy}>{busy ? "Creating account…" : t("generateCredentials")}</button>
+        <button className="primary" type="submit" disabled={busy}>{busy ? t("creating") : t("generateCredentials")}</button>
         <p className="form-note">Username is derived from the full name. A secure temporary password is generated on the server.</p>
       </form>
       {createdCredential && <section className="notice">
@@ -931,7 +931,7 @@ function AdminConsole() {
         {batchListLoaded && approvedRegistrations.length > 0 && <>
           <label htmlFor="approved-registration-select">{t("chooseStudent")}</label>
           <select id="approved-registration-select" value={selectedRegistrationId} onChange={e => setSelectedRegistrationId(e.target.value)}>
-            {approvedRegistrations.map(student => <option key={student.id} value={student.id}>{student.student_display_name} · {student.age_group?.label ?? "Age group pending"} · {student.batch_no ? "Batch " + student.batch_no : "Not assigned"}</option>)}
+            {approvedRegistrations.map(student => <option key={student.id} value={student.id}>{student.student_display_name} · {student.age_group?.label ?? t("ageGroupPending")} · {student.batch_no ? t("batchLabel") + " " + student.batch_no : t("notAssigned")}</option>)}
           </select>
           <label htmlFor="batch-number">{t("batchLabel")}</label>
           <select id="batch-number" value={batchNo} onChange={e => setBatchNo(e.target.value)}>
