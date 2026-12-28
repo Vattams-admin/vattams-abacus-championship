@@ -283,6 +283,39 @@ function Overview({ onRegister }: { onRegister: () => void }) {
       <article className="info-card"><span className="card-number">04</span><h3>{t("homeResults")}</h3><p>{t("homeResultsText")}</p></article>
     </div>
     <div className="notice"><strong>{t("homeIntegrity")}</strong><p>{t("homeIntegrityText")}</p><button onClick={onRegister}>{t("homeRegistrationInfo")} →</button></div>
+
+    <section className="seo-content" aria-labelledby="india-abacus-heading">
+      <div className="seo-content-heading">
+        <p className="eyebrow">VATTAMS · INDIA</p>
+        <h2 id="india-abacus-heading">Online Abacus Competition in India – 2027</h2>
+        <p>VATTAMS International Abacus Competition is an online Soroban and mental arithmetic event for eligible students in India. The portal brings registration, guardian consent, payment verification, participant access and competition information together in one place.</p>
+      </div>
+      <div className="seo-content-grid">
+        <article>
+          <h3>How the competition works</h3>
+          <p>A guardian begins the registration request and completes the consent process. The guardian then submits the pre-booking payment for verification. A participant account and batch are created only after the required checks are completed. Students use their own participant login for the competition journey.</p>
+        </article>
+        <article>
+          <h3>Online Soroban learning challenge</h3>
+          <p>Soroban is a structured abacus method that uses beads and place value to represent numbers. The competition portal provides an online exam experience and official participant updates. Please review the published eligibility requirements and instructions before registering.</p>
+        </article>
+        <article>
+          <h3>Guardian-led registration and payments</h3>
+          <p>Guardian consent and payment are handled through the guardian account. The listed competition fee is ₹1,198, comprising ₹399 pre-booking and ₹799 balance. The balance payment becomes available only after the required verification and eligibility approval.</p>
+        </article>
+      </div>
+      <div className="seo-faq">
+        <h3>Frequently asked questions</h3>
+        <details><summary>Who can participate?</summary><p>Participation is currently limited to eligible students in India. Guardian consent and administrator eligibility approval are required.</p></details>
+        <details><summary>Is the competition online?</summary><p>Yes. The competition is conducted online through the VATTAMS portal. Participants should use their own login to access the exam when it is made available.</p></details>
+        <details><summary>Who completes registration and payment?</summary><p>The guardian completes consent and payment. The participant receives a separate account after the required payment verification and registration checks.</p></details>
+        <details><summary>When is the competition scheduled?</summary><p>The 2027 competition is scheduled for 14 February 2027. Check the Competition Details page and your assigned batch for the applicable Indian Standard Time session.</p></details>
+      </div>
+      <div className="seo-content-footer">
+        <span>இந்திய மாணவர்களுக்கான ஆன்லைன் அபாகஸ் போட்டி · Guardian consent அவசியம்.</span>
+        <button className="secondary" onClick={onRegister}>Registration details <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
   </>;
 }
 
