@@ -184,3 +184,40 @@ button,a{font:inherit}.shell{max-width:1180px;margin:auto;padding:0 30px}.topbar
 .registration-fee i{padding:0 4px;color:#8796aa;font-style:normal}
 .registration-footnote{margin:12px 0 0;color:#8e9db2!important;font-size:10px!important;line-height:1.6}
 @media(max-width:520px){.registration-overview{padding:17px}.registration-fee{align-items:flex-start;flex-direction:column}.registration-fee>span{text-align:left}.registration-overview-head{font-size:8px}}
+
+
+/* Competition details — premium event information and schedule */
+.competition-page{max-width:1040px;padding:clamp(18px,4vw,34px)}
+.competition-hero{padding:clamp(20px,4vw,34px);border:1px solid #d7b66c55;border-radius:18px;background:radial-gradient(circle at 88% 12%,#d7b66c1c,transparent 34%),linear-gradient(135deg,#172943,#0b1525 78%);box-shadow:0 20px 55px #0003}
+.competition-hero h1{margin:12px 0 7px;font:800 clamp(27px,4.5vw,42px)/1.12 Manrope,sans-serif;letter-spacing:-.035em}
+.competition-lead{margin:0;color:#aebdd0;font-size:14px}
+.competition-date-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:25px}
+.competition-date-strip span{display:grid;gap:6px;padding:13px;border:1px solid #ffffff1c;border-radius:10px;background:#07101d80}
+.competition-date-strip small,.competition-fee-card small{color:#d7b66c;font-size:8px;font-weight:800;letter-spacing:.14em}
+.competition-date-strip strong{color:#f0f3f8;font-size:12px;line-height:1.4}
+.competition-section{margin-top:30px}
+.competition-section-heading{display:flex;align-items:center;gap:13px;margin-bottom:16px}
+.competition-section-heading>span{display:grid;place-items:center;flex:0 0 38px;height:38px;border:1px solid #d7b66c66;border-radius:11px;color:#f0d28a;font:800 12px Manrope}
+.competition-section-heading .eyebrow{margin:0 0 4px;font-size:8px}
+.competition-section-heading h2,.competition-integrity h2{margin:0;color:#f4f6fb;font:700 clamp(19px,3vw,25px) Manrope,sans-serif}
+.competition-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.competition-facts article{padding:17px;border:1px solid #ffffff1a;border-radius:12px;background:#ffffff06}
+.competition-facts h3{margin:0 0 8px;color:#e8cc8e;font:700 13px Manrope}
+.competition-facts p,.competition-section-intro,.competition-note,.competition-integrity>p:last-child{margin:0;color:#aebbd0;font-size:12px;line-height:1.75}
+.competition-section-intro{margin:-3px 0 13px}
+.batch-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.batch-card{display:grid;gap:7px;padding:17px;border:1px solid #d7b66c3b;border-radius:12px;background:linear-gradient(145deg,#172943,#0d1829)}
+.batch-card small{color:#d7b66c;font-size:9px;font-weight:800;letter-spacing:.13em}
+.batch-card strong{color:#f4d88e;font:800 clamp(21px,3vw,28px) Manrope;font-variant-numeric:tabular-nums}
+.batch-card span{color:#aebbd0;font-size:10px}
+.competition-note{margin-top:12px;padding:12px 14px;border-left:2px solid #d7b66c;background:#d7b66c0b}
+.competition-fee-card{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px;padding:20px;border:1px solid #d7b66c55;border-radius:14px;background:linear-gradient(130deg,#d7b66c12,#ffffff05)}
+.competition-fee-card>div{display:grid;align-content:center;gap:6px}
+.competition-fee-card>div strong{color:#f5d98e;font:800 clamp(32px,5vw,44px) Manrope}
+.competition-fee-card>div span{color:#b9c5d5;font-size:11px}
+.competition-fee-card ul{display:grid;gap:9px;margin:0;padding-left:18px;color:#b8c5d6;font-size:12px;line-height:1.7}
+.competition-fee-card li b{color:#f0d28a}
+.competition-integrity{padding:20px;border:1px solid #ffffff1c;border-radius:14px;background:#ffffff06}
+.competition-integrity h2{margin:8px 0}
+@media(max-width:680px){.competition-date-strip{grid-template-columns:1fr}.competition-facts{grid-template-columns:1fr}.batch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.competition-fee-card{grid-template-columns:1fr;gap:14px}}
+@media(max-width:390px){.batch-grid{grid-template-columns:1fr}.competition-page{padding:15px}}
