@@ -2,7 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const allowedOrigins = new Set(["https://abacus.vattams.net", ...(Deno.env.get("ABACUS_ALLOWED_ORIGINS") ?? "").split(",").map(v => v.trim()).filter(Boolean)]);
-const allowed = (origin: string) => { try { const u=new URL(origin); return u.protocol==="https:" && u.origin===origin && allowedOrigins.has(origin); } catch { return false; } };
+const allowed = (origin: string) => { try { const parsed=new URL(origin); return parsed.protocol==="https:" && parsed.origin===origin && allowedOrigins.has(origin); } catch { return false; } };
 const cors = (origin: string) => ({ "Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin" });
 const reply = (body: unknown,status:number,origin:string) => new Response(JSON.stringify(body),{status,headers:{...cors(origin),"Content-Type":"application/json","Cache-Control":"no-store"}});
 const emailFor = (username:string) => username.toLowerCase()+"@accounts.abacus.invalid";
