@@ -22,6 +22,13 @@ const usernameBase = (email: string) => {
   const local = email.split("@")[0].toLowerCase().replace(/[^a-z0-9._-]+/g, ".").replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "");
   return (local || "guardian").slice(0, 24);
 };
+const whatsappExistingAccountLink = (phone: string, username: string) => {
+  const message = "VATTAMS International Abacus Competition\n" +
+    "Your existing Guardian account is linked to this registration.\n" +
+    "Username: " + username + "\n" +
+    "Please use your existing password to sign in: https://abacus.vattams.net/account";
+  return "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
+};
 const whatsappCredentialLink = (phone: string, username: string, password: string) => {
   const message = "VATTAMS International Abacus Competition\n" +
     "Your Guardian account is ready.\n" +
@@ -89,6 +96,7 @@ Deno.serve(async (req: Request) => {
       if (!existingGuardian.is_active) return reply({ error: "A Guardian account exists for this email but is inactive. Contact competition support." }, 409, origin);
       guardianUserId = existingGuardian.user_id;
       guardianUsername = existingGuardian.username;
+      whatsappLink = whatsappExistingAccountLink("91" + guardianWhatsappPhone, guardianUsername);
       if (existingGuardian.whatsapp_phone && existingGuardian.whatsapp_phone !== "91" + guardianWhatsappPhone) {
         return reply({ error: "This Guardian email is already linked to a different WhatsApp number. Contact competition support to verify the number." }, 409, origin);
       }
