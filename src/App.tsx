@@ -319,7 +319,6 @@ function AdminConsole() {
   const [bootstrapSecret, setBootstrapSecret] = useState("");
   const [bootstrapUsername, setBootstrapUsername] = useState("admin");
   const [bootstrapPassword, setBootstrapPassword] = useState("");
-  const [creatorPassword, setCreatorPassword] = useState("");
   const [pendingUsername, setPendingUsername] = useState("");
   const [pendingType, setPendingType] = useState("participant");
   const [pendingPhone, setPendingPhone] = useState("");
