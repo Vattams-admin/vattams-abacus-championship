@@ -51,7 +51,7 @@ const adminTranslations: Record<Language, Record<string, string>> = {
 const LanguageContext = createContext<{ t: (key: string) => string }>({ t: key => translations.en[key] ?? key });
 const useLanguage = () => useContext(LanguageContext);
 
-type PortalView = "overview" | "register" | "schedule" | "exam" | "account" | "admin" | "help";
+type PortalView = "overview" | "register" | "schedule" | "exam" | "account" | "guardian" | "admin" | "help";
 
 const nav: { id: PortalView; label: string }[] = [
   { id: "overview", label: "Overview" },
@@ -59,13 +59,14 @@ const nav: { id: PortalView; label: string }[] = [
   { id: "schedule", label: "Competition" },
   { id: "exam", label: "Exam room" },
   { id: "account", label: "Participant sign in" },
+  { id: "guardian", label: "Guardian login" },
   { id: "admin", label: "Admin / Staff sign in" },
   { id: "help", label: "Help & rules" }
 ];
 
 const routePaths: Record<PortalView, string> = {
   overview: "/", register: "/registration", schedule: "/competition",
-  exam: "/exam", account: "/account", admin: "/admin", help: "/help"
+  exam: "/exam", account: "/account", guardian: "/guardian", admin: "/admin", help: "/help"
 };
 const routeViews = Object.fromEntries(Object.entries(routePaths).map(([view, path]) => [path, view])) as Record<string, PortalView>;
 
@@ -103,6 +104,7 @@ function App() {
       schedule: { title: "Competition Details & Schedule | VATTAMS Abacus 2027", description: "View competition rules, age groups, six IST batches and event details for the VATTAMS International Abacus Competition 2027.", indexable: true },
       help: { title: "Help & Rules | VATTAMS International Abacus Competition", description: "Find participant guidance, account support, competition rules and payment verification information for the VATTAMS Abacus Competition.", indexable: true },
       exam: { title: "Exam Room | VATTAMS International Abacus Competition", description: "Secure participant exam room for the VATTAMS International Abacus Competition.", indexable: false },
+      guardian: { title: "Guardian Login | VATTAMS Abacus Competition", description: "Guardian consent and payment dashboard.", indexable: false },
       account: { title: "Participant Sign In | VATTAMS Abacus Competition", description: "Participant account access for the VATTAMS International Abacus Competition.", indexable: false },
       admin: { title: "Admin & Staff Sign In | VATTAMS Abacus Competition", description: "Restricted administration access for the VATTAMS International Abacus Competition.", indexable: false }
     };
@@ -177,7 +179,7 @@ function App() {
       </section>}
 
       <nav className="nav-tabs" aria-label="Main navigation">
-        {nav.map(item => <button key={item.id} className={view === item.id ? "active" : ""} onClick={() => navigateTo(item.id)}>{t(item.id)}</button>)}
+        {nav.map(item => <button key={item.id} className={view === item.id ? "active" : ""} onClick={() => navigateTo(item.id)}>{item.id === "guardian" ? "Guardian Login" : t(item.id)}</button>)}
       </nav>
 
       <section className="content">
@@ -186,6 +188,7 @@ function App() {
         {view === "schedule" && <CompetitionInfo />}
         {view === "exam" && <StudentExamRoom />}
         {view === "account" && <AccountAccess />}
+        {view === "guardian" && <AccountAccess guardianOnly />}
         {view === "admin" && <AdminConsole />}
         {view === "help" && <HelpInfo />}
       </section>
@@ -489,7 +492,7 @@ function RegisterInfo() {
         ) : studentUserId && signedInUserId === studentUserId ? (
           <section className="notice">
             <strong>Guardian account login required · பாதுகாவலர் கணக்கு உள்நுழைவு</strong>
-            <p>Admin உருவாக்கி WhatsApp மூலம் அனுப்பிய Guardian username/password-ஐ பயன்படுத்தி பாதுகாவலர் <a href="/account" onClick={event => { event.preventDefault(); window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: "account" })); }}>Account Sign In</a> பக்கத்தில் login செய்து consent வழங்க வேண்டும்.</p>
+            <p>Admin உருவாக்கி WhatsApp மூலம் அனுப்பிய Guardian username/password-ஐ பயன்படுத்தி பாதுகாவலர் <a href="/guardian" onClick={event => { event.preventDefault(); window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: "guardian" })); }}>Guardian Login</a> பக்கத்தில் login செய்து consent வழங்க வேண்டும்.</p>
             <p><strong>{t("requestReference")}:</strong> <code>{intentId}</code></p>
             {guardianCredentialsLink && <p><a className="primary" href={guardianCredentialsLink} target="_blank" rel="noopener noreferrer">Send Guardian login details on WhatsApp</a></p>}
             {!guardianCredentialsLink && <p className="form-note">Existing Guardian account detected. Use the existing username and password; no password reset was made.</p>}
@@ -532,7 +535,7 @@ type GuardianRequest = { id: string; student_name: string; preferred_batch_no: n
 type GuardianRequestForm = { studentName: string; dob: string; accepted: boolean };
 type GuardianRegistration = { id: string; student_display_name: string; batch_no: number | null; eligibility_status: string; registration_status: string; prebooking_fee_inr: number; competition_fee_inr: number; prebooking_payment_opens_at: string | null; payments: Array<{ id: string; payment_stage: string; amount_inr: number; status: string; provider_reference: string | null; submitted_at: string | null; admin_note: string | null }> };
 
-function AccountAccess() {
+function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
   const { t } = useLanguage();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -652,10 +655,10 @@ function AccountAccess() {
 
   return <div className="panel">
     <p className="eyebrow">{t("accountEyebrow")}</p>
-    <h2>{t("accountTitle")}</h2>
+    <h2>{guardianOnly ? "Guardian Login · பாதுகாவலர்" : t("accountTitle")}</h2>
     {!supabaseConfigured || !supabase ? <span className="status-tag">{t("accountConnection")}</span> :
       signedIn ? <>
-        {accountType === "guardian" ? <>
+        {guardianOnly && accountType && accountType !== "guardian" ? <p role="alert">Guardian account required. Sign out and use your Guardian credentials.</p> : accountType === "guardian" ? <>
           <h3>Guardian consent dashboard · பாதுகாவலர் ஒப்புதல்</h3>
           <p>உங்கள் Guardian account-க்கு ஒதுக்கப்பட்டுள்ள மாணவர் பதிவு கோரிக்கைகள் இங்கே தெரியும்.</p>
           <button className="secondary" type="button" disabled={dashboardLoading} onClick={() => void loadDashboard()}>{dashboardLoading ? "Loading…" : "Refresh consent requests"}</button>
