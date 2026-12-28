@@ -794,12 +794,12 @@ function AdminConsole() {
         <p>{t("noStaffRoleHelp")}</p>
         <button className="secondary" type="button" onClick={staffSignOut}>{t("signOut")}</button>
       </> : <>
-      <p>Signed in as <strong>{signedInEmail}</strong> · <strong>{staffRole.replaceAll("_", " ")}</strong></p>
+      <p>{t("signedInAs")} <strong>{signedInEmail}</strong> · <strong>{staffRole.replaceAll("_", " ")}</strong></p>
       <button className="secondary" type="button" onClick={staffSignOut}>{t("signOut")}</button>
 
       {staffRole === "account_creator" && <form className="auth-form" onSubmit={submitPendingAccount}>
         <h3>{t("accountCreator")}</h3>
-        <label htmlFor="pending-username">Username</label>
+        <label htmlFor="pending-username">{t("username")}</label>
         <input id="pending-username" required minLength={3} maxLength={32} pattern="[a-zA-Z0-9][a-zA-Z0-9._-]{2,31}" value={pendingUsername} onChange={e => setPendingUsername(e.target.value.toLowerCase())} />
         <label htmlFor="pending-type">{t("accountType")}</label>
         <select id="pending-type" value={pendingType} onChange={e => setPendingType(e.target.value)}><option value="participant">Participant</option><option value="staff">Staff</option></select>
@@ -811,10 +811,10 @@ function AdminConsole() {
       {staffRole === "super_admin" && <>
       <form className="auth-form" onSubmit={createKarthika}>
         <h3>{t("createKarthika")}</h3>
-        <label htmlFor="karthika-username">Username</label><input id="karthika-username" value="karthika" readOnly />
-        <p className="form-note">A strong temporary password will be generated automatically and shared through WhatsApp after account creation.</p>
+        <label htmlFor="karthika-username">{t("username")}</label><input id="karthika-username" value="karthika" readOnly />
+        <p className="form-note">{t("karthikaPasswordNote")}</p>
         <button className="primary" type="submit" disabled={busy}>{busy ? t("creating") : t("createKarthikaAccount")}</button>
-        <p className="form-note">Only Staff and Participant account requests. No approval, configuration, or answer-key permissions.</p>
+        <p className="form-note">{t("karthikaPermissionsNote")}</p>
       </form>
       <section className="auth-form">
         <h3>{t("replaceKarthika")}</h3>
@@ -824,11 +824,11 @@ function AdminConsole() {
       </section>
       <section className="auth-form">
         <h3>{t("allAccounts")}</h3>
-        <p className="form-note">Only Super Admin can view the complete account directory.</p>
-        <button className="secondary" type="button" disabled={busy} onClick={loadUserAccounts}>{busy ? "Loading…" : "View / Refresh all user accounts"}</button>
+        <p className="form-note">{t("superAdminDirectoryNote")}</p>
+        <button className="secondary" type="button" disabled={busy} onClick={loadUserAccounts}>{busy ? t("loading") : t("viewAccounts")}</button>
         {userAccounts.length > 0 ? userAccounts.map(item => <article className="info-card" key={item.user_id}>
           <strong>{item.display_name || item.username}</strong>
-          <p>Username: <code>{item.username}</code> · {item.account_type.replaceAll("_", " ")} · {item.is_active ? "Active" : "Inactive"}</p>
+          <p>{t("username")}: <code>{item.username}</code> · {item.account_type.replaceAll("_", " ")} · {item.is_active ? t("active") : t("inactive")}</p>
           <label htmlFor={`account-name-${item.user_id}`}>{t("userFullName")}</label>
           <input id={`account-name-${item.user_id}`} value={contactNames[item.user_id] ?? item.display_name ?? item.username} onChange={e => setContactNames(current => ({ ...current, [item.user_id]: e.target.value }))} placeholder={t("fullNamePlaceholder")} />
           <label htmlFor={`account-phone-${item.user_id}`}>{t("whatsapp")}</label>
@@ -836,10 +836,10 @@ function AdminConsole() {
           <button className="secondary" type="button" disabled={busy || !(contactPhones[item.user_id] ?? item.whatsapp_phone ?? "").trim() || (contactNames[item.user_id] ?? item.display_name ?? item.username).trim().length < 2} onClick={() => void manageUserAccount("save_account_contact", item, contactPhones[item.user_id] ?? item.whatsapp_phone ?? "")}>{t("saveContact")}</button>
           <small>Created: {item.created_at ? new Date(item.created_at).toLocaleString() : "Date unavailable"}</small>
           <div className="hero-actions">
-            <button className="secondary" type="button" disabled={busy} onClick={() => void manageUserAccount("set_account_active", item)}>{item.is_active ? "Deactivate" : "Activate"}</button>
+            <button className="secondary" type="button" disabled={busy} onClick={() => void manageUserAccount("set_account_active", item)}>{item.is_active ? t("deactivate") : t("activate")}</button>
             <button className="primary" type="button" disabled={busy || !item.is_active} onClick={() => void manageUserAccount("reset_account_password", item)}>{t("resetPassword")}</button>
           </div>
-        </article>) : <p className="form-note">Tap “View / Refresh all user accounts” to load the account list.</p>}
+        </article>) : <p className="form-note">{t("tapToLoadAccounts")}</p>}
         {temporaryCredential && <div className="notice"><strong>Temporary password · copy now</strong><p><code>{temporaryCredential}</code></p><div className="hero-actions"><button className="secondary" type="button" onClick={() => void navigator.clipboard.writeText(temporaryCredential)}>Copy password</button>{whatsappLink && <a className="primary" href={whatsappLink} target="_blank" rel="noreferrer">Send via WhatsApp →</a>}</div><p className="form-note">WhatsApp opens with the username and new temporary password. Review and tap Send. This password is shown only once.</p></div>}
       </section>
       <section className="auth-form">
@@ -947,11 +947,11 @@ function AdminConsole() {
       <hr />
       <section className="auth-form">
         <h3>{t("enquiries")}</h3>
-        <p className="form-note">People who saved their name, mobile, age and email before signing in.</p>
+        <p className="form-note">{t("enquiryIntro")}</p>
         <button className="secondary" type="button" onClick={loadRegistrationLeads} disabled={busy}>{busy ? t("loading") : t("loadEnquiries")}</button>
         {registrationLeadsLoaded && registrationLeads.length === 0 && <p className="form-note">{t("noEnquiries")}</p>}
         {registrationLeads.map(lead => <article className="info-card" key={lead.id}>
-          <h3>{lead.full_name} · Age {lead.age_years}</h3>
+          <h3>{lead.full_name} · {t("age")} {lead.age_years}</h3>
           <p><strong>Mobile:</strong> <a href={"tel:" + lead.mobile_number}>{lead.mobile_number}</a></p>
           <p><strong>Email:</strong> <a href={"mailto:" + lead.email}>{lead.email}</a></p>
           <p><strong>Received:</strong> {new Date(lead.created_at).toLocaleString()}</p>
@@ -982,7 +982,7 @@ function AdminConsole() {
         <select id="admin-decision" value={decision} onChange={e => setDecision(e.target.value as typeof decision)}>
           <option value="approved">{t("approveEligibility")}</option>
           <option value="rejected">{t("rejectEligibility")}</option>
-          <option value="needs_information">Request more information</option>
+          <option value="needs_information">{t("requestMoreInformation")}</option>
         </select>
         <label htmlFor="admin-review-note">{t("reviewNote")}</label>
         <textarea id="admin-review-note" maxLength={1000} value={reviewNote} onChange={e => setReviewNote(e.target.value)} />
