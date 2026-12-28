@@ -64,22 +64,33 @@ const nav: { id: PortalView; label: string }[] = [
 ];
 
 function App() {
-  const [view, setView] = useState<PortalView>("overview");
+  const [view, setView] = useState<PortalView>(() => window.location.pathname.replace(/\\/$/, "") === "/registration" ? "register" : "overview");
   const [language, setLanguage] = useState<Language>(() => { const saved = window.localStorage.getItem("vattams-abacus-language"); return saved === "ta" || saved === "hi" || saved === "te" || saved === "kn" || saved === "ml" ? saved : "en"; });
   const t = (key: string) => adminTranslations[language]?.[key] ?? extraTranslations[language]?.[key] ?? registrationTranslations[language]?.[key] ?? translations[language][key] ?? translations.en[key] ?? key;
   function changeLanguage(next: Language) { setLanguage(next); window.localStorage.setItem("vattams-abacus-language", next); }
+  function navigateTo(next: PortalView) {
+    setView(next);
+    const target = next === "register" ? "/registration" : "/";
+    if (window.location.pathname !== target) window.history.pushState({}, "", target);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   useEffect(() => {
-    const handleNavigate = (event: Event) => setView((event as CustomEvent<PortalView>).detail);
+    const handleNavigate = (event: Event) => navigateTo((event as CustomEvent<PortalView>).detail);
+    const handlePopState = () => setView(window.location.pathname.replace(/\\/$/, "") === "/registration" ? "register" : "overview");
     window.addEventListener("abacus:navigate", handleNavigate);
-    return () => window.removeEventListener("abacus:navigate", handleNavigate);
+    window.addEventListener("popstate", handlePopState);
+    return () => {
+      window.removeEventListener("abacus:navigate", handleNavigate);
+      window.removeEventListener("popstate", handlePopState);
+    };
   }, []);
 
   return (
     <LanguageContext.Provider value={{ t }}>
     <main className="shell">
       <header className="topbar">
-        <a className="brand" href="#" onClick={() => setView("overview")} aria-label={t("homeAria")}>
+        <a className="brand" href="#" onClick={() => navigateTo("overview")} aria-label={t("homeAria")}>
           <span className="brand-mark">V</span>
           <span><strong>VATTAMS</strong><small>{t("brand")}</small></span>
         </a>
@@ -93,8 +104,8 @@ function App() {
           <h1>{t("headline1")}<br /><em>{t("headline2")}</em></h1>
           <p className="intro">{t("intro")}</p>
           <div className="hero-actions">
-            <button className="primary" onClick={() => setView("register")}>{t("explore")} <span>→</span></button>
-            <button className="secondary" onClick={() => setView("schedule")}>{t("how")}</button>
+            <button className="primary" onClick={() => navigateTo("register")}>{t("explore")} <span>→</span></button>
+            <button className="secondary" onClick={() => navigateTo("schedule")}>{t("how")}</button>
           </div>
           <div className="hero-proof">
             <span><b>01 + 04</b><small>{t("homeProofSoroban")}</small></span>
@@ -123,11 +134,11 @@ function App() {
       </section>
 
       <nav className="nav-tabs" aria-label="Main navigation">
-        {nav.map(item => <button key={item.id} className={view === item.id ? "active" : ""} onClick={() => setView(item.id)}>{t(item.id)}</button>)}
+        {nav.map(item => <button key={item.id} className={view === item.id ? "active" : ""} onClick={() => navigateTo(item.id)}>{t(item.id)}</button>)}
       </nav>
 
       <section className="content">
-        {view === "overview" && <Overview onRegister={() => setView("register")} />}
+        {view === "overview" && <Overview onRegister={() => navigateTo("register")} />}
         {view === "register" && <RegisterInfo />}
         {view === "schedule" && <CompetitionInfo />}
         {view === "exam" && <StudentExamRoom />}
