@@ -443,7 +443,8 @@ function AccountAccess() {
   </div>;
 }
 
-function AdminConsole() {\n  const { t } = useLanguage();
+function AdminConsole() {
+  const { t } = useLanguage();
   const [competitionId, setCompetitionId] = useState("");
   const [slug, setSlug] = useState("");
   const [title, setTitle] = useState("");
