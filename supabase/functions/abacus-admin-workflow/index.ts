@@ -50,7 +50,7 @@ const whatsappCredentialLink = (phone: string | null, name: string, username: st
     "Name: " + name + "\n" +
     "Username: " + username + "\n" +
     "Temporary password: " + password + "\n" +
-    "Login: https://abacus.vattams.net\n" +
+    "Login: https://abacus.vattams.net/account\n" +
     "Please sign in and change your password after your first login. Keep these credentials private.";
   return "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
 };
