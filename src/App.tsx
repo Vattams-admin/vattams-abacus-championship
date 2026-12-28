@@ -112,6 +112,10 @@ function RegisterInfo() {
   const [leadEmail, setLeadEmail] = useState("");
   const [leadConsent, setLeadConsent] = useState(false);
   const [leadId, setLeadId] = useState("");
+  useEffect(() => {
+    const savedLeadId = window.sessionStorage.getItem("abacus-r2-support-lead");
+    if (savedLeadId) { setLeadId(savedLeadId); setLeadCaptured(true); }
+  }, []);
   const [competitionSlug, setCompetitionSlug] = useState("vattams-abacus-championship-r2");
   const [displayName, setDisplayName] = useState("");
   const [dob, setDob] = useState("");
@@ -157,7 +161,7 @@ function RegisterInfo() {
       });
       if (invokeError || data?.error) setError(data?.error ?? invokeError?.message ?? "Unable to save your details.");
       else if (!data?.ok || typeof data?.lead_id !== "string") setError("Your details were not confirmed as saved. Please retry.");
-      else { setLeadId(data.lead_id); setLeadCaptured(true); setMessage("Your contact details are saved. Continue to sign in."); }
+      else { setLeadId(data.lead_id); window.sessionStorage.setItem("abacus-r2-support-lead", data.lead_id); setLeadCaptured(true); setMessage("Your contact details are saved. Continue to sign in."); }
     } catch (e) { setError(e instanceof Error ? e.message : "Could not save your details. Check your connection."); }
     finally { setBusy(false); }
   }
