@@ -677,7 +677,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
                 <button className="primary" type="button" disabled={busy || !form.accepted || !form.dob || form.studentName.trim().length < 2} onClick={() => void confirmGuardianRequest(request.id)}>{busy ? "Submitting…" : "Confirm Guardian consent"}</button>
               </article>;
             })}
-          <section className="auth-form guardian-payment-section">
+          {!dashboardLoading && guardianRequests.length === 0 && guardianRegistrations.length > 0 && (<section className="auth-form guardian-payment-section">
             <h3>Guardian payments · பாதுகாவலர் கட்டணம்</h3>
             <p className="form-note">போட்டிக் கட்டணத்தை Guardian account மூலமாக மட்டுமே செலுத்த முடியும். Student account-ல் payment வசதி கிடையாது.</p>
             {guardianRegistrations.length === 0 ? <p className="form-note">Consent முடிந்து பதிவு உருவானதும், இங்கே கட்டண விவரங்களும் Pay Now இணைப்பும் வரும்.</p> :
@@ -713,7 +713,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
                   {registration.payments.filter(p => p.admin_note).map(p => <p className="form-note" key={p.id}>Admin note: {p.admin_note}</p>)}
                 </article>;
               })}
-          </section>
+          </section>)}
         </> : <>
           <p>{t("accountSigned")}</p>
           {dashboardLoading && <p className="form-note">Loading account…</p>}
