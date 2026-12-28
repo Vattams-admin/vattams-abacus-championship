@@ -96,6 +96,39 @@ function App() {
     };
   }, []);
 
+  useEffect(() => {
+    const seoByView: Record<PortalView, { title: string; description: string; indexable: boolean }> = {
+      overview: { title: "VATTAMS International Abacus Competition 2027 | Online Soroban Championship", description: "Explore the VATTAMS International Abacus Competition 2027: India-only participation, eligibility, competition format, registration and official updates.", indexable: true },
+      register: { title: "Registration | VATTAMS International Abacus Competition 2027", description: "Review eligibility, registration steps, guardian consent, batch preferences and payment verification for the VATTAMS International Abacus Competition 2027.", indexable: true },
+      schedule: { title: "Competition Details & Schedule | VATTAMS Abacus 2027", description: "View competition rules, age groups, six IST batches and event details for the VATTAMS International Abacus Competition 2027.", indexable: true },
+      help: { title: "Help & Rules | VATTAMS International Abacus Competition", description: "Find participant guidance, account support, competition rules and payment verification information for the VATTAMS Abacus Competition.", indexable: true },
+      exam: { title: "Exam Room | VATTAMS International Abacus Competition", description: "Secure participant exam room for the VATTAMS International Abacus Competition.", indexable: false },
+      account: { title: "Participant Sign In | VATTAMS Abacus Competition", description: "Participant account access for the VATTAMS International Abacus Competition.", indexable: false },
+      admin: { title: "Admin & Staff Sign In | VATTAMS Abacus Competition", description: "Restricted administration access for the VATTAMS International Abacus Competition.", indexable: false }
+    };
+    const current = seoByView[view];
+    const canonical = `https://abacus.vattams.net${routePaths[view]}`;
+    document.title = current.title;
+    const setMeta = (selector: string, attribute: string, value: string) => {
+      let element = document.head.querySelector<HTMLMetaElement>(selector);
+      if (!element) {
+        element = document.createElement("meta");
+        const [key, name] = selector.match(/\[(name|property)="([^"]+)"\]/)?.slice(1) ?? [];
+        if (key && name) element.setAttribute(key, name);
+        document.head.appendChild(element);
+      }
+      element.setAttribute(attribute, value);
+    };
+    setMeta('meta[name="description"]', "content", current.description);
+    setMeta('meta[name="robots"]', "content", current.indexable ? "index, follow, max-image-preview:large" : "noindex, nofollow");
+    setMeta('meta[property="og:title"]', "content", current.title);
+    setMeta('meta[property="og:description"]', "content", current.description);
+    setMeta('meta[property="og:url"]', "content", canonical);
+    let canonicalLink = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonicalLink) { canonicalLink = document.createElement("link"); canonicalLink.rel = "canonical"; document.head.appendChild(canonicalLink); }
+    canonicalLink.href = canonical;
+  }, [view]);
+
   return (
     <LanguageContext.Provider value={{ t }}>
     <main className="shell">
