@@ -354,13 +354,19 @@ function AdminConsole() {
     event.preventDefault();
     if (!supabase) return;
     setAuthBusy(true); setError(""); setMessage("");
-    const { error: authError } = await supabase.auth.signInWithOtp({
-      email: signInEmail.trim().toLowerCase(),
-      options: { emailRedirectTo: window.location.origin }
-    });
-    setAuthBusy(false);
-    if (authError) setError(authError.message);
-    else setMessage("Secure sign-in link sent. Only pre-authorized Admin / Staff accounts can enter this workspace.");
+    try {
+      const { error: authError } = await supabase.auth.signInWithOtp({
+        email: signInEmail.trim().toLowerCase(),
+        options: { emailRedirectTo: window.location.origin }
+      });
+      if (authError) setError(authError.message);
+      else setMessage("Secure sign-in link sent. Only pre-authorized Admin / Staff accounts can enter this workspace.");
+    } catch (cause) {
+      const detail = cause instanceof Error ? cause.message : String(cause);
+      setError("Could not reach Supabase Auth. " + detail + " Check your connection and retry.");
+    } finally {
+      setAuthBusy(false);
+    }
   }
 
   async function staffSignOut() {
