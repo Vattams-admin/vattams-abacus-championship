@@ -327,6 +327,7 @@ function AdminConsole() {
   const [whatsappLink, setWhatsappLink] = useState("");
   const [temporaryCredential, setTemporaryCredential] = useState("");
   const [contactPhones, setContactPhones] = useState<Record<string,string>>({});
+  const [contactNames, setContactNames] = useState<Record<string,string>>({});
 
 
   useEffect(() => {
@@ -441,7 +442,7 @@ function AdminConsole() {
     const body = action === "set_account_active"
       ? { action, target_user_id: item.user_id, is_active: !item.is_active }
       : action === "save_account_contact"
-        ? { action, target_user_id: item.user_id, whatsapp_phone: phone ?? "" }
+        ? { action, target_user_id: item.user_id, whatsapp_phone: phone ?? "", display_name: contactNames[item.user_id] ?? "" }
         : { action, target_user_id: item.user_id };
     const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body });
     setBusy(false);
@@ -602,9 +603,11 @@ function AdminConsole() {
         {userAccounts.length > 0 ? userAccounts.map(item => <article className="info-card" key={item.user_id}>
           <strong>{item.display_name || item.username}</strong>
           <p>Username: <code>{item.username}</code> · {item.account_type.replaceAll("_", " ")} · {item.is_active ? "Active" : "Inactive"}</p>
+          <label htmlFor={`account-name-${item.user_id}`}>User's full name</label>
+          <input id={`account-name-${item.user_id}`} value={contactNames[item.user_id] ?? item.display_name ?? item.username} onChange={e => setContactNames(current => ({ ...current, [item.user_id]: e.target.value }))} placeholder="Full name" />
           <label htmlFor={`account-phone-${item.user_id}`}>WhatsApp number</label>
           <input id={`account-phone-${item.user_id}`} inputMode="tel" value={contactPhones[item.user_id] ?? item.whatsapp_phone ?? ""} onChange={e => setContactPhones(current => ({ ...current, [item.user_id]: e.target.value }))} placeholder="+91 9XXXXXXXXX" />
-          <button className="secondary" type="button" disabled={busy || !(contactPhones[item.user_id] ?? item.whatsapp_phone ?? "").trim()} onClick={() => void manageUserAccount("save_account_contact", item, contactPhones[item.user_id] ?? item.whatsapp_phone ?? "")}>Save WhatsApp number</button>
+          <button className="secondary" type="button" disabled={busy || !(contactPhones[item.user_id] ?? item.whatsapp_phone ?? "").trim() || (contactNames[item.user_id] ?? item.display_name ?? item.username).trim().length < 2} onClick={() => void manageUserAccount("save_account_contact", item, contactPhones[item.user_id] ?? item.whatsapp_phone ?? "")}>Save name & WhatsApp</button>
           <small>Created: {item.created_at ? new Date(item.created_at).toLocaleString() : "Date unavailable"}</small>
           <div className="hero-actions">
             <button className="secondary" type="button" disabled={busy} onClick={() => void manageUserAccount("set_account_active", item)}>{item.is_active ? "Deactivate" : "Activate"}</button>
