@@ -436,10 +436,11 @@ function RegisterInfo() {
             <button className="primary" type="submit" disabled={busy}>{busy ? t("creatingRequest") : t("createRequest")}</button>
             <p className="form-note">{t("requestPurpose")}</p>
           </form>
-        ) : !studentUserId || signedInUserId === studentUserId ? (
+        ) : studentUserId && signedInUserId === studentUserId ? (
           <section className="notice">
             <strong>{t("guardianAccountInstructions")}</strong>
             <p>{t("guardianEmailMatch")}</p>
+            <p><strong>{t("requestReference")}:</strong> <code>{intentId}</code></p>
             <button className="primary" type="button" disabled={busy} onClick={switchToGuardianAccount}>{busy ? t("signingIn") : t("guardianSwitchAction")}</button>
           </section>
         ) : (
