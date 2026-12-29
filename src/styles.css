@@ -3639,3 +3639,24 @@ body{
 .participant-portal>.auth-form .form-note{color:#c7d5e7!important}
 .participant-portal>.form-error,.participant-portal>.form-success{border-radius:10px;padding:12px}
 @media(max-width:600px){.participant-portal{padding:12px!important;border-radius:12px!important}.participant-portal>.auth-form{padding:14px!important;border-radius:12px!important}.participant-portal>.auth-form button{width:100%!important}}
+
+/* Competition schedule */
+.competition-page{background:#10243e!important;color:#edf3fc!important;border:1px solid #52617a!important;border-radius:20px!important;padding:clamp(14px,3vw,32px)!important;min-width:0!important;box-sizing:border-box!important}
+.competition-page .competition-hero{background:linear-gradient(135deg,#193958,#10243e)!important;border:1px solid #65768b!important;border-radius:18px!important;padding:clamp(18px,4vw,38px)!important}
+.competition-page h1,.competition-page h2,.competition-page h3,.competition-page strong{color:#f2d59b!important}
+.competition-page p,.competition-page li,.competition-page .batch-card span{color:#dce7f5!important}
+.competition-page .eyebrow,.competition-page small{color:#dfbd7e!important;letter-spacing:.07em!important}
+.competition-page h1{font-size:clamp(27px,4vw,48px)!important;line-height:1.12!important}
+.competition-page .competition-date-strip,.competition-page .competition-facts,.competition-page .batch-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+.competition-page .competition-date-strip{margin-top:20px!important}
+.competition-page .competition-date-strip>span,.competition-page .competition-facts article,.competition-page .batch-card,.competition-page .competition-fee-card{background:#192f4b!important;border:1px solid #52637a!important;border-radius:14px!important;padding:16px!important;min-width:0!important}
+.competition-page .competition-date-strip>span,.competition-page .batch-card,.competition-page .competition-fee-card>div{display:flex!important;flex-direction:column!important;gap:6px!important}
+.competition-page .competition-section{margin-top:22px!important;padding:clamp(14px,2.5vw,24px)!important;background:#142b46!important;border:1px solid #40566f!important;border-radius:16px!important}
+.competition-page .competition-section-heading{display:flex!important;align-items:center!important;gap:12px!important;margin-bottom:14px!important}
+.competition-page .competition-section-heading>span{background:#e2bf7e!important;color:#10243e!important;border-radius:10px!important;padding:8px 12px!important;font-weight:800!important}
+.competition-page .competition-section-heading h2,.competition-page .competition-section-heading p{margin:0!important}
+.competition-page .batch-card strong,.competition-page .competition-fee-card strong{font-size:1.5rem!important}
+.competition-page .competition-note{border-left:3px solid #dfbd7e!important;padding:10px 14px!important;background:#192f4b!important;border-radius:6px!important}
+.competition-page .competition-fee-card{display:grid!important;grid-template-columns:1fr 2fr!important;gap:16px!important}
+.competition-page .competition-integrity{border-color:#a58b60!important}
+@media(max-width:700px){.competition-page{padding:10px!important;border-radius:12px!important}.competition-page .competition-date-strip,.competition-page .competition-facts{grid-template-columns:1fr!important}.competition-page .batch-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.competition-page .competition-fee-card{grid-template-columns:1fr!important}.competition-page .batch-card{padding:10px!important}.competition-page .competition-section{margin-top:12px!important}.competition-page .competition-hero{padding:14px!important}}
