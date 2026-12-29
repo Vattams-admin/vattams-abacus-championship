@@ -37,10 +37,14 @@ Deno.serve(async (req: Request) => {
   } else if (action === "get_guardian_practice_weak_areas") {
     rpcName = "guardian_practice_weak_areas"; rpcArgs = { p_guardian_user_id: userId };
   } else if (action === "get_practice_history") {
-    rpcName = "participant_full_practice_history"; rpcArgs = { p_user_id: userId };
+    const page = Number.isSafeInteger(body.page) && Number(body.page) >= 1 ? Number(body.page) : 1;
+    const pageSize = Number.isSafeInteger(body.page_size) && Number(body.page_size) >= 1 ? Math.min(Number(body.page_size), 500) : 500;
+    rpcName = "participant_practice_history_page"; rpcArgs = { p_user_id: userId, p_page: page, p_page_size: pageSize };
   } else if (action === "get_guardian_practice_history") {
     if (typeof body.registration_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.registration_id)) return reply({ error: "Valid registration ID is required" }, 400, origin);
-    rpcName = "guardian_full_practice_history"; rpcArgs = { p_guardian_user_id: userId, p_registration_id: body.registration_id };
+    const page = Number.isSafeInteger(body.page) && Number(body.page) >= 1 ? Number(body.page) : 1;
+    const pageSize = Number.isSafeInteger(body.page_size) && Number(body.page_size) >= 1 ? Math.min(Number(body.page_size), 500) : 500;
+    rpcName = "guardian_practice_history_page"; rpcArgs = { p_guardian_user_id: userId, p_registration_id: body.registration_id, p_page: page, p_page_size: pageSize };
   } else if (action === "get_practice_progress") {
     rpcName = "participant_practice_progress"; rpcArgs = { p_user_id: userId };
   } else if (action === "get_practice_weak_areas") {
