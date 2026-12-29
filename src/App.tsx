@@ -1725,13 +1725,13 @@ function ExamQuestionCard({ item, answer, waiting, disabled, onAnswer }: {
 
 type PracticeQuestion = { question_id: string; sequence_no: number; question: { question?: string; options?: string[] } };
 type DailyPracticeSession = { attempt_id: string; practice_date: string; status: string; score?: number | null; total_marks?: number; saved_answers?: Record<string, string>; question_seconds?: number; remaining_seconds?: number; questions: PracticeQuestion[] };
-const dailyProgressLabels:Record<Language,{answered:string;remaining:string;of:string;confirmPartial:string;firstUnanswered:string;allAnswered:string}> = {
- en:{answered:"Answered",remaining:"Still to answer",of:"of 10 questions",confirmPartial:"Some questions are unanswered. Submit anyway?",firstUnanswered:"Go to first unanswered",allAnswered:"All answered"},
- ta:{answered:"பதிலளித்தவை",remaining:"இன்னும் பதிலளிக்க வேண்டியவை",of:"10 கேள்விகளில்",confirmPartial:"சில கேள்விகளுக்கு பதிலளிக்கவில்லை. இப்போதே சமர்ப்பிக்கவா?",firstUnanswered:"முதல் பதிலளிக்காத கேள்விக்குச் செல்",allAnswered:"அனைத்திற்கும் பதிலளிக்கப்பட்டது"},
- hi:{answered:"उत्तर दिए",remaining:"उत्तर देना बाकी",of:"10 प्रश्नों में से",confirmPartial:"कुछ प्रश्नों के उत्तर नहीं दिए गए हैं। फिर भी जमा करें?",firstUnanswered:"पहले अनुत्तरित प्रश्न पर जाएँ",allAnswered:"सभी के उत्तर दिए गए"},
- te:{answered:"సమాధానమిచ్చినవి",remaining:"ఇంకా సమాధానం ఇవ్వాల్సినవి",of:"10 ప్రశ్నల్లో",confirmPartial:"కొన్ని ప్రశ్నలకు సమాధానం ఇవ్వలేదు. అయినా సమర్పించాలా?",firstUnanswered:"మొదటి సమాధానం లేని ప్రశ్నకు వెళ్లండి",allAnswered:"అన్నింటికీ సమాధానమిచ్చారు"},
- kn:{answered:"ಉತ್ತರಿಸಿದವು",remaining:"ಉತ್ತರಿಸಬೇಕಾದವು",of:"10 ಪ್ರಶ್ನೆಗಳಲ್ಲಿ",confirmPartial:"ಕೆಲವು ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿಲ್ಲ. ಆದರೂ ಸಲ್ಲಿಸಬೇಕೇ?",firstUnanswered:"ಮೊದಲ ಉತ್ತರಿಸದ ಪ್ರಶ್ನೆಗೆ ಹೋಗಿ",allAnswered:"ಎಲ್ಲಕ್ಕೂ ಉತ್ತರಿಸಲಾಗಿದೆ"},
- ml:{answered:"ഉത്തരം നൽകിയവ",remaining:"ഉത്തരം നൽകാനുള്ളവ",of:"10 ചോദ്യങ്ങളിൽ",confirmPartial:"ചില ചോദ്യങ്ങൾക്ക് ഉത്തരം നൽകിയിട്ടില്ല. എന്നിട്ടും സമർപ്പിക്കണോ?",firstUnanswered:"ആദ്യത്തെ ഉത്തരം നൽകാത്ത ചോദ്യത്തിലേക്ക് പോകുക",allAnswered:"എല്ലാത്തിനും ഉത്തരം നൽകി"}
+const dailyProgressLabels:Record<Language,{answered:string;remaining:string;of:string;confirmPartial:string;firstUnanswered:string;allAnswered:string;review:string;reviewed:string}> = {
+ en:{answered:"Answered",remaining:"Still to answer",of:"of 10 questions",confirmPartial:"Some questions are unanswered. Submit anyway?",firstUnanswered:"Go to first unanswered",allAnswered:"All answered",review:"Mark for review",reviewed:"Marked for review"},
+ ta:{answered:"பதிலளித்தவை",remaining:"இன்னும் பதிலளிக்க வேண்டியவை",of:"10 கேள்விகளில்",confirmPartial:"சில கேள்விகளுக்கு பதிலளிக்கவில்லை. இப்போதே சமர்ப்பிக்கவா?",firstUnanswered:"முதல் பதிலளிக்காத கேள்விக்குச் செல்",allAnswered:"அனைத்திற்கும் பதிலளிக்கப்பட்டது",review:"மீண்டும் பார்க்க குறிக்கவும்",reviewed:"மீளாய்வுக்குக் குறிக்கப்பட்டது"},
+ hi:{answered:"उत्तर दिए",remaining:"उत्तर देना बाकी",of:"10 प्रश्नों में से",confirmPartial:"कुछ प्रश्नों के उत्तर नहीं दिए गए हैं। फिर भी जमा करें?",firstUnanswered:"पहले अनुत्तरित प्रश्न पर जाएँ",allAnswered:"सभी के उत्तर दिए गए",review:"समीक्षा के लिए चिह्नित करें",reviewed:"समीक्षा के लिए चिह्नित"},
+ te:{answered:"సమాధానమిచ్చినవి",remaining:"ఇంకా సమాధానం ఇవ్వాల్సినవి",of:"10 ప్రశ్నల్లో",confirmPartial:"కొన్ని ప్రశ్నలకు సమాధానం ఇవ్వలేదు. అయినా సమర్పించాలా?",firstUnanswered:"మొదటి సమాధానం లేని ప్రశ్నకు వెళ్లండి",allAnswered:"అన్నింటికీ సమాధానమిచ్చారు",review:"సమీక్ష కోసం గుర్తించండి",reviewed:"సమీక్షకు గుర్తించారు"},
+ kn:{answered:"ಉತ್ತರಿಸಿದವು",remaining:"ಉತ್ತರಿಸಬೇಕಾದವು",of:"10 ಪ್ರಶ್ನೆಗಳಲ್ಲಿ",confirmPartial:"ಕೆಲವು ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿಲ್ಲ. ಆದರೂ ಸಲ್ಲಿಸಬೇಕೇ?",firstUnanswered:"ಮೊದಲ ಉತ್ತರಿಸದ ಪ್ರಶ್ನೆಗೆ ಹೋಗಿ",allAnswered:"ಎಲ್ಲಕ್ಕೂ ಉತ್ತರಿಸಲಾಗಿದೆ",review:"ಪರಿಶೀಲನೆಗೆ ಗುರುತಿಸಿ",reviewed:"ಪರಿಶೀಲನೆಗೆ ಗುರುತಿಸಲಾಗಿದೆ"},
+ ml:{answered:"ഉത്തരം നൽകിയവ",remaining:"ഉത്തരം നൽകാനുള്ളവ",of:"10 ചോദ്യങ്ങളിൽ",confirmPartial:"ചില ചോദ്യങ്ങൾക്ക് ഉത്തരം നൽകിയിട്ടില്ല. എന്നിട്ടും സമർപ്പിക്കണോ?",firstUnanswered:"ആദ്യത്തെ ഉത്തരം നൽകാത്ത ചോദ്യത്തിലേക്ക് പോകുക",allAnswered:"എല്ലാത്തിനും ഉത്തരം നൽകി",review:"പരിശോധനയ്ക്കായി അടയാളപ്പെടുത്തുക",reviewed:"പരിശോധനയ്ക്കായി അടയാളപ്പെടുത്തി"}
 };
 const dailyResultLabels: Record<Language,{excellent:string;good:string;practice:string;keepGoing:string;accuracy:string}> = {
   en:{excellent:"Excellent work! Outstanding accuracy.",good:"Good effort! Keep practising to improve further.",practice:"Good start. Review your methods and practise again.",keepGoing:"Keep going. Every practice helps you improve.",accuracy:"Accuracy"},
@@ -1745,6 +1745,7 @@ const dailyResultLabels: Record<Language,{excellent:string;good:string;practice:
 function StudentDailyPractice({ competitionId }: { competitionId: string }) {
   const [practice, setPractice] = useState<DailyPracticeSession | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [reviewFlags, setReviewFlags] = useState<Record<string, boolean>>({});
   const [result, setResult] = useState<{ score: number; total_marks: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [saveStatus, setSaveStatus] = useState("");
@@ -1779,6 +1780,7 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
       const session = value as DailyPracticeSession;
       setPractice(session);
       setAnswers(session.saved_answers ?? {});
+      setReviewFlags({});
       setRemainingSeconds(Math.max(0, Number(session.remaining_seconds ?? (session.question_seconds ?? 30) * session.questions.length)));
       setTimeoutTriggered(false);
       if (session.status === "submitted") setResult({ score: Number(session.score ?? 0), total_marks: Number(session.total_marks ?? 10) });
@@ -1856,14 +1858,14 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
         <strong>Jump to question</strong>
         <button type="button" className="secondary" disabled={answeredCount===10} onClick={() => { const first=practice.questions.find(q=>!answers[q.question_id]); if(first) document.getElementById("daily-question-"+first.question_id)?.scrollIntoView({behavior:"smooth",block:"center"}); }}>{answeredCount===10?dailyProgressLabels[language].allAnswered:dailyProgressLabels[language].firstUnanswered}</button>
         <div>{practice.questions.map(q => <button key={q.question_id} type="button"
-          className={answers[q.question_id] ? "daily-question-nav-item answered" : "daily-question-nav-item"}
+          className={"daily-question-nav-item" + (answers[q.question_id] ? " answered" : "") + (reviewFlags[q.question_id] ? " flagged" : "")}
           aria-label={"Go to question "+q.sequence_no+(answers[q.question_id] ? ", answered" : ", unanswered")}
           onClick={() => document.getElementById("daily-question-"+q.question_id)?.scrollIntoView({behavior:"smooth",block:"center"})}>
-          {q.sequence_no}{answers[q.question_id] ? " ✓" : ""}
+          {q.sequence_no}{reviewFlags[q.question_id] ? " ★" : answers[q.question_id] ? " ✓" : ""}
         </button>)}</div>
       </nav>}
       {practice.questions.map(q => <article id={"daily-question-"+q.question_id} className="exam-question" key={q.question_id}>
-        <div className="question-heading"><span>QUESTION {q.sequence_no}</span></div>
+        <div className="question-heading"><span>QUESTION {q.sequence_no}</span>{!result && <button type="button" className="secondary daily-review-toggle" aria-pressed={Boolean(reviewFlags[q.question_id])} onClick={() => setReviewFlags(current => ({...current,[q.question_id]:!current[q.question_id]}))}>{reviewFlags[q.question_id] ? dailyProgressLabels[language].reviewed : dailyProgressLabels[language].review}</button>}</div>
         <p className="question-prompt">{q.question?.question ?? "Question unavailable"}</p>
         <fieldset className="exam-options" disabled={busy || Boolean(result) || remainingSeconds === 0}>
           <legend>Choose your answer</legend>
