@@ -229,7 +229,7 @@ function RouteHeader(props: RouteChromeProps & { changeLanguage: (next: Language
 }
 
 function OverviewFooter({ t }: { t: (key: string) => string }) { return <footer className="page-footer page-footer-overview route-footer route-footer-overview"><span>© {new Date().getFullYear()} VATTAMS International Abacus Competition</span><span>{t("homeFooter")}</span></footer>; }
-function RegistrationFooter() { return <footer className="page-footer page-footer-register route-footer route-footer-registration"><span>© {new Date().getFullYear()} VATTAMS · Registration</span><span>{t("homeFooter")}</span></footer>; }
+function RegistrationFooter() { return <footer className="page-footer page-footer-register route-footer route-footer-registration"><span>© {new Date().getFullYear()} VATTAMS · Registration</span><span>Secure guardian-led registration and payment verification</span></footer>; }
 function CompetitionFooter() { return <footer className="page-footer page-footer-schedule route-footer route-footer-competition"><span>© {new Date().getFullYear()} VATTAMS International Abacus Competition</span><span>Competition information · All session times use IST</span></footer>; }
 function HelpFooter() { return <footer className="page-footer page-footer-help route-footer route-footer-help"><span>© {new Date().getFullYear()} VATTAMS · Participant Support</span><span>Official guidance and competition rules</span></footer>; }
 function ExamFooter() { return <footer className="page-footer page-footer-exam route-footer route-footer-exam"><span>VATTAMS · Secure examination</span><span>Do not refresh during an active attempt</span></footer>; }
