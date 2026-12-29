@@ -1653,3 +1653,56 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffd36b!important;outline
   .page-overview .championship-visual{min-height:0}
   .page-overview .championship-photo{height:auto;min-height:0;aspect-ratio:4/3}
 }
+
+
+/* VATTAMS premium championship masthead */
+.page-overview .page-header{
+  min-height:104px;
+  grid-template-columns:minmax(220px,auto) minmax(220px,1fr) auto;
+  gap:clamp(14px,2vw,28px);
+  padding:12px clamp(12px,2vw,24px);
+  margin:10px 0 0;
+  border:1px solid #e7b94f55;
+  border-radius:18px;
+  background:
+    radial-gradient(ellipse at 8% 0%,#1769e83a,transparent 48%),
+    linear-gradient(105deg,#0d2b5c 0%,#081a37 62%,#101c35 100%);
+  box-shadow:0 14px 38px #0005,inset 0 1px #ffffff12;
+}
+.page-overview .page-header .brand{gap:13px;min-width:0}
+.page-overview .page-header .brand-mark{
+  width:54px;height:54px;display:grid;place-items:center;
+  border:1px solid #ffd36b;border-radius:15px;
+  color:#ffe4a0;font-size:27px;font-weight:900;
+  background:linear-gradient(145deg,#1b5bb0,#07152f);
+  box-shadow:0 0 24px #eab84a26,inset 0 1px #ffffff2b;
+}
+.page-overview .page-header .brand strong{
+  display:block;color:#fff;font-size:22px;letter-spacing:.13em;line-height:1.1;
+}
+.page-overview .page-header .brand small{
+  display:block;margin-top:5px;color:#f0ca72;font-size:8px;
+  font-weight:800;letter-spacing:.12em;line-height:1.45;
+}
+.page-overview .page-header-context{
+  padding:7px 0 7px 22px;border-left:1px solid #e9bb5a70;
+}
+.page-overview .page-header-kicker{color:#ffcf68;font-size:9px}
+.page-overview .page-header-context>strong{
+  color:#fff;font-size:14px;letter-spacing:.025em;
+}
+.page-overview .topbar-tools{gap:10px}
+@media(max-width:760px){
+  .page-overview .page-header{
+    min-height:0;grid-template-columns:minmax(0,1fr) auto;
+    gap:10px;padding:12px;border-radius:14px;
+  }
+  .page-overview .page-header-context{
+    grid-column:1/-1;grid-row:2;border-left:0;border-top:1px solid #e9bb5a55;
+    padding:9px 0 0;gap:3px;
+  }
+  .page-overview .page-header-context>strong{white-space:normal;font-size:12px}
+  .page-overview .page-header .brand-mark{width:43px;height:43px;font-size:22px}
+  .page-overview .page-header .brand strong{font-size:18px}
+  .page-overview .page-header .brand small{font-size:7px;max-width:190px}
+}
