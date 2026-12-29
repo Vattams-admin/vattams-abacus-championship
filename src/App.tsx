@@ -2190,15 +2190,25 @@ function PracticeCenter() {
 
   useEffect(() => {
     if (!supabase) return;
-    let active = true; setVideoLoading(true);
-    supabase.functions.invoke("abacus-practice-content", { body: { action: "list_videos" } })
-      .then(({ data, error }) => {
+    let active = true;
+    setVideoLoading(true);
+    (async () => {
+      try {
+        const { data: authState } = await supabase.auth.getSession();
+        const accountType = authState.session?.user?.user_metadata?.account_type;
+        // This endpoint is for Participants and the two competition admins only.
+        // Other staff roles and signed-out visitors should not generate expected 403s.
+        if (!["participant", "student", "super_admin", "competition_admin"].includes(String(accountType ?? ""))) return;
+        const { data, error } = await supabase.functions.invoke("abacus-practice-content", { body: { action: "list_videos" } });
         if (!active) return;
         if (error || data?.error) setVideoError(data?.error ?? error?.message ?? "Videos could not be loaded.");
         else setVideos(Array.isArray(data?.result) ? data.result : []);
-      })
-      .catch(error => { if (active) setVideoError(error instanceof Error ? error.message : "Videos could not be loaded."); })
-      .finally(() => { if (active) setVideoLoading(false); });
+      } catch (error) {
+        if (active) setVideoError(error instanceof Error ? error.message : "Videos could not be loaded.");
+      } finally {
+        if (active) setVideoLoading(false);
+      }
+    })();
     return () => { active = false; };
   }, []);
 
