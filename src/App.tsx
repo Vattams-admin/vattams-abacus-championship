@@ -1049,6 +1049,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
                     <strong>Official Hall Ticket · அனுமதிச் சீட்டு</strong>
                     <p>{registration.hall_ticket.ticket_number}</p>
                     <small>Issued {new Date(registration.hall_ticket.issued_at).toLocaleDateString("en-IN",{dateStyle:"medium",timeZone:"Asia/Kolkata"})} · Batch {registration.batch_no ?? "—"}</small>
+                    <button type="button" className="secondary" onClick={()=>window.print()}>Print hall ticket</button>
                   </div>}
                   {activePayment?.status === "rejected" && <p className="form-error">Previous payment was rejected. Check the UPI details and submit the correct reference again.</p>}
                   {stage === "balance" && activePayment?.status === "verified" ? <p className="form-success">All registration payments verified.</p> :
