@@ -518,7 +518,7 @@ function RegisterInfo() {
         setIntentId(data.intent_id);
         setGuardianLink(data.guardian_consent_url);
         setGuardianCredentialsLink(typeof data.guardian_whatsapp_link === "string" ? data.guardian_whatsapp_link : "");
-        setMessage("Guardian consent request created. No Participant account or batch has been created.");
+        setMessage(t("requestCreated"));
       }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t("requestFailed"));
@@ -549,7 +549,7 @@ function RegisterInfo() {
       } else if (typeof data?.registration_id !== "string") {
         setError(t("noRegistrationRef"));
       } else {
-        setMessage("Guardian consent saved. Sign in to Guardian Login to pay ₹399.");
+        setMessage(t("consentRecorded"));
         setGuardianCompleted(true);
         setGuardianToken("");
         window.history.replaceState({}, "", window.location.pathname);
@@ -571,7 +571,7 @@ function RegisterInfo() {
       : guardianWhatsappPhone.length < 10
         ? (10 - guardianWhatsappPhone.length) + " digits remaining"
         : "Enter a number starting with 6, 7, 8 or 9";
-  const registrationStageLabel = guardianToken ? "Guardian consent form" : guardianCompleted ? "Guardian consent completed" : guardianLink ? "Consent request created" : "Guardian details";
+  const registrationStageLabel = guardianToken ? t("guardianConsent") : guardianCompleted ? t("guardianConsentCompleted") : guardianLink ? t("requestCreated") : t("guardianDetailsStep");
 
   return <div className="panel registration-page">
     <p className="eyebrow">{t("registerEyebrow")}</p>
@@ -618,7 +618,7 @@ function RegisterInfo() {
       <section className="notice"><strong>{t("opensAt")}</strong><p>{t("locked")}</p></section>
     ) : guardianToken ? (
       <form className="auth-form" onSubmit={confirmConsent}>
-        <h3>Guardian consent · பாதுகாவலர் ஒப்புதல்</h3>
+        <h3>{t("guardianConsent")}</h3>
         <p className="form-note">இந்த தனிப்பட்ட இணைப்பை Guardian மட்டுமே திறந்து விவரங்களைச் சரிபார்த்து ஒப்புதல் அளிக்க வேண்டும். இதற்குப் Participant login தேவையில்லை.</p>
         <label htmlFor="guardian-student-name">{t("childFullNameLabel")} · குழந்தையின் முழுப் பெயர்</label>
         <input id="guardian-student-name" type="text" autoComplete="name" autoCapitalize="words" spellCheck={false} required minLength={2} maxLength={120} value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="Enter child’s full name" />
@@ -632,13 +632,13 @@ function RegisterInfo() {
       </form>
     ) : guardianCompleted ? (
       <section className="notice">
-        <strong>Guardian consent completed successfully.</strong>
+        <strong>{t("guardianConsentCompleted")}</strong>
         <p>இப்போது Guardian Login-ல் உள்நுழைந்து ₹399 payment செய்ய வேண்டும். Payment verify ஆன பிறகே Participant account மற்றும் Batch உருவாகும்.</p>
         <p><a href="/guardian" onClick={event => { event.preventDefault(); window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: "guardian" })); }}>Open Guardian Login →</a></p>
       </section>
     ) : guardianLink ? (
       <section className="notice">
-        <strong>Guardian consent request created.</strong>
+        <strong>{t("requestCreated")}</strong>
         <p>முதலில் Guardian இந்த இணைப்பைத் திறந்து consent form-ஐ நிரப்ப வேண்டும். Consent முடிந்ததும் Guardian dashboard-ல் ₹399 payment link தோன்றும்.</p>
         <p><strong>Request reference:</strong> <code>{intentId}</code></p>
         {guardianCredentialsLink && <p><a className="primary" href={guardianCredentialsLink} target="_blank" rel="noopener noreferrer">Send Guardian consent and login details on WhatsApp</a></p>}
