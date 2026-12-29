@@ -437,6 +437,14 @@ function RegisterInfo() {
   }
 
   const registrationStage = guardianToken ? 2 : guardianCompleted ? 3 : guardianLink ? 2 : 1;
+  const guardianPhoneValid = /^[6-9][0-9]{9}$/.test(guardianWhatsappPhone);
+  const guardianPhoneFeedback = guardianWhatsappPhone.length === 0
+    ? "10 digits required"
+    : guardianPhoneValid
+      ? "Valid Indian mobile number"
+      : guardianWhatsappPhone.length < 10
+        ? (10 - guardianWhatsappPhone.length) + " digits remaining"
+        : "Enter a number starting with 6, 7, 8 or 9";
   const registrationStageLabel = guardianToken ? "Guardian consent form" : guardianCompleted ? "Guardian consent completed" : guardianLink ? "Consent request created" : "Guardian details";
 
   return <div className="panel registration-page">
@@ -515,13 +523,14 @@ function RegisterInfo() {
         <label htmlFor="competition-slug">{t("competitionCode")}</label>
         <input id="competition-slug" required maxLength={80} value={competitionSlug} onChange={e => setCompetitionSlug(e.target.value)} />
         <label htmlFor="guardian-email">{t("guardianEmail")}</label>
-        <input id="guardian-email" type="email" required maxLength={254} value={guardianEmail} onChange={e => setGuardianEmail(e.target.value)} placeholder="parent@example.com" />
+        <input id="guardian-email" type="email" inputMode="email" autoComplete="email" required maxLength={254} value={guardianEmail} onChange={e => setGuardianEmail(e.target.value)} placeholder="parent@example.com" />
         <label htmlFor="guardian-whatsapp">Parent / Guardian WhatsApp Number · பெற்றோர் WhatsApp எண்</label>
         <div className="registration-phone-field">
           <span aria-hidden="true">🇮🇳 +91</span>
           <input id="guardian-whatsapp" type="tel" inputMode="numeric" autoComplete="tel-national" aria-describedby="guardian-phone-help" required maxLength={10} minLength={10} pattern="[6-9][0-9]{9}" value={guardianWhatsappPhone} onChange={e => setGuardianWhatsappPhone(e.target.value.replace(/\D/g, "").slice(0, 10))} placeholder="9876543210" />
         </div>
         <small id="guardian-phone-help" className="registration-field-help">Enter a 10-digit Indian mobile number. WhatsApp consent details will be sent to this number.</small>
+        <small className={guardianPhoneValid ? "registration-phone-feedback is-valid" : "registration-phone-feedback"} aria-live="polite">{guardianPhoneValid ? "✓ " : ""}{guardianPhoneFeedback}</small>
         <button className="primary" type="submit" disabled={busy}>{busy ? "Creating consent form…" : "Continue to Guardian consent →"}</button>
       </form>
     )}
