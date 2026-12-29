@@ -2242,10 +2242,11 @@ function PaidPracticeEnrollment() {
 }
 
 type PaidPracticeQuestion = { question_id:string; sequence_no:number; question:{question:string;options:string[]} };
-type PaidPracticeSession = { attempt_id:string; session_id:string; session_no:number; practice_date:string; status:string; score?:number|null; total_marks:number; remaining_seconds:number; daily_sessions_used:number; daily_session_limit:number; questions:PaidPracticeQuestion[]; saved_answers:Record<string,string> };
+type PaidPracticeSession = { attempt_id:string; session_id:string; session_no:number; practice_mode:"daily"|"single"; practice_date:string; status:string; score?:number|null; total_marks:number; remaining_seconds:number; daily_sessions_used:number; daily_session_limit:number; questions:PaidPracticeQuestion[]; saved_answers:Record<string,string> };
 
 function PaidPracticeSessionCenter() {
   const [session,setSession]=useState<PaidPracticeSession|null>(null);
+  const [mode,setMode]=useState<"daily"|"single">("daily");
   const [answers,setAnswers]=useState<Record<string,string>>({});
   const [currentIndex,setCurrentIndex]=useState(0);
   const [remainingSeconds,setRemainingSeconds]=useState<number|null>(null);
@@ -2264,10 +2265,10 @@ function PaidPracticeSessionCenter() {
   async function start() {
     setBusy(true);setError("");setResult(null);setSession(null);
     try {
-      const value=await call("start_paid_practice_session");
+      const value=await call("start_paid_practice_session",{mode});
       if(!value?.session_id||!Array.isArray(value.questions)||value.questions.length!==160) throw new Error("160-question practice session is not ready. Please contact the admin.");
       const next=value as PaidPracticeSession;
-      setSession(next);setAnswers(next.saved_answers??{});setCurrentIndex(0);
+      setSession(next);setMode(next.practice_mode??mode);setAnswers(next.saved_answers??{});setCurrentIndex(0);
       setRemainingSeconds(Math.max(0,Number(next.remaining_seconds??1800)));
       setTimeoutTriggered(false);
       if(next.status==="submitted") setResult({score:Number(next.score??0),total_marks:Number(next.total_marks??160)});
@@ -2311,9 +2312,10 @@ function PaidPracticeSessionCenter() {
   return <section className="info-card daily-practice-card">
     <span className="card-number">PAID PRACTICE · 160 QUESTIONS</span>
     <h3>Abacus Practice Session</h3>
-    <p>30 minutes · 5 sessions maximum per day · Session resumes if you reopen it before submitting.</p>
+    <p>160 questions · 30 minutes · 5 sessions maximum per day (shared across both modes).</p>
+    {!session && <div className="practice-controls"><label htmlFor="paid-practice-mode">Practice mode</label><select id="paid-practice-mode" value={mode} onChange={e=>setMode(e.target.value as "daily"|"single")}><option value="daily">Daily Practice</option><option value="single">Single Practice</option></select></div>}
     {!session ? <button className="primary" type="button" disabled={busy} onClick={()=>void start()}>{busy?"Loading…":"Start / Resume Practice"}</button> : <>
-      <p>{session.practice_date} · Session {session.session_no} of 5 · {session.daily_sessions_used}/5 used today</p>
+      <p>{session.practice_mode==="single"?"Single Practice":"Daily Practice"} · {session.practice_date} · Session {session.session_no} of 5 · {session.daily_sessions_used}/5 used today</p>
       <div className="daily-answer-progress"><div><strong>Answered: {answeredCount}/160</strong><span>Remaining: {160-answeredCount}</span></div><div className="learning-progress-track"><i style={{width:(answeredCount/160*100)+"%"}}/></div></div>
       {!result&&remainingSeconds!==null&&<p className="practice-timer" role="timer">Time remaining: {String(Math.floor(remainingSeconds/60)).padStart(2,"0")}:{String(remainingSeconds%60).padStart(2,"0")}</p>}
       {!result&&currentQuestion&&<article className="exam-question">
