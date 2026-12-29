@@ -19,13 +19,12 @@ export function AdminInsights(){
   if(!supabase){if(!silent){setError("Supabase connection unavailable.");setLoading(false);}return;}
   if(!silent){setLoading(true);setError("");}
   const {data:result,error:callError}=await supabase.functions.invoke("abacus-admin-insights",{body:{action:"get_dashboard"}});
-  if(callError||result?.error){if(!silent)setError(result?.error||callError?.message||"Unable to load analytics.");if(!silent)setLoading(false);return;}
-  setData(result as DashboardData);
-  if(!silent)setLoading(false);
+  if(callError||result?.error){setError(result?.error||callError?.message||"Unable to load analytics.");setLoading(false);return;}
+  setData(result as DashboardData);setError("");setLoading(false);
  },[]);
  useEffect(()=>{
   let active=true;
-  const refresh=()=>{if(active&&document.visibilityState==="visible") void load();};
+  const refresh=()=>{if(active&&document.visibilityState==="visible") void load(true);};
   void load(true);
   const timer=window.setInterval(refresh,30000);
   const onVisibility=()=>{if(document.visibilityState==="visible") refresh();};
