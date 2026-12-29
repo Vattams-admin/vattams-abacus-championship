@@ -1039,7 +1039,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
     else { setSignedIn(false); setAccountType(null); setGuardianRequests([]); setGuardianRegistrations([]); setMessage(t("signedOut")); }
   }
 
-  return <div className="panel">
+  return <div className={`panel account-portal ${guardianOnly ? "guardian-portal" : "participant-portal"}`}>
     <p className="eyebrow">{t("accountEyebrow")}</p>
     <h2>{guardianOnly ? "Guardian Login · பாதுகாவலர்" : t("accountTitle")}</h2>
     {!supabaseConfigured || !supabase ? <span className="status-tag">{t("accountConnection")}</span> :
