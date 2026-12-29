@@ -2147,6 +2147,25 @@ function downloadGuardianAchievementCertificate(student:GuardianPracticeSummary,
  const html="<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>"+esc(L.title)+"</title><style>*{box-sizing:border-box}body{font-family:Arial,'Noto Sans Tamil',sans-serif;color:#182235;margin:0;padding:24px}.certificate{max-width:900px;min-height:620px;margin:auto;border:10px double #b58a3b;padding:48px;text-align:center;display:flex;flex-direction:column;justify-content:center}.brand{letter-spacing:3px;font-weight:700;color:#8b6829}.rule{height:1px;background:#b58a3b;margin:22px 0}.badges{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:22px 0}.badges span{border:1px solid #b58a3b;border-radius:30px;padding:9px 15px}.stats{display:flex;justify-content:center;gap:32px;flex-wrap:wrap;margin:12px}.stats b{display:block;font-size:22px;margin-top:5px}.note{font-size:12px;color:#596579;margin-top:28px}button{margin:18px auto;display:block;padding:12px 20px}@media print{button{display:none}.certificate{min-height:90vh}@page{size:landscape;margin:12mm}}</style></head><body><main class='certificate'><div class='brand'>VATTAMS · INTERNATIONAL ABACUS</div><div class='rule'></div><h1>"+esc(L.title)+"</h1><p>"+esc(L.subtitle)+"</p><h2>"+esc(student.student_name)+"</h2><p>"+esc(student.public_registration_id)+"</p><h3>"+esc(L.earned)+"</h3><div class='badges'>"+earned.map(x=>"<span>"+esc(x)+"</span>").join("")+"</div><div class='stats'><div>"+esc(L.practices)+"<b>"+student.completed_practices+"</b></div><div>"+esc(L.days)+"<b>"+student.practice_days+"</b></div><div>"+esc(L.best)+"<b>"+student.best_score+"/"+student.best_total+"</b></div></div><div class='rule'></div><p class='note'>"+esc(L.disclaimer)+"</p></main><button onclick='window.print()'>"+esc(L.print)+"</button></body></html>";
  const w=window.open("","_blank");if(!w){window.alert("Please allow pop-ups to create the certificate.");return;}w.document.open();w.document.write(html);w.document.close();
 }
+function downloadStudentPracticeCsv(progress:PracticeProgress,language:Language) {
+  const labels:Record<Language,{date:string;score:string;accuracy:string;filename:string}> = {
+    en:{date:"Practice date",score:"Score",accuracy:"Accuracy",filename:"vattams-practice-history"},
+    ta:{date:"பயிற்சி தேதி",score:"மதிப்பெண்",accuracy:"துல்லியம்",filename:"vattams-practice-history"},
+    hi:{date:"अभ्यास की तारीख",score:"स्कोर",accuracy:"सटीकता",filename:"vattams-practice-history"},
+    te:{date:"అభ్యాస తేదీ",score:"స్కోరు",accuracy:"ఖచ్చితత్వం",filename:"vattams-practice-history"},
+    kn:{date:"ಅಭ್ಯಾಸದ ದಿನಾಂಕ",score:"ಅಂಕ",accuracy:"ನಿಖರತೆ",filename:"vattams-practice-history"},
+    ml:{date:"പരിശീലന തീയതി",score:"സ്കോർ",accuracy:"കൃത്യത",filename:"vattams-practice-history"}
+  };
+  const L=labels[language];
+  const cell=(value:unknown)=>'"'+String(value??"").replace(/"/g,'""')+'"';
+  const csv="\uFEFF"+[[L.date,L.score,L.accuracy],...progress.recent.map(item=>[item.date,String(item.score)+"/"+String(item.total),String(item.percent)+"%"])].map(row=>row.map(cell).join(",")).join("\r\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;link.download=L.filename+".csv";document.body.appendChild(link);link.click();link.remove();
+  window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
 function StudentLearningDashboard() {
   const { language } = useLanguage();
   const L = learningLabels[language];
@@ -2191,7 +2210,7 @@ function StudentLearningDashboard() {
     {name:L.perfect,description:L.perfectDesc,earned:progress.recent.some(x=>x.percent===100)}
   ] : [];
   return <section className="learning-dashboard" aria-labelledby="learning-dashboard-title">
-    <div className="learning-dashboard-head"><div><p className="eyebrow">{L.journey}</p><h3 id="learning-dashboard-title">{L.title}</h3><p>{L.subtitle}</p></div><div className="learning-dashboard-actions">{progress&&<><button type="button" className="secondary" onClick={()=>downloadStudentWeeklyPdf(progress,language)}>{language==="ta"?"வாராந்திர PDF அறிக்கை":language==="hi"?"साप्ताहिक PDF रिपोर्ट":language==="te"?"వారపు PDF నివేదిక":language==="kn"?"ವಾರದ PDF ವರದಿ":language==="ml"?"പ്രതിവാര PDF റിപ്പോർട്ട്":"Weekly PDF report"}</button><button type="button" className="secondary" onClick={()=>downloadStudentMonthlyPdf(progress,language)}>{language==="ta"?"மாதாந்திர PDF பதிவிறக்கு":language==="hi"?"मासिक PDF डाउनलोड करें":language==="te"?"నెలవారీ PDF డౌన్‌లోడ్":language==="kn"?"ಮಾಸಿಕ PDF ಡೌನ್‌లోಡ್":"Monthly PDF report"}</button></>}<button type="button" className="secondary" onClick={()=>setRefresh(v=>v+1)} disabled={loading}>{L.refresh}</button></div></div>
+    <div className="learning-dashboard-head"><div><p className="eyebrow">{L.journey}</p><h3 id="learning-dashboard-title">{L.title}</h3><p>{L.subtitle}</p></div><div className="learning-dashboard-actions">{progress&&<><button type="button" className="secondary" onClick={()=>downloadStudentWeeklyPdf(progress,language)}>{language==="ta"?"வாராந்திர PDF அறிக்கை":language==="hi"?"साप्ताहिक PDF रिपोर्ट":language==="te"?"వారపు PDF నివేదిక":language==="kn"?"ವಾರದ PDF ವರದಿ":language==="ml"?"പ്രതിവാര PDF റിപ്പോർട്ട്":"Weekly PDF report"}</button><button type="button" className="secondary" onClick={()=>downloadStudentMonthlyPdf(progress,language)}>{language==="ta"?"மாதாந்திர PDF பதிவிறக்கு":language==="hi"?"मासिक PDF डाउनलोड करें":language==="te"?"నెలవారీ PDF డౌన్‌లోడ్":language==="kn"?"ಮಾಸಿಕ PDF ಡೌನ್‌లోಡ್":"Monthly PDF report"}</button><button type="button" className="secondary" onClick={()=>downloadStudentPracticeCsv(progress,language)}>{language==="ta"?"பயிற்சி CSV":language==="hi"?"अभ्यास CSV":language==="te"?"ప్రాక్టీస్ CSV":language==="kn"?"ಅಭ್ಯಾಸ CSV":language==="ml"?"പരിശീലന CSV":"Export CSV"}</button></>}<button type="button" className="secondary" onClick={()=>setRefresh(v=>v+1)} disabled={loading}>{L.refresh}</button></div></div>
     {loading?<p>{L.loading}</p>:error?<p role="alert" className="form-error">{error}</p>:progress&&<>
       <div className="learning-stats">
         <article><small>{L.completed}</small><strong>{progress.completed_practices}</strong></article>
