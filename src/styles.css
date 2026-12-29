@@ -3660,3 +3660,24 @@ body{
 .competition-page .competition-fee-card{display:grid!important;grid-template-columns:1fr 2fr!important;gap:16px!important}
 .competition-page .competition-integrity{border-color:#a58b60!important}
 @media(max-width:700px){.competition-page{padding:10px!important;border-radius:12px!important}.competition-page .competition-date-strip,.competition-page .competition-facts{grid-template-columns:1fr!important}.competition-page .batch-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.competition-page .competition-fee-card{grid-template-columns:1fr!important}.competition-page .batch-card{padding:10px!important}.competition-page .competition-section{margin-top:12px!important}.competition-page .competition-hero{padding:14px!important}}
+
+/* Help and rules: premium responsive guide */
+.help-page{background:#10243e!important;color:#edf3fc!important;border:1px solid #52617a!important;border-radius:20px!important;padding:clamp(14px,3vw,32px)!important;min-width:0!important;box-sizing:border-box!important}
+.help-page .help-hero{background:linear-gradient(135deg,#193958,#10243e)!important;border:1px solid #65768b!important;border-radius:18px!important;padding:clamp(18px,4vw,38px)!important}
+.help-page h1,.help-page h2,.help-page summary{color:#f2d59b!important}
+.help-page p,.help-page li{color:#dce7f5!important}
+.help-page .eyebrow{color:#dfbd7e!important;letter-spacing:.07em!important}
+.help-page h1{font-size:clamp(27px,4vw,48px)!important;line-height:1.12!important}
+.help-page .help-hero-meta{display:flex!important;flex-wrap:wrap!important;gap:8px!important;margin-top:16px!important}
+.help-page .help-hero-meta span{background:#192f4b!important;border:1px solid #52637a!important;color:#f2d59b!important;border-radius:20px!important;padding:7px 12px!important;font-size:.75rem!important;font-weight:700!important}
+.help-page .help-guide{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;margin-top:20px!important}
+.help-page .help-guide-card{display:flex!important;align-items:flex-start!important;gap:12px!important;background:#192f4b!important;border:1px solid #52637a!important;border-radius:16px!important;padding:18px!important;min-width:0!important}
+.help-page .help-guide-number{background:#e2bf7e!important;color:#10243e!important;border-radius:10px!important;padding:8px 10px!important;font-weight:800!important;flex-shrink:0!important}
+.help-page .help-guide-card h2{font-size:1.2rem!important;margin:0 0 8px!important}
+.help-page .help-guide-card ul{padding-left:18px!important;margin:0!important}
+.help-page .help-guide-card li{margin-bottom:7px!important;line-height:1.5!important}
+.help-page .help-important,.help-page .help-faq{background:#142b46!important;border:1px solid #52637a!important;border-radius:16px!important;padding:20px!important;margin-top:18px!important}
+.help-page .help-important{border-color:#a58b60!important}
+.help-page .help-faq details{background:#192f4b!important;border:1px solid #52637a!important;border-radius:10px!important;padding:12px 14px!important;margin:8px 0!important}
+.help-page .help-faq summary{cursor:pointer!important;font-weight:600!important}
+@media(max-width:700px){.help-page{padding:10px!important;border-radius:12px!important}.help-page .help-guide{grid-template-columns:1fr!important;gap:10px!important}.help-page .help-guide-card,.help-page .help-important,.help-page .help-faq{padding:12px!important}.help-page .help-hero{padding:14px!important}}
