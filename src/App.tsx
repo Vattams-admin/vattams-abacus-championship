@@ -762,6 +762,7 @@ type GuardianRegistration = {
   prebooking_payment_opens_at: string | null;
   payments: GuardianPayment[];
   hall_ticket?: { ticket_number: string; issued_at: string; revoked_at: string | null } | null;
+  certificate?: { certificate_number: string; issued_at: string; download_url: string } | null;
 };
 
 function CompetitionInfo() {
