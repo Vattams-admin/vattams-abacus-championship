@@ -805,3 +805,12 @@ img, video, canvas, svg { max-width: 100%; }
 .admin-queue-track{height:7px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
 .admin-queue-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#b68a3c,#f0d28a);transition:width .25s ease}
 .admin-queue-footnote{display:block;margin-top:13px}
+
+/* Role-specific live reports */
+.admin-report-panel{margin-top:18px;padding:16px;border:1px solid rgba(222,185,111,.22);border-radius:14px;background:rgba(10,18,32,.48)}
+.admin-report-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.admin-report-grid article{min-width:0;padding:13px;border-radius:11px;background:rgba(255,255,255,.045);display:flex;flex-direction:column;gap:7px}
+.admin-report-grid article span{font-size:11px;line-height:1.4;color:#c5cfdd}
+.admin-report-grid article strong{font-size:21px;color:#f2d28f;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.admin-report-grid article small{font-size:10px;line-height:1.4;color:#9eacc0}
+@media(max-width:640px){.admin-report-grid{grid-template-columns:1fr 1fr}.admin-report-grid article:last-child{grid-column:1/-1}}
