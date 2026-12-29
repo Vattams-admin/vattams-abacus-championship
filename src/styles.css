@@ -2460,3 +2460,98 @@ body{
   .page-overview .hero-proof b{font-size:13px!important}
   .page-overview .hero-art.championship-photo-wrap{height:330px!important;min-height:330px!important}
 }
+
+
+/* Gallery refinement — intentional five-image composition, scoped to homepage */
+.page-overview .home-photo-grid{
+  display:grid!important;
+  grid-template-columns:repeat(12,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  align-items:stretch!important;
+  gap:18px!important;
+}
+.page-overview .home-photo-card{
+  position:relative!important;
+  min-width:0!important;
+  min-height:260px!important;
+  height:clamp(260px,25vw,350px)!important;
+  overflow:hidden!important;
+  border:1px solid rgba(16,36,68,.08)!important;
+  border-radius:22px!important;
+  background:#102344!important;
+}
+.page-overview .home-photo-learning{
+  grid-column:span 7!important;grid-row:span 2!important;
+  height:clamp(540px,51vw,720px)!important;
+}
+.page-overview .home-photo-winners{grid-column:span 5!important;grid-row:1!important}
+.page-overview .home-photo-practice{grid-column:span 5!important;grid-row:2!important}
+.page-overview .home-photo-celebrate{grid-column:span 6!important;grid-row:3!important}
+.page-overview .home-photo-vattams{grid-column:span 6!important;grid-row:3!important;height:clamp(260px,25vw,350px)!important}
+.page-overview .home-photo-card img{
+  display:block!important;position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  object-fit:cover!important;object-position:center!important;
+}
+.page-overview .home-photo-learning img{object-position:center 40%!important}
+.page-overview .home-photo-winners img{object-position:center 38%!important}
+.page-overview .home-photo-practice img{object-position:center 35%!important}
+.page-overview .home-photo-celebrate img{object-position:center 38%!important}
+.page-overview .home-photo-vattams img{object-position:center 36%!important}
+.page-overview .home-photo-card:after{
+  z-index:1!important;inset:0!important;pointer-events:none!important;
+  background:linear-gradient(180deg,rgba(5,17,35,0) 28%,rgba(5,17,35,.82) 100%)!important;
+}
+.page-overview .home-photo-card>div{
+  z-index:2!important;left:clamp(14px,2vw,25px)!important;
+  right:clamp(14px,2vw,25px)!important;bottom:clamp(14px,2vw,24px)!important;
+  pointer-events:none!important;
+}
+.page-overview .home-photo-card h3{
+  max-width:520px!important;font-size:clamp(18px,2vw,28px)!important;
+  line-height:1.14!important;text-wrap:balance;
+}
+@media(max-width:900px){
+  .page-overview .home-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px!important}
+  .page-overview .home-photo-card,
+  .page-overview .home-photo-learning,
+  .page-overview .home-photo-vattams{
+    grid-column:span 1!important;grid-row:auto!important;
+    height:clamp(230px,38vw,330px)!important;min-height:230px!important;
+  }
+  .page-overview .home-photo-learning{grid-column:1/-1!important;height:clamp(340px,58vw,470px)!important}
+  .page-overview .home-photo-vattams{grid-column:1/-1!important}
+}
+@media(max-width:620px){
+  .page-overview .home-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  .page-overview .home-photo-card,
+  .page-overview .home-photo-winners,
+  .page-overview .home-photo-practice,
+  .page-overview .home-photo-celebrate{
+    grid-column:span 1!important;grid-row:auto!important;
+    height:clamp(205px,61vw,255px)!important;min-height:205px!important;
+    border-radius:15px!important;
+  }
+  .page-overview .home-photo-learning{
+    grid-column:1/-1!important;height:clamp(300px,88vw,390px)!important;
+    min-height:300px!important;
+  }
+  .page-overview .home-photo-vattams{
+    grid-column:1/-1!important;height:clamp(220px,66vw,270px)!important;
+    min-height:220px!important;
+  }
+  .page-overview .home-photo-card>div{left:12px!important;right:11px!important;bottom:13px!important}
+  .page-overview .home-photo-card h3{font-size:clamp(14px,4vw,17px)!important;line-height:1.15!important}
+  .page-overview .home-photo-card span{font-size:8px!important;letter-spacing:.13em!important}
+}
+@media(max-width:360px){
+  .page-overview .home-photo-grid{grid-template-columns:1fr!important}
+  .page-overview .home-photo-card,
+  .page-overview .home-photo-learning,
+  .page-overview .home-photo-winners,
+  .page-overview .home-photo-practice,
+  .page-overview .home-photo-celebrate,
+  .page-overview .home-photo-vattams{
+    grid-column:1!important;height:250px!important;min-height:250px!important;
+  }
+}
