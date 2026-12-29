@@ -1733,6 +1733,15 @@ const dailyProgressLabels:Record<Language,{answered:string;remaining:string;of:s
  kn:{answered:"ಉತ್ತರಿಸಿದವು",remaining:"ಉತ್ತರಿಸಬೇಕಾದವು",of:"10 ಪ್ರಶ್ನೆಗಳಲ್ಲಿ",confirmPartial:"ಕೆಲವು ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಿಲ್ಲ. ಆದರೂ ಸಲ್ಲಿಸಬೇಕೇ?"},
  ml:{answered:"ഉത്തരം നൽകിയവ",remaining:"ഉത്തരം നൽകാനുള്ളവ",of:"10 ചോദ്യങ്ങളിൽ",confirmPartial:"ചില ചോദ്യങ്ങൾക്ക് ഉത്തരം നൽകിയിട്ടില്ല. എന്നിട്ടും സമർപ്പിക്കണോ?"}
 };
+const dailyResultLabels: Record<Language,{excellent:string;good:string;practice:string;keepGoing:string;accuracy:string}> = {
+  en:{excellent:"Excellent work! Outstanding accuracy.",good:"Good effort! Keep practising to improve further.",practice:"Good start. Review your methods and practise again.",keepGoing:"Keep going. Every practice helps you improve.",accuracy:"Accuracy"},
+  ta:{excellent:"அருமை! மிகச் சிறந்த துல்லியம்.",good:"நல்ல முயற்சி! மேலும் முன்னேற தொடர்ந்து பயிற்சி செய்யுங்கள்.",practice:"நல்ல தொடக்கம். கணக்கிடும் முறைகளை மீண்டும் பயிற்சி செய்யுங்கள்.",keepGoing:"தொடர்ந்து முயற்சி செய்யுங்கள். ஒவ்வொரு பயிற்சியும் முன்னேற்றம் தரும்.",accuracy:"துல்லியம்"},
+  hi:{excellent:"शानदार! बहुत अच्छी सटीकता।",good:"अच्छा प्रयास! और बेहतर होने के लिए अभ्यास जारी रखें।",practice:"अच्छी शुरुआत। तरीकों की समीक्षा करें और फिर अभ्यास करें।",keepGoing:"प्रयास जारी रखें। हर अभ्यास आपको बेहतर बनाता है।",accuracy:"सटीकता"},
+  te:{excellent:"అద్భుతం! చాలా మంచి ఖచ్చితత్వం.",good:"మంచి ప్రయత్నం! మరింత మెరుగుపడటానికి అభ్యాసం కొనసాగించండి.",practice:"మంచి ప్రారంభం. పద్ధతులను సమీక్షించి మళ్లీ అభ్యాసం చేయండి.",keepGoing:"కొనసాగించండి. ప్రతి అభ్యాసం మిమ్మల్ని మెరుగుపరుస్తుంది.",accuracy:"ఖచ్చితత్వం"},
+  kn:{excellent:"ಅದ್ಭುತ! ಅತ್ಯುತ್ತಮ ನಿಖರತೆ.",good:"ಉತ್ತಮ ಪ್ರಯತ್ನ! ಇನ್ನಷ್ಟು ಸುಧಾರಿಸಲು ಅಭ್ಯಾಸ ಮುಂದುವರಿಸಿ.",practice:"ಉತ್ತಮ ಆರಂಭ. ವಿಧಾನಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಅಭ್ಯಾಸ ಮಾಡಿ.",keepGoing:"ಮುಂದುವರಿಸಿ. ಪ್ರತಿ ಅಭ್ಯಾಸವೂ ನಿಮ್ಮನ್ನು ಉತ್ತಮಗೊಳಿಸುತ್ತದೆ.",accuracy:"ನಿಖರತೆ"},
+  ml:{excellent:"മികച്ചത്! വളരെ നല്ല കൃത്യത.",good:"നല്ല ശ്രമം! കൂടുതൽ മെച്ചപ്പെടാൻ പരിശീലനം തുടരുക.",practice:"നല്ല തുടക്കം. രീതികൾ പരിശോധിച്ച് വീണ്ടും പരിശീലിക്കുക.",keepGoing:"തുടരുക. ഓരോ പരിശീലനവും നിങ്ങളെ മെച്ചപ്പെടുത്തും.",accuracy:"കൃത്യത"}
+};
+
 function StudentDailyPractice({ competitionId }: { competitionId: string }) {
   const [practice, setPractice] = useState<DailyPracticeSession | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -1867,7 +1876,12 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
       </article>)}
       {saveStatus && <p className="form-hint" aria-live="polite">{saveStatus}</p>}
       {!result ? <button className="primary" type="button" disabled={busy} onClick={() => void submit()}>{remainingSeconds === 0 ? (busy ? "Auto-submitting…" : "Submit timed-out practice") : (busy ? "Saving…" : "Submit practice")}</button>
-        : <p className="form-success">Practice completed · Score: {result.score}/{result.total_marks}</p>}
+        : <section className="daily-practice-result" aria-live="polite">
+        <p className="form-success">Practice completed · Score: {result.score}/{result.total_marks}</p>
+        <div className="daily-result-score"><strong>{Math.round(result.score / Math.max(1,result.total_marks) * 100)}%</strong><span>{dailyResultLabels[language].accuracy}</span></div>
+        <div className="learning-progress-track" role="progressbar" aria-label={dailyResultLabels[language].accuracy} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(result.score / Math.max(1,result.total_marks) * 100)}><i style={{width:Math.max(0,Math.min(100,Math.round(result.score / Math.max(1,result.total_marks) * 100)))+"%"}}/></div>
+        <p>{result.score / Math.max(1,result.total_marks) >= 0.9 ? dailyResultLabels[language].excellent : result.score / Math.max(1,result.total_marks) >= 0.7 ? dailyResultLabels[language].good : result.score / Math.max(1,result.total_marks) >= 0.5 ? dailyResultLabels[language].practice : dailyResultLabels[language].keepGoing}</p>
+      </section>}
     </>}
     {error && <p role="alert" className="form-error">{error}</p>}
   </section>;
