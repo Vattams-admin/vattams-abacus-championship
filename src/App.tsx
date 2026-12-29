@@ -279,14 +279,11 @@ function App() {
   }
 
   useEffect(() => {
-    const handleSuperAdminStatus = (event: Event) => setAdminVisible((event as CustomEvent<boolean>).detail === true);
-    window.addEventListener("abacus:super-admin-status", handleSuperAdminStatus);
     const handleNavigate = (event: Event) => navigateTo((event as CustomEvent<PortalView>).detail);
     const handlePopState = () => setView(viewFromPath(window.location.pathname));
     window.addEventListener("abacus:navigate", handleNavigate);
     window.addEventListener("popstate", handlePopState);
     return () => {
-      window.removeEventListener("abacus:super-admin-status", handleSuperAdminStatus);
       window.removeEventListener("abacus:navigate", handleNavigate);
       window.removeEventListener("popstate", handlePopState);
     };
