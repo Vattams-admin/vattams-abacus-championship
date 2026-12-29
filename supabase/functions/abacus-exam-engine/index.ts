@@ -72,7 +72,9 @@ Deno.serve(async (req: Request) => {
     if (typeof body.attempt_id !== "string") return reply({ error: "Attempt ID is required" }, 400, origin);
     rpcName = "practice_submit"; rpcArgs = { p_user_id: userId, p_attempt_id: body.attempt_id };
   } else if (action === "start_paid_practice_session") {
-    rpcName = "practice_only_start_session"; rpcArgs = { p_user_id: userId };
+    const mode = body.mode === undefined ? "daily" : body.mode;
+    if (mode !== "daily" && mode !== "single") return reply({ error: "Invalid Paid Practice mode" }, 400, origin);
+    rpcName = "practice_only_start_session"; rpcArgs = { p_user_id: userId, p_mode: mode };
   } else if (action === "save_paid_practice_response") {
     if (typeof body.session_id !== "string" || typeof body.question_id !== "string" || typeof body.response !== "string") return reply({ error: "Invalid Paid Practice response" }, 400, origin);
     rpcName = "practice_only_save_response"; rpcArgs = { p_user_id: userId, p_session_id: body.session_id, p_question_id: body.question_id, p_response: body.response };
