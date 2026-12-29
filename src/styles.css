@@ -3009,3 +3009,58 @@ body{
   .admin-console-root .admin-metric{padding:10px!important}
   .admin-console-root .admin-metric strong{font-size:24px!important}
 }
+
+/* Admin mobile list rows: keep each record together and prevent names
+   from breaking into awkward character-by-character fragments. */
+@media(max-width:640px){
+  .admin-console-root .admin-audit-list article{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(112px,.9fr)!important;
+    align-items:center!important;
+    gap:10px!important;
+  }
+  .admin-console-root .admin-audit-list article>div{
+    min-width:0!important;
+  }
+  .admin-console-root .admin-audit-list article>div:last-child{
+    width:auto!important;
+    max-width:100%!important;
+    flex-shrink:1!important;
+    text-align:right!important;
+  }
+  .admin-console-root .admin-hall-list article{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(104px,.85fr)!important;
+    align-items:center!important;
+    gap:10px!important;
+  }
+  .admin-console-root .admin-hall-list article>div{
+    min-width:0!important;
+  }
+  .admin-console-root .admin-hall-list article>div:last-child{
+    width:auto!important;
+    text-align:right!important;
+  }
+  .admin-console-root .admin-exam-session-list article{
+    grid-template-columns:minmax(0,1fr) minmax(112px,.85fr)!important;
+    align-items:center!important;
+    gap:8px 10px!important;
+  }
+  .admin-console-root .admin-exam-session-list article>small{
+    grid-column:1/-1!important;
+  }
+  .admin-console-root .admin-audit-list strong,
+  .admin-console-root .admin-hall-list strong,
+  .admin-console-root .admin-exam-session-list strong{
+    overflow-wrap:normal!important;
+    word-break:normal!important;
+    hyphens:none!important;
+  }
+  .admin-console-root .admin-audit-list small,
+  .admin-console-root .admin-audit-list span,
+  .admin-console-root .admin-hall-list small,
+  .admin-console-root .admin-exam-session-list small{
+    overflow-wrap:break-word!important;
+    word-break:normal!important;
+  }
+}
