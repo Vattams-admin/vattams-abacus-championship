@@ -373,11 +373,6 @@ function App() {
           <div className="hero-art championship-photo-wrap">
             <img className="championship-photo" src="/1798527089270.png" alt="VATTAMS Abacus Championship children celebrating with abacus beads, trophies and their happy parents" loading="eager" fetchPriority="high" />
           </div>
-          <div className="soroban-legend">
-            <span><b>1</b><small>{t("homeUpper")}</small></span>
-            <span><b>4</b><small>{t("homeLower")}</small></span>
-          </div>
-          <div className="visual-caption">{t("homeCount")} <i>·</i> {t("homeCalculate")} <i>·</i> {t("homeExcel")}</div>
         </div>
       </section>}
 
