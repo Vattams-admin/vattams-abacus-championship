@@ -1728,27 +1728,46 @@ function AdminConsole() {
     finally { setBusy(false); }
   }
 
-  // Load the four dashboard queues on entry, then keep them synced with Supabase.
-  // Additional operational modules refresh after an admin opens them.
+  // Silently refresh every admin data panel without changing action buttons or form state.
   useEffect(() => {
     if (!authReady || !signedInEmail || !staffRole || !supabase) return;
+    let active = true;
     let refreshing = false;
+    const client = supabase;
+    const isCompetitionAdmin = ["super_admin","competition_admin"].includes(staffRole);
     const refreshDashboardData = async () => {
-      if (refreshing || document.visibilityState !== "visible") return;
+      if (!active || refreshing || document.visibilityState !== "visible") return;
       refreshing = true;
+      const invoke = async (action: string, payload: Record<string, unknown> = {}) => {
+        const { data, error: invokeError } = await client.functions.invoke("abacus-admin-workflow", { body: { action, ...payload } });
+        if (invokeError || data?.error) return null;
+        return data?.result ?? null;
+      };
       try {
         const tasks: Promise<void>[] = [
-          loadRegistrationLeads(),
-          loadPendingPayments(),
-          loadEligibilityCandidates(),
-          loadApprovedRegistrations()
+          (async () => { const result = await invoke("list_registration_support_leads"); if (result !== null) { setRegistrationLeads(Array.isArray(result) ? result : []); setRegistrationLeadsLoaded(true); } })(),
+          (async () => { const result = await invoke("list_pending_registration_payments"); if (result !== null) { setPendingPayments(Array.isArray(result) ? result : []); setPendingPaymentsLoaded(true); } })(),
+          (async () => { const result = await invoke("list_eligibility_candidates"); if (result !== null) { setEligibilityCandidates(Array.isArray(result) ? result : []); setEligibilityLoaded(true); } })(),
+          (async () => { const result = await invoke("list_approved_registrations"); if (result !== null) { const rows = Array.isArray(result?.registrations) ? result.registrations : []; setApprovedRegistrations(rows); setBatchListLoaded(true); setSelectedRegistrationId(current => current || rows[0]?.id || ""); } })()
         ];
-        if (hallTicketsLoaded) tasks.push(loadHallTicketCandidates());
-        if (attendanceLoaded) tasks.push(loadAttendanceRecords());
-        if (resultCandidatesLoaded && ["super_admin","competition_admin"].includes(staffRole)) tasks.push(loadResultCandidates());
-        if (examControlRoom && ["super_admin","competition_admin"].includes(staffRole)) tasks.push(loadExamControlRoom());
-        if (paymentReconciliation && ["super_admin","competition_admin"].includes(staffRole)) tasks.push(loadPaymentReconciliation());
-        if (auditEventsLoaded && staffRole === "super_admin") tasks.push(loadAuditEvents());
+        if (isCompetitionAdmin) {
+          tasks.push(
+            (async () => { const result = await invoke("list_hall_ticket_candidates"); if (result !== null) { setHallTicketCandidates(Array.isArray(result) ? result : []); setHallTicketsLoaded(true); } })(),
+            (async () => { const result = await invoke("list_attendance"); if (result !== null) { setAttendanceRecords(Array.isArray(result) ? result : []); setAttendanceLoaded(true); } })(),
+            (async () => { const result = await invoke("list_result_candidates", { competition_id: resultsCompetitionId }); if (result !== null) { setResultCandidates(Array.isArray(result) ? result : []); setResultCandidatesLoaded(true); } })(),
+            (async () => { const result = await invoke("get_exam_control_room"); if (result !== null) setExamControlRoom(result); })(),
+            (async () => { const result = await invoke("get_payment_reconciliation"); if (result !== null) setPaymentReconciliation(result); })()
+          );
+        } else if (staffRole === "support") {
+          tasks.push((async () => { const result = await invoke("list_attendance"); if (result !== null) { setAttendanceRecords(Array.isArray(result) ? result : []); setAttendanceLoaded(true); } })());
+        }
+        if (staffRole === "super_admin") {
+          tasks.push(
+            (async () => { const result = await invoke("list_audit_events", { limit: 50 }); if (result !== null) { setAuditEvents(Array.isArray(result) ? result : []); setAuditEventsLoaded(true); } })(),
+            (async () => { const result = await invoke("list_accounts"); if (result !== null) setUserAccounts(Array.isArray(result) ? result : []); })(),
+            (async () => { const result = await invoke("list_pending_accounts"); if (result !== null) setPendingAccounts(Array.isArray(result) ? result : []); })()
+          );
+        }
         await Promise.all(tasks);
       } finally { refreshing = false; }
     };
@@ -1756,11 +1775,8 @@ function AdminConsole() {
     const timer = window.setInterval(() => { void refreshDashboardData(); }, 30000);
     const onVisibility = () => { if (document.visibilityState === "visible") void refreshDashboardData(); };
     document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-  }, [authReady, signedInEmail, staffRole, registrationLeadsLoaded, pendingPaymentsLoaded, batchListLoaded, eligibilityLoaded, hallTicketsLoaded, attendanceLoaded, resultCandidatesLoaded, examControlRoom !== null, paymentReconciliation !== null, auditEventsLoaded]);
+    return () => { active = false; window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisibility); };
+  }, [authReady, signedInEmail, staffRole, resultsCompetitionId]);
 
   async function approveEligibilityCandidate(candidate: typeof eligibilityCandidates[number]) {
     if (!window.confirm(candidate.student_display_name + " — eligibility approve செய்யவா?")) return;
