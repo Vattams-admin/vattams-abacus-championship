@@ -2393,3 +2393,70 @@ body{
   .page-overview>.page-header .brand small{max-width:155px!important;font-size:7px!important}
   .page-overview>.page-header .login-shortcuts a{font-size:10px!important}
 }
+
+/* Mobile hero refinement: balanced copy, stronger photo presence and clear actions */
+@media(max-width:620px){
+  .page-overview>.hero.hero-premium{
+    padding:26px 14px 28px!important;
+    gap:18px!important;
+  }
+  .page-overview .hero-copy{width:100%!important;max-width:none!important}
+  .page-overview .hero-copy .hero-kicker{
+    max-width:100%;font-size:9px!important;letter-spacing:.12em!important;
+    padding:8px 11px!important;
+  }
+  .page-overview .hero-copy .eyebrow{
+    margin:17px 0 8px!important;font-size:10px!important;
+  }
+  .page-overview .hero-copy h1{
+    max-width:100%!important;font-size:clamp(39px,10.5vw,52px)!important;
+    line-height:1.02!important;letter-spacing:-.045em!important;
+    overflow-wrap:normal!important;
+  }
+  .page-overview .hero-copy .intro{
+    max-width:100%!important;margin:15px 0 19px!important;
+    font-size:14px!important;line-height:1.65!important;
+  }
+  .page-overview .hero-actions{
+    display:grid!important;grid-template-columns:1fr 1fr!important;
+    gap:9px!important;width:100%!important;
+  }
+  .page-overview .hero-actions button{
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    min-width:0!important;min-height:48px!important;padding:10px 9px!important;
+    font-size:12px!important;line-height:1.25!important;text-align:center!important;
+  }
+  .page-overview .hero-proof{
+    display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:0!important;margin-top:20px!important;padding-top:15px!important;
+  }
+  .page-overview .hero-proof span{
+    min-width:0!important;padding:0 8px!important;text-align:center!important;
+  }
+  .page-overview .hero-proof b{font-size:15px!important;white-space:nowrap!important}
+  .page-overview .hero-proof small{font-size:8px!important;line-height:1.35!important}
+  .page-overview .hero-visual.championship-visual{
+    width:100%!important;min-width:0!important;padding:8px!important;
+    border-radius:20px!important;
+  }
+  .page-overview .visual-topline{
+    align-items:center!important;padding:2px 3px 9px!important;
+    font-size:8px!important;letter-spacing:.1em!important;
+  }
+  .page-overview .hero-art.championship-photo-wrap{
+    width:100%!important;height:clamp(330px,100vw,440px)!important;
+    min-height:330px!important;max-height:440px!important;
+    border-radius:14px!important;overflow:hidden!important;
+  }
+  .page-overview .championship-photo{
+    width:100%!important;height:100%!important;object-fit:cover!important;
+    object-position:center 32%!important;
+  }
+}
+@media(max-width:370px){
+  .page-overview .hero-copy h1{font-size:39px!important}
+  .page-overview .hero-actions button{font-size:11px!important}
+  .page-overview .hero-proof span{padding:0 4px!important}
+  .page-overview .hero-proof b{font-size:13px!important}
+  .page-overview .hero-art.championship-photo-wrap{height:330px!important;min-height:330px!important}
+}
