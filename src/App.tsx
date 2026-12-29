@@ -1848,7 +1848,7 @@ function AdminConsole() {
             </article>)}</div> : <p className="form-note">No activity events are available yet.</p> : <p className="form-note">Load the log to view recent staff actions. Access is restricted to Super Admin.</p>}
           </section>}
           <section className="admin-payment-reconciliation">
-            <div className="admin-queue-chart-heading"><strong>Payment reconciliation</strong><small>₹399 pre-booking + ₹799 balance = ₹1,198 total</small></div>
+            <div className="admin-queue-chart-heading"><strong>Payment reconciliation</strong><small>₹400 pre-booking + ₹798 balance = ₹1,198 total</small></div>
             <button type="button" className="secondary" onClick={loadPaymentReconciliation} disabled={busy}>{busy ? "Checking…" : paymentReconciliation ? "Refresh reconciliation" : "Run reconciliation"}</button>
             {paymentReconciliation ? <>
               <div className="admin-payment-grid">
