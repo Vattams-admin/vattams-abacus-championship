@@ -1728,20 +1728,21 @@ function AdminConsole() {
     finally { setBusy(false); }
   }
 
-  // Keep every admin module that has already been opened in sync with Supabase.
-  // Refresh only while the admin page is visible; never load untouched modules in the background.
+  // Load the four dashboard queues on entry, then keep them synced with Supabase.
+  // Additional operational modules refresh after an admin opens them.
   useEffect(() => {
     if (!authReady || !signedInEmail || !staffRole || !supabase) return;
     let refreshing = false;
-    const refreshLoadedModules = async () => {
+    const refreshDashboardData = async () => {
       if (refreshing || document.visibilityState !== "visible") return;
       refreshing = true;
       try {
-        const tasks: Promise<void>[] = [];
-        if (registrationLeadsLoaded) tasks.push(loadRegistrationLeads());
-        if (pendingPaymentsLoaded) tasks.push(loadPendingPayments());
-        if (batchListLoaded) tasks.push(loadApprovedRegistrations());
-        if (eligibilityLoaded) tasks.push(loadEligibilityCandidates());
+        const tasks: Promise<void>[] = [
+          loadRegistrationLeads(),
+          loadPendingPayments(),
+          loadEligibilityCandidates(),
+          loadApprovedRegistrations()
+        ];
         if (hallTicketsLoaded) tasks.push(loadHallTicketCandidates());
         if (attendanceLoaded) tasks.push(loadAttendanceRecords());
         if (resultCandidatesLoaded && ["super_admin","competition_admin"].includes(staffRole)) tasks.push(loadResultCandidates());
@@ -1751,8 +1752,9 @@ function AdminConsole() {
         await Promise.all(tasks);
       } finally { refreshing = false; }
     };
-    const timer = window.setInterval(() => { void refreshLoadedModules(); }, 30000);
-    const onVisibility = () => { if (document.visibilityState === "visible") void refreshLoadedModules(); };
+    void refreshDashboardData();
+    const timer = window.setInterval(() => { void refreshDashboardData(); }, 30000);
+    const onVisibility = () => { if (document.visibilityState === "visible") void refreshDashboardData(); };
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       window.clearInterval(timer);
