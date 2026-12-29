@@ -472,6 +472,26 @@ function VerifyCertificatePage() {
 function Overview({ onRegister }: { onRegister: () => void }) {
   const { t } = useLanguage();
   return <>
+    <section className="home-showcase" aria-label="VATTAMS championship moments">
+      <div className="home-showcase-heading">
+        <div><p className="eyebrow">LEARN · COMPETE · CELEBRATE</p><h2>Big dreams begin with little beads.</h2></div>
+        <p>Every bead moved is a new skill. Every challenge is a chance to shine.</p>
+      </div>
+      <div className="home-photo-grid">
+        <article className="home-photo-card home-photo-learning">
+          <img src="https://images.pexels.com/photos/31864404/pexels-photo-31864404/free-photo-of-child-learning-with-abacus-in-classroom.jpeg?auto=compress&dpr=1&h=900&w=1260" alt="Young child learning with a colourful abacus in a bright classroom" loading="lazy" />
+          <div><span>01 · DISCOVER</span><h3>Little hands. Brilliant minds.</h3></div>
+        </article>
+        <article className="home-photo-card home-photo-winners">
+          <img src="https://images.pexels.com/photos/6125928/pexels-photo-6125928.jpeg?auto=compress&dpr=1&h=900&w=1260" alt="Children lifting a golden trophy together after an achievement" loading="lazy" />
+          <div><span>02 · ACHIEVE</span><h3>Celebrate every victory.</h3></div>
+        </article>
+        <article className="home-photo-card home-photo-vattams">
+          <img src="/1798527089270.png" alt="VATTAMS Abacus Championship children celebrating with their families" loading="lazy" />
+          <div><span>03 · BELONG</span><h3>A proud moment for every family.</h3></div>
+        </article>
+      </div>
+    </section>
     <div className="section-heading"><div><p className="eyebrow">{t("homeJourney")}</p><h2>{t("homeTitle")}</h2></div><span className="status-tag">{t("homeStatus")}</span></div>
     <div className="cards">
       <article className="info-card"><span className="card-number">01</span><h3>{t("homeRegister")}</h3><p>{t("homeRegisterText")}</p></article>
@@ -498,7 +518,7 @@ function Overview({ onRegister }: { onRegister: () => void }) {
         </article>
         <article>
           <h3>Guardian-led registration and payments</h3>
-          <p>Guardian consent and payment are handled through the guardian account. The listed competition fee is ₹1,198, comprising ₹399 pre-booking and ₹799 balance. The balance payment becomes available only after the required verification and eligibility approval.</p>
+          <p>Guardian consent and payment are handled through the guardian account. The total competition fee is ₹1,198. Guardian consent, payment verification and eligibility checks are completed through the official portal.</p>
         </article>
       </div>
       <div className="seo-faq">
