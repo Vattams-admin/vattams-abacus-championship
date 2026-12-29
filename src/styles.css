@@ -550,3 +550,63 @@ img, video, canvas, svg { max-width: 100%; }
   min-height:16px;color:#c5a96d;font-size:10px;font-weight:650;line-height:1.5;
 }
 .registration-page .registration-phone-feedback.is-valid{color:#80d6a8}
+
+
+/* Independent route shells: each portal has its own identity and navigation */
+.page-shell{max-width:1240px;min-height:100vh;display:flex;flex-direction:column}
+.page-header{min-height:92px;display:grid;grid-template-columns:auto minmax(190px,1fr) auto;align-items:center;gap:24px;border-bottom:1px solid #ffffff1c;position:relative}
+.page-header-context{display:grid;gap:5px;padding-left:24px;border-left:1px solid #d7b66c44;min-width:0}
+.page-header-kicker{color:#d7b66c;font-size:8px;font-weight:800;letter-spacing:.2em}
+.page-header-context>strong{color:#e9eef7;font:700 13px Manrope,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.page-navigation{display:flex;align-items:center;gap:8px;min-height:58px;padding:9px 0;border-bottom:1px solid #ffffff17}
+.page-navigation a{display:inline-flex;align-items:center;padding:10px 14px;border:1px solid transparent;border-radius:8px;color:#9eacc0;text-decoration:none;font-size:12px;font-weight:650;white-space:nowrap}
+.page-navigation a.active{color:#f1d48e;background:#d7b66c16;border-color:#d7b66c42}
+.page-navigation a:focus-visible,.page-navigation button:focus-visible{outline:2px solid #f0d28a;outline-offset:3px}
+.page-navigation>span{color:#d7b66c;font-size:9px;font-weight:800;letter-spacing:.16em;margin-right:8px}
+.page-navigation button{margin-left:auto;border:1px solid #ffffff2b;border-radius:8px;background:#ffffff08;color:#e8edf7;padding:9px 13px;font-size:11px;font-weight:700}
+.page-shell>.content{flex:1;padding-top:28px}
+.page-footer{margin-top:auto;min-height:65px;align-items:center}
+.page-overview .page-header{border-bottom-color:#d7b66c35}
+.page-overview .page-navigation{border-bottom:1px solid #d7b66c35}
+.page-register .page-header{background:linear-gradient(90deg,#d7b66c08,transparent)}
+.page-register .page-navigation{border-bottom-color:#d7b66c42}
+.page-schedule .page-header-context{border-left-color:#7aa9d955}
+.page-schedule .page-header-kicker{color:#9dc7ef}
+.page-help .page-header-context{border-left-color:#7ed8b155}
+.page-help .page-header-kicker{color:#8edeb8}
+.page-account{background:radial-gradient(ellipse at 50% 0%,#243d5d 0,transparent 44%)}
+.page-account .page-header{border-bottom:1px solid #7da9df3b}
+.page-account .page-header-kicker{color:#9dc7ef}
+.participant-navigation{background:#14243a55}
+.page-guardian{background:radial-gradient(ellipse at 50% 0%,#3b3155 0,transparent 46%)}
+.page-guardian .page-header{border-bottom:1px solid #b79be955}
+.page-guardian .page-header-kicker{color:#c8a9f2}
+.guardian-navigation{background:#281d3b55}
+.page-admin{background:radial-gradient(ellipse at 50% 0%,#3d3421 0,transparent 48%)}
+.page-admin .page-header{border-bottom:1px solid #d7b66c55}
+.page-admin .page-header-kicker{color:#f1d48e}
+.admin-navigation{justify-content:space-between;background:#2b241655;border-bottom-color:#d7b66c33}
+.admin-navigation>span+span{color:#b6a57e;font-size:10px;letter-spacing:0}
+.page-exam{max-width:1040px;background:radial-gradient(ellipse at 50% 0%,#1d3c43 0,transparent 45%)}
+.page-exam .page-header{border-bottom:1px solid #70c9b755}
+.page-exam .page-header-kicker{color:#8de0c8}
+.exam-navigation{justify-content:space-between;border-bottom-color:#70c9b733}
+.exam-navigation>span{color:#8de0c8}
+.page-account .page-footer,.page-guardian .page-footer,.page-admin .page-footer,.page-exam .page-footer{border-top-color:#ffffff22}
+@media(max-width:760px){
+ .page-header{grid-template-columns:minmax(0,1fr) auto;gap:10px;min-height:76px;padding:9px 0}
+ .page-header-context{grid-column:1/-1;grid-row:2;padding:8px 0 10px;border-left:0;border-top:1px solid #ffffff16}
+ .page-header-context>strong{font-size:12px}
+ .page-header .brand{grid-column:1;grid-row:1}
+ .page-header .topbar-tools{grid-column:2;grid-row:1}
+ .page-navigation{min-height:52px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+ .page-navigation a{padding:9px 11px;font-size:11px}
+ .page-shell>.content{padding-top:20px}
+}
+@media(max-width:430px){
+ .page-header-context>strong{white-space:normal}
+ .page-header .brand strong{font-size:13px}
+ .page-header .brand small{max-width:175px;line-height:1.3}
+ .page-header .topbar-tools{gap:5px}
+ .page-header .online-pill{display:none}
+}
