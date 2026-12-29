@@ -498,8 +498,8 @@ function RegisterInfo() {
         <label htmlFor="guardian-student-name">{t("participantNameLabel")}</label>
         <input id="guardian-student-name" required minLength={2} maxLength={120} value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder={t("entryName")} />
         <label htmlFor="guardian-student-dob">Child / Participant Date of Birth · குழந்தையின் பிறந்த தேதி</label>
-        <input id="guardian-student-dob" type="date" required max={todayIndia} value={dob} onChange={e => setDob(e.target.value)} />
-        <small className="registration-field-help">Use the participant’s actual date of birth. Future dates are not accepted.</small>
+        <input id="guardian-student-dob" type="date" required max={todayIndia} aria-describedby="guardian-child-dob-help" autoComplete="bday" value={dob} onChange={e => setDob(e.target.value)} />
+        <small id="guardian-child-dob-help" className="registration-field-help">Enter the child’s actual date of birth (day, month and year). Future dates are not accepted.</small>
         <div className="consent-summary"><strong>{t("consentSummary")}</strong><p>{t("consentSummaryText")}</p></div>
         <label className="consent-check"><input type="checkbox" checked={consentAccepted} onChange={e => setConsentAccepted(e.target.checked)} required /> {t("guardianDeclaration")}</label>
         <button className="primary" type="submit" disabled={busy || !consentAccepted}>{busy ? t("confirmingConsent") : "Confirm Guardian consent"}</button>
