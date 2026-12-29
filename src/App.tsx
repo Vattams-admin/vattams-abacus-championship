@@ -1827,7 +1827,7 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
         dailyProgressLabels[language].remaining + ": " + (10 - answeredCount),
         dailyProgressLabels[language].reviewCount + ": " + markedCount,
         practice.questions.some(q => !answers[q.question_id]) ? dailyProgressLabels[language].confirmPartial : dailyProgressLabels[language].confirmSubmit
-      ].join("\\n");
+      ].join("\n");
       if (!window.confirm(summary)) return;
     }
     if (!navigator.onLine) { setError("Connection unavailable. Your answers are still on this screen. Reconnect and submit again."); return; }
