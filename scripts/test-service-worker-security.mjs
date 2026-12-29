@@ -9,7 +9,7 @@ assert.match(sw, /target\.origin !== self\.location\.origin/, "external notifica
 assert.match(sw, /return self\.location\.origin \+ "\/"/, "invalid or external destinations must fall back to the app root");
 assert.match(sw, /payload\.title\.slice\(0, 100\)/, "notification titles must be length-limited");
 assert.match(sw, /payload\.body\.slice\(0, 300\)/, "notification bodies must be length-limited");
-assert.match(sw, /requestedTag\.slice\(0, 80\)/, "notification tags must be length-limited");
+assert.match(sw, /payload\\.tag\\.slice\\(0, 80\\)/, "notification tags must be length-limited");
 assert.match(sw, /\^\[a-zA-Z0-9\._:-\]\+\$/, "notification tags must reject unexpected characters");
 assert.match(sw, /data: \{ url \}/, "only the sanitized destination may be stored in notification data");
 assert.match(sw, /safeNotificationTarget\(event\.notification\.data\?\.url\)/, "notification clicks must revalidate the destination");
