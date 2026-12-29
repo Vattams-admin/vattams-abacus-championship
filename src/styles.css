@@ -2334,3 +2334,62 @@ body{
   text-rendering:auto!important;
   filter:none;
 }
+
+/* Mobile header polish: stable logo, language control and accessible login tabs */
+@media(max-width:620px){
+  .page-overview>.page-header{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) auto!important;
+    align-items:center!important;
+    gap:10px!important;
+    min-height:0!important;
+    padding:12px 14px 10px!important;
+  }
+  .page-overview>.page-header .brand{
+    display:flex!important;align-items:center!important;gap:10px!important;
+    min-width:0!important;max-width:100%!important;text-decoration:none!important;
+  }
+  .page-overview>.page-header .brand-mark{
+    flex:0 0 42px!important;width:42px!important;height:42px!important;
+    display:grid!important;place-items:center!important;font-size:23px!important;
+  }
+  .page-overview>.page-header .brand strong{
+    display:block!important;font-size:19px!important;line-height:1.1!important;
+    letter-spacing:.08em!important;white-space:nowrap!important;
+  }
+  .page-overview>.page-header .brand small{
+    display:block!important;max-width:190px!important;margin-top:3px!important;
+    font-size:8px!important;line-height:1.25!important;letter-spacing:.08em!important;
+    white-space:normal!important;
+  }
+  .page-overview>.page-header .language-picker{
+    display:flex!important;flex-direction:column!important;align-items:flex-end!important;
+    gap:3px!important;max-width:104px!important;margin:0!important;
+  }
+  .page-overview>.page-header .language-picker select{
+    width:100%!important;min-height:36px!important;padding:6px 8px!important;
+    font-size:12px!important;
+  }
+  .page-overview>.page-header .login-shortcuts{
+    grid-column:1/-1!important;grid-row:2!important;
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px!important;width:100%!important;margin-top:3px!important;
+    padding-top:10px!important;border-top:1px solid #ffffff24!important;
+  }
+  .page-overview>.page-header .login-shortcuts a{
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    min-width:0!important;min-height:40px!important;padding:8px 6px!important;
+    border:1px solid #e9c56c55!important;border-radius:10px!important;
+    background:#ffffff0c!important;color:#f4dfad!important;
+    font-size:11px!important;font-weight:750!important;line-height:1.25!important;
+    text-align:center!important;white-space:normal!important;
+  }
+  .page-overview>.page-header .login-shortcuts a:active{background:#efc96f!important;color:#142746!important}
+}
+@media(max-width:370px){
+  .page-overview>.page-header{padding-left:10px!important;padding-right:10px!important}
+  .page-overview>.page-header .brand-mark{flex-basis:38px!important;width:38px!important;height:38px!important}
+  .page-overview>.page-header .brand strong{font-size:17px!important}
+  .page-overview>.page-header .brand small{max-width:155px!important;font-size:7px!important}
+  .page-overview>.page-header .login-shortcuts a{font-size:10px!important}
+}
