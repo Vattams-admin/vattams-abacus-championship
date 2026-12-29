@@ -145,7 +145,6 @@ type RouteChromeProps = {
   t: (key: string) => string;
   language: Language;
   changeLanguage?: (next: Language) => void;
-  adminVisible?: boolean;
 };
 
 function HeaderBrand({ t }: { t: (key: string) => string }) {
@@ -163,7 +162,7 @@ const portalLoginLabels: Record<Language, Record<string, string>> = {
   ml: { portalParticipantLogin: "പങ്കാളി ലോഗിൻ", portalGuardianLogin: "രക്ഷിതാവ് ലോഗിൻ", portalAdminLogin: "അഡ്മിൻ ലോഗിൻ" }
 };
 
-function HeaderTools({ view, t, language, changeLanguage, adminVisible = false }: RouteChromeProps & { changeLanguage: (next: Language) => void }) {
+function HeaderTools({ view, t, language, changeLanguage }: RouteChromeProps & { changeLanguage: (next: Language) => void }) {
   return <div className="topbar-tools">
     <label className="language-picker"><span>{t("languageLabel")}</span><select aria-label="Select language" value={language} onChange={event => changeLanguage(event.target.value as Language)}>
       <option value="en">English</option><option value="ta">தமிழ்</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option>
@@ -269,7 +268,6 @@ function RouteFooter({ view, t }: { view: PortalView; t: (key: string) => string
 
 function App() {
   const [view, setView] = useState<PortalView>(() => viewFromPath(window.location.pathname));
-  const [adminVisible, setAdminVisible] = useState(false);
   const [language, setLanguage] = useState<Language>(() => { const saved = window.localStorage.getItem("vattams-abacus-language"); return saved === "ta" || saved === "hi" || saved === "te" || saved === "kn" || saved === "ml" ? saved : "en"; });
   const t = (key: string) => portalLoginLabels[language]?.[key] ?? adminTranslations[language]?.[key] ?? extraTranslations[language]?.[key] ?? registrationTranslations[language]?.[key] ?? translations[language][key] ?? translations.en[key] ?? key;
   function changeLanguage(next: Language) { setLanguage(next); window.localStorage.setItem("vattams-abacus-language", next); }
@@ -352,7 +350,7 @@ function App() {
   return (
     <LanguageContext.Provider value={{ t, language }}>
     <main className={`shell page-shell page-${view}`}>
-      <RouteHeader view={view} t={t} language={language} changeLanguage={changeLanguage} adminVisible={adminVisible} />
+      <RouteHeader view={view} t={t} language={language} changeLanguage={changeLanguage} />
 
       {view === "overview" && <section className="hero hero-premium">
         <div className="hero-copy">
@@ -1479,6 +1477,17 @@ function AdminConsole() {
       </> : <>
       <p>{t("signedInAs")} <strong>{signedInEmail}</strong> · <strong>{staffRole.replaceAll("_", " ")}</strong></p>
       <button className="secondary" type="button" onClick={staffSignOut}>{t("signOut")}</button>
+
+      {(staffRole === "super_admin" || staffRole === "competition_admin") && <section className="admin-command-center">
+        <div className="admin-command-heading"><div><p className="eyebrow">VATTAMS · CONTROL CENTER</p><h3>{staffRole === "super_admin" ? "Super Admin overview" : "Competition operations"}</h3><p className="form-note">Live workspace snapshot · Data refreshes when you load each module.</p></div><span className="admin-role-pill">{staffRole.replaceAll("_", " ")}</span></div>
+        <div className="admin-metric-grid">
+          <article className="admin-metric"><span>Registration enquiries</span><strong>{registrationLeadsLoaded ? registrationLeads.length : "—"}</strong><small>{registrationLeadsLoaded ? "Loaded records" : "Not loaded yet"}</small></article>
+          <article className="admin-metric"><span>Payment reviews</span><strong>{pendingPaymentsLoaded ? pendingPayments.length : "—"}</strong><small>{pendingPaymentsLoaded ? "Awaiting review" : "Not loaded yet"}</small></article>
+          <article className="admin-metric"><span>Eligibility queue</span><strong>{eligibilityLoaded ? eligibilityCandidates.length : "—"}</strong><small>{eligibilityLoaded ? "Paid candidates" : "Not loaded yet"}</small></article>
+          <article className="admin-metric"><span>Approved participants</span><strong>{batchListLoaded ? approvedRegistrations.length : "—"}</strong><small>{batchListLoaded ? "Batch allocation list" : "Not loaded yet"}</small></article>
+        </div>
+        <div className="admin-quick-actions"><strong>Quick actions</strong><div className="hero-actions"><button className="secondary" type="button" disabled={busy} onClick={() => void loadRegistrationLeads()}>Enquiries</button><button className="secondary" type="button" disabled={busy} onClick={() => void loadPendingPayments()}>Payments</button><button className="secondary" type="button" disabled={busy} onClick={() => void loadEligibilityCandidates()}>Eligibility</button><button className="secondary" type="button" disabled={busy} onClick={() => void loadApprovedRegistrations()}>Batch list</button></div></div>
+      </section>}
 
       {staffRole === "account_creator" && <form className="auth-form" onSubmit={submitPendingAccount}>
         <h3>{t("accountCreator")}</h3>
