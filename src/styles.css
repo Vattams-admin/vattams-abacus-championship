@@ -1185,3 +1185,68 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   .admin-console-root .admin-command-center{padding:14px;border-radius:16px}
   .admin-console-root .admin-quick-actions .hero-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* Super Admin · elevated governance and platform controls */
+.super-admin-suite{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;margin:22px 0 28px;align-items:start;
+}
+.super-admin-suite>.auth-form,
+.super-admin-suite>form.auth-form{
+  min-width:0;margin:0;padding:clamp(16px,2.2vw,23px);
+  border:1px solid rgba(215,182,108,.22);border-radius:18px;
+  background:radial-gradient(ellipse at 100% 0%,rgba(215,182,108,.08),transparent 48%),linear-gradient(150deg,rgba(21,38,59,.96),rgba(9,19,33,.98));
+  box-shadow:0 14px 36px rgba(0,0,0,.17),inset 0 1px rgba(255,255,255,.035);
+}
+.super-admin-suite>.auth-form>h3,
+.super-admin-suite>form.auth-form>h3{
+  margin:0 0 10px;color:#f2d58f;font:750 17px/1.35 Manrope,sans-serif;
+  letter-spacing:-.02em;
+}
+.super-admin-suite .form-note,
+.super-admin-suite>.auth-form>p{color:#aebdd0;line-height:1.65}
+.super-admin-suite .info-card{
+  padding:15px;margin:12px 0;border:1px solid rgba(184,199,220,.15);
+  border-radius:13px;background:rgba(255,255,255,.035);
+}
+.super-admin-suite input:not([type=checkbox]),
+.super-admin-suite select,
+.super-admin-suite textarea{
+  min-height:44px;border:1px solid rgba(184,199,220,.2);
+  border-radius:10px;background:#081321;color:#f5f7fb;
+}
+.super-admin-suite input:focus,
+.super-admin-suite select:focus,
+.super-admin-suite textarea:focus{
+  outline:0;border-color:#d7b66c;box-shadow:0 0 0 3px rgba(215,182,108,.13);
+}
+.super-admin-suite .notice{
+  grid-column:1/-1;border:1px solid rgba(215,182,108,.35);
+  border-radius:16px;background:linear-gradient(130deg,rgba(117,83,28,.18),rgba(14,27,44,.92));
+}
+.super-admin-suite>hr{grid-column:1/-1;width:100%;border:0;border-top:1px solid rgba(184,199,220,.14)}
+.admin-command-center .admin-audit-panel,
+.admin-command-center .admin-payment-reconciliation,
+.admin-command-center .admin-hall-ticket-panel,
+.admin-command-center .admin-exam-control-panel,
+.admin-command-center .admin-results-panel{
+  border:1px solid rgba(184,199,220,.15);border-radius:16px;
+  background:linear-gradient(145deg,rgba(21,38,59,.72),rgba(8,18,32,.82));
+  padding:clamp(14px,2vw,20px);margin-top:16px;
+}
+.admin-command-center .admin-payment-grid{gap:10px}
+.admin-command-center .admin-payment-grid article{
+  border:1px solid rgba(215,182,108,.16);border-radius:12px;
+  background:rgba(255,255,255,.035);padding:13px;
+}
+@media(max-width:760px){
+  .super-admin-suite{grid-template-columns:minmax(0,1fr);gap:12px;margin:16px 0 22px}
+  .super-admin-suite>.notice{grid-column:auto}
+  .super-admin-suite>.auth-form,.super-admin-suite>form.auth-form{padding:15px;border-radius:15px}
+  .admin-command-center .admin-audit-panel,
+  .admin-command-center .admin-payment-reconciliation,
+  .admin-command-center .admin-hall-ticket-panel,
+  .admin-command-center .admin-exam-control-panel,
+  .admin-command-center .admin-results-panel{padding:13px}
+}
