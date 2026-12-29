@@ -57,8 +57,8 @@ Deno.serve(async req => {
     const [eventsQ, expensesQ, paymentsQ, registrationsQ, leadsQ, questionsQ] = await Promise.all([
       admin.schema("abacus").from("analytics_events").select("visitor_key,session_key,page_path,created_at").gte("created_at", since).order("created_at", { ascending: false }).limit(20000),
       admin.schema("abacus").from("business_expenses").select("id,category,description,amount_inr,expense_date,created_at").order("expense_date", { ascending: false }).limit(500),
-      admin.schema("abacus").from("registration_payments").select("amount_inr,status,created_at,verified_at").limit(5000),
-      admin.schema("abacus").from("registrations").select("id,eligibility_status,registration_status,created_at").limit(5000),
+      admin.schema("abacus").from("registration_payments").select("id,registration_id,payment_stage,amount_inr,status,provider_reference,created_at,verified_at").limit(5000),
+      admin.schema("abacus").from("registrations").select("id,public_registration_id,student_display_name,eligibility_status,registration_status,created_at").limit(5000),
       admin.schema("abacus").from("registration_support_leads").select("id,status,created_at").limit(5000),
       admin.schema("abacus").from("question_bank").select("id,question_code,sequence_no,question_payload,marks,review_status,age_group_id,content_version").order("sequence_no").limit(500)
     ]);
@@ -69,7 +69,32 @@ Deno.serve(async req => {
     const expenseTotal = expenses.reduce((n, x) => n + Number(x.amount_inr || 0), 0);
     const pages = new Map<string, number>();
     for (const e of events) pages.set(e.page_path, (pages.get(e.page_path) ?? 0) + 1);
-    return reply({ ok: true, period_days: 30, visitors: new Set(events.map(x => x.visitor_key)).size, sessions: new Set(events.map(x => x.session_key)).size, page_views: events.length, pages: [...pages.entries()].map(([page_path, views]) => ({ page_path, views })).sort((a,b) => b.views-a.views).slice(0,12), verified_income_inr: verifiedIncome, refunded_inr: refunds, expenses_inr: expenseTotal, net_profit_loss_inr: verifiedIncome - refunds - expenseTotal, verified_payments: payments.filter(x => x.status === "verified").length, pending_payments: payments.filter(x => x.status === "pending").length, registrations: registrations.length, eligible: registrations.filter(x => x.eligibility_status === "approved").length, leads: leads.length, converted_leads: leads.filter(x => x.status === "converted").length, recent_expenses: expenses.slice(0,30), approved_questions: questions }, 200, origin);
+    const registrationMap = new Map(registrations.map((r: any) => [r.id, r]));
+    const incomeGroups = new Map<string, any[]>();
+    for (const payment of payments) {
+      const key = payment.payment_stage === "prebooking" ? "Pre-booking" : payment.payment_stage === "balance" ? "Balance payment" : "Other income";
+      const registration = registrationMap.get(payment.registration_id) as any;
+      const rows = incomeGroups.get(key) ?? [];
+      rows.push({ id: payment.id, date: payment.verified_at ?? payment.created_at, registration: registration?.public_registration_id ?? "Registration", participant: registration?.student_display_name ?? "Participant", description: key, amount_inr: Number(payment.amount_inr) || 0, status: payment.status, reference: payment.provider_reference ?? null });
+      incomeGroups.set(key, rows);
+    }
+    const income_accounts = [...incomeGroups.entries()].map(([label, transactions]) => ({
+      key: label.toLowerCase().replace(/[^a-z0-9]+/g, "-"), label,
+      verified_total_inr: transactions.filter((x: any) => x.status === "verified").reduce((n: number, x: any) => n + x.amount_inr, 0),
+      transaction_count: transactions.length, transactions: transactions.sort((a: any,b: any) => String(b.date).localeCompare(String(a.date)))
+    }));
+    const expenseGroups = new Map<string, any[]>();
+    for (const expense of expenses) {
+      const rows = expenseGroups.get(expense.category) ?? [];
+      rows.push({ id: expense.id, date: expense.expense_date, description: expense.description, amount_inr: Number(expense.amount_inr) || 0, status: "recorded" });
+      expenseGroups.set(expense.category, rows);
+    }
+    const expense_accounts = [...expenseGroups.entries()].map(([label, transactions]) => ({
+      key: label.toLowerCase().replace(/[^a-z0-9]+/g, "-"), label,
+      total_inr: transactions.reduce((n: number, x: any) => n + x.amount_inr, 0),
+      transaction_count: transactions.length, transactions
+    }));
+    return reply({ ok: true, period_days: 30, visitors: new Set(events.map(x => x.visitor_key)).size, sessions: new Set(events.map(x => x.session_key)).size, page_views: events.length, pages: [...pages.entries()].map(([page_path, views]) => ({ page_path, views })).sort((a,b) => b.views-a.views).slice(0,12), verified_income_inr: verifiedIncome, refunded_inr: refunds, expenses_inr: expenseTotal, net_profit_loss_inr: verifiedIncome - refunds - expenseTotal, verified_payments: payments.filter(x => x.status === "verified").length, pending_payments: payments.filter(x => x.status === "pending").length, registrations: registrations.length, eligible: registrations.filter(x => x.eligibility_status === "approved").length, leads: leads.length, converted_leads: leads.filter(x => x.status === "converted").length, recent_expenses: expenses.slice(0,30), income_accounts, expense_accounts, approved_questions: questions }, 200, origin);
   }
   return reply({ error: "Unsupported action" }, 400, origin);
 });
