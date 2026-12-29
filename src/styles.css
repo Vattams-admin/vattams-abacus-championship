@@ -1250,3 +1250,141 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   .admin-command-center .admin-exam-control-panel,
   .admin-command-center .admin-results-panel{padding:13px}
 }
+
+/* VATTAMS Global Championship — International Blue + Futuristic Gold visual refresh.
+   Presentation-only overrides. No application, registration, payment or auth selectors are changed. */
+:root{
+  color-scheme:dark;
+  --vattams-navy:#07152f;--vattams-blue:#0b3f91;--vattams-electric:#1769e8;
+  --vattams-gold:#ffbf3f;--vattams-orange:#ff8a1f;--vattams-ink:#f7f9ff;
+  --vattams-muted:#b8c7df;--vattams-line:rgba(167,197,245,.22);
+}
+html{scroll-behavior:smooth}
+body{
+  color:var(--vattams-ink);
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(20,102,229,.28),transparent 34%),
+    radial-gradient(ellipse at 92% 18%,rgba(255,174,48,.12),transparent 26%),
+    linear-gradient(145deg,#06132b 0%,#081b3b 48%,#050d1e 100%);
+}
+button,a{transition:transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease}
+button:hover:not(:disabled),a:hover{transform:translateY(-1px)}
+.shell{max-width:1280px;padding-inline:clamp(16px,3vw,42px)}
+.topbar{
+  position:sticky;top:0;z-index:1000;height:78px;padding-inline:clamp(14px,2vw,24px);
+  background:rgba(5,17,39,.88);backdrop-filter:blur(18px);
+  border:1px solid rgba(145,184,255,.18);border-top:0;border-radius:0 0 18px 18px;
+  box-shadow:0 12px 38px rgba(0,0,0,.22)
+}
+.brand-mark{border:1px solid #ffbf3f;border-radius:13px;color:#ffbf3f;background:linear-gradient(145deg,#164b9b,#07152f);box-shadow:0 0 24px #1769e833}
+.brand strong{letter-spacing:.04em}.brand small{letter-spacing:.08em;color:#c3d2e9}
+.online-pill,.status-tag{border-color:#ffbf3f66;background:#ffbf3f12;color:#ffda86}
+.hero-premium{
+  position:relative;isolation:isolate;min-height:620px;gap:clamp(26px,4vw,64px);
+  padding-block:clamp(44px,7vw,92px);
+}
+.hero-premium:before{
+  content:"";position:absolute;z-index:-1;inset:3% -4% 0;
+  background:radial-gradient(ellipse at 76% 45%,rgba(22,105,232,.22),transparent 48%);
+  pointer-events:none
+}
+.hero-kicker{border-color:#ffbf3f80;background:linear-gradient(100deg,#ffbf3f20,#1769e81c);color:#ffdb91}
+.hero-premium .eyebrow{color:#ffbf3f}
+.hero-premium h1{
+  color:#fff;font-size:clamp(43px,6.2vw,82px);line-height:.99;
+  letter-spacing:-.065em;text-wrap:balance;text-shadow:0 8px 38px #0008
+}
+.hero-premium h1 em{color:#ffc54f;text-shadow:0 0 32px #ffb52d30}
+.hero-premium .intro{color:#c4d2e8;font-size:clamp(15px,1.3vw,18px);line-height:1.8}
+.hero-actions{gap:13px;flex-wrap:wrap}
+.primary{
+  border:1px solid #ffd36b;color:#101b31;
+  background:linear-gradient(110deg,#ffcf5c 0%,#ff9d25 100%);
+  border-radius:999px;padding:15px 24px;font-weight:850;
+  box-shadow:0 9px 28px #ff9e2533,inset 0 1px #fff8
+}
+.primary:hover:not(:disabled){box-shadow:0 13px 34px #ff9e2555;transform:translateY(-2px)}
+.secondary{
+  border:1px solid #8db8ff80;color:#f2f6ff;background:linear-gradient(120deg,#12458e99,#0a1b39);
+  border-radius:999px;padding:14px 22px
+}
+.hero-proof{border-color:#8bb7ff30;gap:clamp(12px,2vw,28px)}
+.hero-proof b{color:#ffd16a;font-size:13px}.hero-proof small{color:#aebfda}
+.hero-visual{
+  border:1px solid #ffbf3f75;border-radius:28px;
+  background:radial-gradient(ellipse at 50% 35%,#174b91 0%,#0b2148 48%,#06132b 100%);
+  box-shadow:0 30px 90px #0009,0 0 55px #1769e822,inset 0 1px #ffffff2c
+}
+.visual-glow{background:#ffb52d26;filter:blur(85px)}
+.visual-topline{color:#ffcf67}
+.hero-visual .hero-art{filter:drop-shadow(0 24px 28px #0008)}
+.hero-visual .orbit{border-color:#ffcb5c38;box-shadow:0 0 30px #1678ff16}
+.hero-visual .soroban{border-color:#f2b85d;background:linear-gradient(90deg,#4b2917,#b36b2c 12%,#60351c 90%);box-shadow:0 25px 55px #000b,0 0 28px #ffb52d20}
+.hero-visual .soroban-top,.hero-visual .soroban-base,.hero-visual .soroban-bar{background:linear-gradient(#ffe8a5,#e6a33e 55%,#8c4d20)}
+.hero-visual .rod{background:linear-gradient(90deg,#b97832,#ffe09a 48%,#a65e27)}
+.hero-visual .rod .bead{background:linear-gradient(135deg,#fff0bd,#e7a746 48%,#9d5422);box-shadow:0 4px 8px #160b05b8,inset 0 1px 2px #fff9}
+.soroban-legend span{border-color:#ffbf3f50;background:#06132be8}
+.soroban-legend b{background:linear-gradient(145deg,#ffe7a1,#f49a25);color:#10203a}
+.soroban-legend small{color:#d5e0f1}
+.visual-caption{color:#ffda85}
+.navigation-groups{border-color:#91baff2b}
+.nav-group-label{color:#8eaddc}
+.nav-group .nav-tabs a,.nav-group .nav-tabs button{color:#b7c9e4;border-radius:999px}
+.nav-group .nav-tabs a.active,.nav-group .nav-tabs button.active,.mode-tabs button.selected{
+  color:#ffda85;background:linear-gradient(100deg,#1769e83d,#ffbf3f1c);border-color:#ffbf3f60
+}
+.content{padding-block:clamp(30px,5vw,66px)}
+.section-heading h2,.panel h2{color:#fff;letter-spacing:-.035em}
+.info-card,.panel,.notice,.seo-content{
+  border:1px solid #91baff30;border-radius:18px;
+  background:linear-gradient(145deg,rgba(16,44,87,.94),rgba(7,20,44,.96));
+  box-shadow:0 16px 42px #0003,inset 0 1px #ffffff0d
+}
+.info-card{position:relative;overflow:hidden;padding:clamp(17px,2vw,25px)}
+.info-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#1769e8,#ffbf3f);opacity:.9}
+.info-card h3{color:#fff}.info-card p,.panel p,.panel li{color:#bdcce2}
+.card-number{color:#ffcb62}
+.seo-content{background:linear-gradient(135deg,#0e3470,#081a38 70%,#251b20)}
+.seo-content-heading h2{color:#fff}.seo-content-heading>p:last-child,.seo-content-grid p,.seo-faq details p{color:#c2d1e7}
+footer{border-color:#91baff2b;color:#91a9cc}
+.auth-form label{color:#ffcf67}
+.auth-form input,.exam-question input,.language-picker select{
+  border:1px solid #8db8ff55;background:#06152e;color:#fff;border-radius:11px
+}
+.auth-form input:focus,.exam-question input:focus{outline:2px solid #ffbf3f;outline-offset:2px}
+.exam-room,.account-portal,.admin-console-root,.super-admin-suite{
+  color:#f5f8ff
+}
+.account-portal .panel,.admin-console-root .panel,.super-admin-suite .panel{
+  border-color:#91baff38;background:linear-gradient(145deg,#102b55f2,#081a36f5);
+  border-radius:20px;box-shadow:0 20px 52px #0005,inset 0 1px #ffffff12
+}
+.account-portal .info-card,.admin-console-root .info-card,.super-admin-suite .info-card{
+  border-color:#8eb9ff36;background:linear-gradient(145deg,#12366b,#0a1d3d)
+}
+.exam-status-row,.consent-summary{border-color:#ffbf3f55;background:#ffbf3f0d}
+.exam-clock,.exam-status-row strong{color:#ffd36b}
+.exam-question{border-color:#8db8ff35;background:#071832;border-radius:15px}
+.exam-option{border-color:#8db8ff42;background:#ffffff08}
+.exam-option.selected{border-color:#ffbf3f;background:#ffbf3f20}
+.exam-option.selected .option-letter,.option-letter{border-color:#ffbf3f;color:#ffda85}
+.pwa-install-prompt{border-color:#ffbf3f;background:#0c2853}
+.pwa-install-prompt button{background:linear-gradient(110deg,#ffcf5c,#ff9624);color:#10203a}
+.notification-trigger,.notification-popover,.notification-item{border-color:#8db8ff40;background:#0b2043;color:#f5f8ff}
+.notification-item.unread{border-color:#ffbf3f80;background:#ffbf3f12}
+.notification-item span{color:#bdcce2}
+.panel h1{color:#fff}
+button:focus-visible,a:focus-visible{outline:2px solid #ffd36b!important;outline-offset:3px}
+@media(max-width:760px){
+  .topbar{height:auto;min-height:68px;border-radius:0 0 13px 13px}
+  .hero-premium{padding-block:34px 28px;gap:18px}
+  .hero-premium h1{font-size:clamp(39px,10vw,58px)}
+  .hero-visual{border-radius:20px}
+  .hero-proof{flex-wrap:wrap}
+  .content{padding-block:28px 38px}
+  .info-card{border-radius:15px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
