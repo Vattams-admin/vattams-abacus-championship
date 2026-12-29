@@ -1846,7 +1846,16 @@ function AdminConsole() {
           <article className="admin-metric"><span>Approved participants</span><strong>{batchListLoaded ? approvedRegistrations.length : "—"}</strong><small>{batchListLoaded ? "Batch allocation list" : "Not loaded yet"}</small></article>
         </div>
         <div className="admin-quick-actions"><strong>Quick actions</strong><div className="hero-actions"><button className="secondary" type="button" disabled={busy} onClick={() => void loadRegistrationLeads()}>Enquiries</button><button className="secondary" type="button" disabled={busy} onClick={() => void loadPendingPayments()}>Payments</button><button className="secondary" type="button" disabled={busy} onClick={() => void loadEligibilityCandidates()}>Eligibility</button><button className="secondary" type="button" disabled={busy} onClick={() => void loadApprovedRegistrations()}>Batch list</button></div></div>
-        <div className="admin-workflow-readiness">
+        <nav className="admin-module-nav" aria-label="Admin dashboard sections">
+          <a href="#admin-workflow">Overview</a>
+          <a href="#admin-reports">Reports</a>
+          {staffRole === "super_admin" && <a href="#admin-audit">Activity log</a>}
+          <a href="#admin-payments">Payments</a>
+          <a href="#admin-halltickets">Hall tickets</a>
+          <a href="#admin-exam">Exam control</a>
+          <a href="#admin-results">Results</a>
+        </nav>
+        <div className="admin-workflow-readiness" id="admin-workflow">
           <div><strong>Workflow readiness</strong><small>Live status of the four core admin queues</small></div>
           <div className="admin-readiness-grid">
             {[{label:"Registration enquiries",loaded:registrationLeadsLoaded,count:registrationLeads.length},{label:"Payment verification",loaded:pendingPaymentsLoaded,count:pendingPayments.length},{label:"Eligibility review",loaded:eligibilityLoaded,count:eligibilityCandidates.length},{label:"Approved participants",loaded:batchListLoaded,count:approvedRegistrations.length}].map(item=><article className={item.loaded?"is-loaded":""} key={item.label}><span>{item.label}</span><strong>{item.loaded?item.count:"Pending load"}</strong><small>{item.loaded?"Data loaded successfully":"Use the quick action to load"}</small></article>)}
@@ -1864,7 +1873,7 @@ function AdminConsole() {
               <small className="admin-queue-footnote">{loadedItems.length} of 4 queues loaded · {loadedItems.reduce((sum,item)=>sum+item.count,0)} records across loaded queues</small>
             </div>;
           })()}
-          <div className="admin-report-panel">
+          <div className="admin-report-panel" id="admin-reports">
             <div className="admin-report-tools">
               <label>From date<input type="date" value={reportFrom} onChange={e=>setReportFrom(e.target.value)} /></label>
               <label>To date<input type="date" min={reportFrom || undefined} value={reportTo} onChange={e=>setReportTo(e.target.value)} /></label>
@@ -1889,7 +1898,7 @@ function AdminConsole() {
               <article><span>Unassigned approved participants</span><strong>{batchListLoaded ? approvedRegistrations.filter(x=>x.batch_no === null || x.batch_no === undefined).length : "—"}</strong><small>{batchListLoaded ? "Awaiting batch allocation" : "Load approved participants first"}</small></article>
             </div>}
           </div>
-          {staffRole === "super_admin" && <section className="admin-audit-panel">
+          {staffRole === "super_admin" && <section className="admin-audit-panel" id="admin-audit">
             <div className="admin-queue-chart-heading"><strong>Admin activity audit log</strong><small>Latest 50 events · sensitive metadata hidden</small></div>
             <button type="button" className="secondary" onClick={loadAuditEvents} disabled={busy}>{busy ? "Loading…" : auditEventsLoaded ? "Refresh activity log" : "Load activity log"}</button>
             {auditEventsLoaded ? auditEvents.length ? <div className="admin-audit-list">{auditEvents.map(item => <article key={item.id}>
@@ -1897,7 +1906,7 @@ function AdminConsole() {
               <div><span>{new Date(item.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})} IST</span><small>{item.actor_kind} · {item.actor_user_id ? item.actor_user_id.slice(0,8) : "System"}</small></div>
             </article>)}</div> : <p className="form-note">No activity events are available yet.</p> : <p className="form-note">Load the log to view recent staff actions. Access is restricted to Super Admin.</p>}
           </section>}
-          <section className="admin-payment-reconciliation">
+          <section className="admin-payment-reconciliation" id="admin-payments">
             <div className="admin-queue-chart-heading"><strong>Payment reconciliation</strong><small>₹399 pre-booking + ₹799 balance = ₹1,198 total</small></div>
             <button type="button" className="secondary" onClick={loadPaymentReconciliation} disabled={busy}>{busy ? "Checking…" : paymentReconciliation ? "Refresh reconciliation" : "Run reconciliation"}</button>
             {paymentReconciliation ? <>
@@ -1912,7 +1921,7 @@ function AdminConsole() {
               <small className="form-note">Checked {new Date(paymentReconciliation.reconciledAt).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})} IST · {paymentReconciliation.paymentRecordCount} payment records · {paymentReconciliation.scope}</small>
             </> : <p className="form-note">Run reconciliation to compare verified payments, outstanding balances and duplicate/mismatched references. Only aggregate figures are shown here.</p>}
           </section>
-          <section className="admin-hall-ticket-panel">
+          <section className="admin-hall-ticket-panel" id="admin-halltickets">
             <div className="admin-queue-chart-heading"><strong>Hall tickets & attendance control</strong><small>Ticket release requires approved eligibility, confirmed registration, assigned batch and both verified payments</small></div>
             <div className="admin-hall-actions">
               <button type="button" className="secondary" onClick={loadHallTicketCandidates} disabled={busy}>{busy ? "Loading…" : hallTicketsLoaded ? "Refresh ticket list" : "Load eligible participants"}</button>
@@ -1931,7 +1940,7 @@ function AdminConsole() {
             </div>
             {attendanceLoaded && <div className="admin-hall-attendance"><strong>Attendance records · {attendanceRecords.length}</strong>{attendanceRecords.slice(0,100).map((item,index)=><div key={item.public_registration_id || index}><span>{item.student_display_name} · {item.age_group_label} · Batch {item.batch_no}</span><small>{new Date(item.checked_in_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})} · {item.checkin_method}</small></div>)}</div>}
           </section>
-          <section className="admin-exam-control-panel">
+          <section className="admin-exam-control-panel" id="admin-exam">
             <div className="admin-queue-chart-heading"><strong>Live exam control room</strong><small>Server heartbeat and deadline monitoring · no question or answer data</small></div>
             <button type="button" className="secondary" onClick={loadExamControlRoom} disabled={busy}>{busy ? "Refreshing…" : examControlRoom ? "Refresh live sessions" : "Load live sessions"}</button>
             {examControlRoom ? <>
@@ -1948,7 +1957,7 @@ function AdminConsole() {
               <small className="form-note">Updated {new Date(examControlRoom.loaded_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})} IST · {examControlRoom.scope}</small>
             </> : <p className="form-note">Load to monitor active sessions, last heartbeat and server deadline status.</p>}
           </section>
-          <section className="admin-results-panel">
+          <section className="admin-results-panel" id="admin-results">
             <div className="admin-queue-chart-heading"><strong>Results moderation & age-wise ranking</strong><small>Server-scored records only · official answer keys remain private</small></div>
             <div className="admin-results-actions">
               <button type="button" className="secondary" onClick={loadResultCandidates} disabled={busy}>{busy ? "Loading…" : resultCandidatesLoaded ? "Refresh results" : "Load scored results"}</button>
