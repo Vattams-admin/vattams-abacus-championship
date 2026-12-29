@@ -479,23 +479,23 @@ function Overview({ onRegister }: { onRegister: () => void }) {
       </div>
       <div className="home-photo-grid">
         <article className="home-photo-card home-photo-learning">
-          <img src="https://images.pexels.com/photos/31864404/pexels-photo-31864404.jpeg" alt="Young child learning with a colourful abacus in a bright classroom" loading="lazy" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = "/1798527089270.png"; }} />
+          <img src="/1798528743121.png" alt="Young child learning with a colourful abacus in a bright classroom" loading="lazy" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = "/1798527089270.png"; }} />
           <div><span>01 · DISCOVER</span><h3>Little hands. Brilliant minds.</h3></div>
         </article>
         <article className="home-photo-card home-photo-winners">
-          <img src="https://images.pexels.com/photos/6125928/pexels-photo-6125928.jpeg" alt="Children lifting a golden trophy together" loading="lazy" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = "/1798527089270.png"; }} />
+          <img src="/1798529279724.png" alt="Children lifting a golden trophy together" loading="lazy" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = "/1798527089270.png"; }} />
           <div><span>02 · ACHIEVE</span><h3>Celebrate every victory.</h3></div>
         </article>
         <article className="home-photo-card home-photo-practice">
-          <img src="https://images.pexels.com/photos/8612926/pexels-photo-8612926.jpeg" alt="Young girl practising with colourful abacus beads" loading="lazy" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = "/1798527089270.png"; }} />
+          <img src="/1798529569251.png" alt="Young girl practising with colourful abacus beads" loading="lazy" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = "/1798527089270.png"; }} />
           <div><span>03 · PRACTISE</span><h3>Make learning joyful.</h3></div>
         </article>
         <article className="home-photo-card home-photo-celebrate">
-          <img src="https://images.pexels.com/photos/9654740/pexels-photo-9654740.jpeg" alt="Two happy children celebrating on a winners podium" loading="lazy" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = "/1798527089270.png"; }} />
+          <img src="/1798529862811.png" alt="Two happy children celebrating on a winners podium" loading="lazy" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = "/1798527089270.png"; }} />
           <div><span>04 · SHINE</span><h3>Every child can shine.</h3></div>
         </article>
         <article className="home-photo-card home-photo-vattams">
-          <img src="/1798527089270.png" alt="VATTAMS Abacus Championship children celebrating with their families" loading="lazy" />
+          <img src="/1798529862811.png" alt="VATTAMS Abacus Championship family celebrating a child’s achievement" loading="lazy" />
           <div><span>05 · BELONG</span><h3>A proud moment for every family.</h3></div>
         </article>
       </div>    </section>
