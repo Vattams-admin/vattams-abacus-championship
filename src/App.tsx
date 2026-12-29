@@ -1108,6 +1108,8 @@ function AdminConsole() {
   const [pendingPaymentsLoaded, setPendingPaymentsLoaded] = useState(false);
   const [paymentWhatsappLink, setPaymentWhatsappLink] = useState("");
   const [batchListLoaded, setBatchListLoaded] = useState(false);
+  const [auditEvents, setAuditEvents] = useState<Array<{id:number;actor_user_id:string|null;actor_kind:string;action:string;entity_type:string;entity_id:string|null;created_at:string}>>([]);
+  const [auditEventsLoaded, setAuditEventsLoaded] = useState(false);
   const [reportFrom, setReportFrom] = useState("");
   const [reportTo, setReportTo] = useState("");
   const [reportGeneratedAt, setReportGeneratedAt] = useState("");
@@ -1455,6 +1457,21 @@ function AdminConsole() {
     finally { setBusy(false); }
   }
 
+  async function loadAuditEvents() {
+    if (!supabase || staffRole !== "super_admin") return;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "list_audit_events", limit: 50 } });
+      if (invokeError || data?.error) setError(invokeError?.message ?? data?.error ?? "Unable to load activity log.");
+      else {
+        setAuditEvents(Array.isArray(data?.result) ? data.result : []);
+        setAuditEventsLoaded(true);
+        setMessage("Latest " + (data?.result?.length ?? 0) + " admin activity events loaded.");
+      }
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to load activity log."); }
+    finally { setBusy(false); }
+  }
+
   async function approveEligibilityCandidate(candidate: typeof eligibilityCandidates[number]) {
     if (!window.confirm(candidate.student_display_name + " — eligibility approve செய்யவா?")) return;
     if (!supabase) return;
@@ -1566,6 +1583,14 @@ function AdminConsole() {
               <article><span>Unassigned approved participants</span><strong>{batchListLoaded ? approvedRegistrations.filter(x=>x.batch_no === null || x.batch_no === undefined).length : "—"}</strong><small>{batchListLoaded ? "Awaiting batch allocation" : "Load approved participants first"}</small></article>
             </div>}
           </div>
+          {staffRole === "super_admin" && <section className="admin-audit-panel">
+            <div className="admin-queue-chart-heading"><strong>Admin activity audit log</strong><small>Latest 50 events · sensitive metadata hidden</small></div>
+            <button type="button" className="secondary" onClick={loadAuditEvents} disabled={busy}>{busy ? "Loading…" : auditEventsLoaded ? "Refresh activity log" : "Load activity log"}</button>
+            {auditEventsLoaded ? auditEvents.length ? <div className="admin-audit-list">{auditEvents.map(item => <article key={item.id}>
+              <div><strong>{item.action.replaceAll("_"," ")}</strong><small>{item.entity_type}{item.entity_id ? " · " + item.entity_id.slice(0,12) : ""}</small></div>
+              <div><span>{new Date(item.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})} IST</span><small>{item.actor_kind} · {item.actor_user_id ? item.actor_user_id.slice(0,8) : "System"}</small></div>
+            </article>)}</div> : <p className="form-note">No activity events are available yet.</p> : <p className="form-note">Load the log to view recent staff actions. Access is restricted to Super Admin.</p>}
+          </section>}
         </div>
       </section>}
 
