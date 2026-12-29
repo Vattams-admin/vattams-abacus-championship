@@ -1112,6 +1112,13 @@ function AdminConsole() {
   const [auditEventsLoaded, setAuditEventsLoaded] = useState(false);
   const [resultCandidates, setResultCandidates] = useState<Array<{attempt_id:string;registration_id:string;public_registration_id:string|null;student_display_name:string;age_group_id:string;age_group_label:string;attempt_status:string;score:number;submitted_at:string|null;publication_id:string|null;result_status:string|null;published_score:number|null;rank_position:number|null;published_at:string|null}>>([]);
   const [resultCandidatesLoaded, setResultCandidatesLoaded] = useState(false);
+  const [paymentReconciliation, setPaymentReconciliation] = useState<{
+    paymentRecordCount:number;prebooking:{verifiedCount:number;verifiedAmount:number;pendingCount:number;rejectedCount:number};
+    balance:{verifiedCount:number;verifiedAmount:number;pendingCount:number;rejectedCount:number};
+    prebookingVerifiedRegistrations:number;fullyPaidCount:number;balanceDueCount:number;expectedTotalInr:number;
+    verifiedTotalInr:number;outstandingBalanceInr:number;duplicateReferenceGroups:number;amountMismatchCount:number;
+    reconciledAt:string;scope:string
+  } | null>(null);
   const resultsCompetitionId = "0e9bd1aa-9380-41e7-81fb-94b094448a72";
   const [reportFrom, setReportFrom] = useState("");
   const [reportTo, setReportTo] = useState("");
@@ -1460,6 +1467,20 @@ function AdminConsole() {
     finally { setBusy(false); }
   }
 
+  async function loadPaymentReconciliation() {
+    if (!supabase || !["super_admin","competition_admin"].includes(staffRole ?? "")) return;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "get_payment_reconciliation" } });
+      if (invokeError || data?.error) setError(invokeError?.message ?? data?.error ?? "Unable to reconcile payments.");
+      else {
+        setPaymentReconciliation(data?.result ?? null);
+        setMessage("Payment reconciliation completed from recorded payment entries.");
+      }
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to reconcile payments."); }
+    finally { setBusy(false); }
+  }
+
   async function loadResultCandidates() {
     if (!supabase || !["super_admin","competition_admin"].includes(staffRole ?? "")) return;
     setBusy(true); setError(""); setMessage("");
@@ -1654,6 +1675,21 @@ function AdminConsole() {
               <div><span>{new Date(item.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})} IST</span><small>{item.actor_kind} · {item.actor_user_id ? item.actor_user_id.slice(0,8) : "System"}</small></div>
             </article>)}</div> : <p className="form-note">No activity events are available yet.</p> : <p className="form-note">Load the log to view recent staff actions. Access is restricted to Super Admin.</p>}
           </section>}
+          <section className="admin-payment-reconciliation">
+            <div className="admin-queue-chart-heading"><strong>Payment reconciliation</strong><small>₹399 pre-booking + ₹799 balance = ₹1,198 total</small></div>
+            <button type="button" className="secondary" onClick={loadPaymentReconciliation} disabled={busy}>{busy ? "Checking…" : paymentReconciliation ? "Refresh reconciliation" : "Run reconciliation"}</button>
+            {paymentReconciliation ? <>
+              <div className="admin-payment-grid">
+                <article><span>Pre-booking verified</span><strong>{paymentReconciliation.prebooking.verifiedCount} · ₹{paymentReconciliation.prebooking.verifiedAmount.toLocaleString("en-IN")}</strong><small>Pending {paymentReconciliation.prebooking.pendingCount} · Rejected {paymentReconciliation.prebooking.rejectedCount}</small></article>
+                <article><span>Balance verified</span><strong>{paymentReconciliation.balance.verifiedCount} · ₹{paymentReconciliation.balance.verifiedAmount.toLocaleString("en-IN")}</strong><small>Pending {paymentReconciliation.balance.pendingCount} · Rejected {paymentReconciliation.balance.rejectedCount}</small></article>
+                <article><span>Fully paid registrations</span><strong>{paymentReconciliation.fullyPaidCount}</strong><small>Both stages verified</small></article>
+                <article><span>Balance outstanding</span><strong>{paymentReconciliation.balanceDueCount} · ₹{paymentReconciliation.outstandingBalanceInr.toLocaleString("en-IN")}</strong><small>Pre-booking verified, balance not verified</small></article>
+                <article><span>Total verified collection</span><strong>₹{paymentReconciliation.verifiedTotalInr.toLocaleString("en-IN")}</strong><small>Expected for pre-booking cohort: ₹{paymentReconciliation.expectedTotalInr.toLocaleString("en-IN")}</small></article>
+                <article><span>Reconciliation exceptions</span><strong>{paymentReconciliation.duplicateReferenceGroups + paymentReconciliation.amountMismatchCount}</strong><small>Duplicate references {paymentReconciliation.duplicateReferenceGroups} · Amount mismatches {paymentReconciliation.amountMismatchCount}</small></article>
+              </div>
+              <small className="form-note">Checked {new Date(paymentReconciliation.reconciledAt).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})} IST · {paymentReconciliation.paymentRecordCount} payment records · {paymentReconciliation.scope}</small>
+            </> : <p className="form-note">Run reconciliation to compare verified payments, outstanding balances and duplicate/mismatched references. Only aggregate figures are shown here.</p>}
+          </section>
           <section className="admin-results-panel">
             <div className="admin-queue-chart-heading"><strong>Results moderation & age-wise ranking</strong><small>Server-scored records only · official answer keys remain private</small></div>
             <div className="admin-results-actions">
