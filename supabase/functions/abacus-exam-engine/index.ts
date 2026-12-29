@@ -71,6 +71,16 @@ Deno.serve(async (req: Request) => {
   } else if (action === "submit_daily_practice") {
     if (typeof body.attempt_id !== "string") return reply({ error: "Attempt ID is required" }, 400, origin);
     rpcName = "practice_submit"; rpcArgs = { p_user_id: userId, p_attempt_id: body.attempt_id };
+  } else if (action === "submit_practice_only_payment") {
+    if (typeof body.utr_reference !== "string") return reply({ error: "UPI transaction reference is required" }, 400, origin);
+    rpcName = "practice_only_submit_payment"; rpcArgs = { p_user_id: userId, p_utr_reference: body.utr_reference };
+  } else if (action === "get_practice_only_status") {
+    rpcName = "practice_only_my_status"; rpcArgs = { p_user_id: userId };
+  } else if (action === "admin_list_practice_only_payments") {
+    rpcName = "practice_only_admin_list"; rpcArgs = { p_admin_user_id: userId };
+  } else if (action === "admin_review_practice_only_payment") {
+    if (typeof body.request_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.request_id) || !["approved","rejected"].includes(String(body.decision))) return reply({ error: "Invalid payment review request" }, 400, origin);
+    rpcName = "practice_only_admin_review"; rpcArgs = { p_admin_user_id: userId, p_request_id: body.request_id, p_decision: body.decision, p_note: typeof body.note === "string" ? body.note.slice(0,1000) : null };
   } else return reply({ error: "Unsupported action" }, 400, origin);
   const { data: result, error: rpcError } = await adminClient.schema("abacus").rpc(rpcName, rpcArgs);
   if (rpcError) {
