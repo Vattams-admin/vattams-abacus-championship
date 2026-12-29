@@ -3119,30 +3119,45 @@ body{
 }
 
 
-/* Native collapsible admin modules */
-.admin-console-root .admin-collapsible{
-  min-width:0!important;margin-top:13px!important;
-  border:1px solid rgba(217,192,143,.22)!important;border-radius:17px!important;
-  background:rgba(4,16,34,.48)!important;overflow:hidden!important;
+/* Admin quick actions and section navigation refinements */
+.admin-console-root .admin-quick-actions{
+  margin:15px 0!important;padding:15px!important;
+  border:1px solid rgba(224,198,148,.22)!important;border-radius:16px!important;
+  background:linear-gradient(135deg,rgba(231,197,129,.10),rgba(255,255,255,.035))!important;
 }
-.admin-console-root .admin-collapsible>summary{
-  position:relative!important;display:flex!important;align-items:center!important;
-  min-height:54px!important;padding:14px 46px 14px 17px!important;
-  color:#f3e5c5!important;font-size:13px!important;font-weight:850!important;
-  cursor:pointer!important;list-style:none!important;
+.admin-console-root .admin-quick-actions>strong{
+  display:block!important;margin:0 0 11px!important;
+  color:#f5e8ca!important;font-size:13px!important;font-weight:850!important;
 }
-.admin-console-root .admin-collapsible>summary::-webkit-details-marker{display:none!important}
-.admin-console-root .admin-collapsible>summary:after{
-  content:"+"!important;position:absolute!important;right:15px!important;top:50%!important;
-  transform:translateY(-50%)!important;display:grid!important;place-items:center!important;
-  width:25px!important;height:25px!important;border:1px solid rgba(226,198,143,.35)!important;
-  border-radius:50%!important;color:#f1d58e!important;font-size:18px!important;
+.admin-console-root .admin-quick-actions .hero-actions{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:9px!important;margin:0!important;
 }
-.admin-console-root .admin-collapsible[open]>summary:after{content:"−"!important}
-.admin-console-root .admin-collapsible>summary:focus-visible{
-  outline:2px solid #e4c47f!important;outline-offset:-3px!important;
+.admin-console-root .admin-quick-actions .hero-actions button{
+  min-width:0!important;min-height:44px!important;margin:0!important;
+  border-radius:11px!important;font-size:12px!important;font-weight:800!important;
 }
-.admin-console-root .admin-collapsible>section{
-  margin:0!important;border:0!important;border-top:1px solid rgba(217,192,143,.16)!important;
-  border-radius:0!important;box-shadow:none!important;
+.admin-console-root .admin-module-nav a:target,
+.admin-console-root #admin-workflow:target,
+.admin-console-root #admin-reports:target,
+.admin-console-root #admin-audit:target,
+.admin-console-root #admin-payments:target,
+.admin-console-root #admin-halltickets:target,
+.admin-console-root #admin-exam:target,
+.admin-console-root #admin-results:target{
+  scroll-margin-top:84px!important;
+}
+.admin-console-root .admin-module-nav:has(a[href="#admin-workflow"]:focus-visible) a[href="#admin-workflow"],
+.admin-console-root .admin-module-nav:has(a[href="#admin-reports"]:focus-visible) a[href="#admin-reports"],
+.admin-console-root .admin-module-nav:has(a[href="#admin-audit"]:focus-visible) a[href="#admin-audit"],
+.admin-console-root .admin-module-nav:has(a[href="#admin-payments"]:focus-visible) a[href="#admin-payments"],
+.admin-console-root .admin-module-nav:has(a[href="#admin-halltickets"]:focus-visible) a[href="#admin-halltickets"],
+.admin-console-root .admin-module-nav:has(a[href="#admin-exam"]:focus-visible) a[href="#admin-exam"],
+.admin-console-root .admin-module-nav:has(a[href="#admin-results"]:focus-visible) a[href="#admin-results"]{
+  border-color:#e4c47f!important;background:rgba(228,196,127,.2)!important;
+}
+@media(max-width:620px){
+  .admin-console-root .admin-quick-actions{padding:12px!important}
+  .admin-console-root .admin-quick-actions .hero-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .admin-console-root .admin-quick-actions .hero-actions button{min-height:42px!important;font-size:11px!important}
 }
