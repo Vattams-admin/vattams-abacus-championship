@@ -103,12 +103,18 @@ Deno.serve(async req => {
       if (paymentsError) return reply({ error: "Unable to load Guardian payment status." }, 500, origin);
       payments = paymentRows ?? [];
     }
+    const { data: hallTickets, error: hallTicketError } = registrationIds.length
+      ? await admin.schema("abacus").from("hall_tickets").select("registration_id,ticket_number,issued_at,revoked_at").in("registration_id", registrationIds)
+      : { data: [], error: null };
+    if (hallTicketError) return reply({ error: "Unable to load Guardian hall ticket details." }, 500, origin);
+    const hallTicketMap = new Map((hallTickets ?? []).map(ticket => [ticket.registration_id, ticket]));
     const guardianRegistrations = (registrations ?? []).map(r => ({
       ...r,
       prebooking_fee_inr: competition.prebooking_fee_inr,
       competition_fee_inr: competition.competition_fee_inr,
       prebooking_payment_opens_at: competition.prebooking_payment_opens_at,
-      payments: payments.filter(p => p.registration_id === r.id)
+      payments: payments.filter(p => p.registration_id === r.id),
+      hall_ticket: hallTicketMap.get(r.id) ?? null
     }));
     return reply({ ok: true, account_type: "guardian", guardian_name: account.display_name ?? account.username, guardian_requests: result, guardian_registrations: guardianRegistrations }, 200, origin);
   } catch (e) {
