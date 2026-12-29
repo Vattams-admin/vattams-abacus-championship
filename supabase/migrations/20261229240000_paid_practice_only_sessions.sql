@@ -171,3 +171,60 @@ revoke all on function abacus.practice_only_submit_session(uuid,uuid) from publi
 grant execute on function abacus.practice_only_start_session(uuid) to service_role;
 grant execute on function abacus.practice_only_save_response(uuid,uuid,uuid,text) to service_role;
 grant execute on function abacus.practice_only_submit_session(uuid,uuid) to service_role;
+
+
+-- Both Daily Practice and Single Practice share one five-session daily cap.
+alter table abacus.practice_only_sessions
+  add column if not exists practice_mode text not null default 'daily'
+  check (practice_mode in ('daily','single'));
+
+create or replace function abacus.practice_only_start_session(p_user_id uuid,p_mode text default 'daily')
+returns jsonb language plpgsql security definer set search_path = pg_catalog, abacus
+as $$
+declare
+  v_profile abacus.practice_only_profiles%rowtype;
+  v_membership abacus.practice_only_memberships%rowtype;
+  v_session abacus.practice_only_sessions%rowtype;
+  v_day date := (clock_timestamp() at time zone 'Asia/Kolkata')::date;
+  v_count integer;
+  v_questions jsonb;
+  v_answers jsonb;
+begin
+  if p_user_id is null then raise exception 'Authentication required' using errcode='22023'; end if;
+  if p_mode not in ('daily','single') then raise exception 'Invalid practice mode' using errcode='22023'; end if;
+  select * into v_profile from abacus.practice_only_profiles where user_id=p_user_id;
+  if not found then raise exception 'Paid Practice student profile is not configured' using errcode='42501'; end if;
+  select * into v_membership from abacus.practice_only_memberships where user_id=p_user_id and status='active' and expires_at>now() order by expires_at desc limit 1;
+  if not found then raise exception 'Active Paid Practice membership required' using errcode='42501'; end if;
+  perform pg_advisory_xact_lock(hashtext(p_user_id::text||':'||v_day::text));
+  select * into v_session from abacus.practice_only_sessions where user_id=p_user_id and practice_date=v_day and status='in_progress' order by session_no desc limit 1 for update;
+  if not found then
+    select count(*) into v_count from abacus.practice_only_sessions where user_id=p_user_id and practice_date=v_day;
+    if v_count>=5 then raise exception 'Daily limit reached: maximum 5 sessions' using errcode='55000'; end if;
+    insert into abacus.practice_only_sessions(user_id,competition_id,age_group_id,practice_date,session_no,total_marks,practice_mode)
+    select p_user_id,ag.competition_id,v_profile.age_group_id,v_day,(v_count+1)::smallint,160,p_mode from abacus.age_groups ag where ag.id=v_profile.age_group_id returning * into v_session;
+    with chosen as (
+      select q.id,q.question_payload,k.correct_answer from abacus.practice_question_bank q
+      join abacus.practice_question_keys k on k.question_id=q.id
+      where q.competition_id=v_session.competition_id and q.age_group_id=v_profile.age_group_id and q.content_version='PRACTICE-GEN-1'
+      order by md5(q.id::text||p_user_id::text||v_day::text||v_session.session_no::text) limit 160
+    )
+    insert into abacus.practice_only_session_questions(session_id,question_id,sequence_no,question_payload,correct_answer,marks)
+    select v_session.id,id,row_number() over(order by id),question_payload,correct_answer,greatest(1,coalesce((question_payload->>'marks')::integer,1)) from chosen;
+    if (select count(*) from abacus.practice_only_session_questions where session_id=v_session.id)<>160 then
+      raise exception 'Practice question bank does not contain 160 complete questions for this level' using errcode='55000';
+    end if;
+  end if;
+  select jsonb_agg(jsonb_build_object('question_id',q.question_id,'sequence_no',q.sequence_no,'question',abacus.public_question_payload(q.question_payload)) order by q.sequence_no)
+    into v_questions from abacus.practice_only_session_questions q where q.session_id=v_session.id;
+  select coalesce(jsonb_object_agg(r.question_id::text,r.response_payload #>> '{}'),'{}'::jsonb)
+    into v_answers from abacus.practice_only_session_responses r where r.session_id=v_session.id;
+  return jsonb_build_object('attempt_id',v_session.id,'session_id',v_session.id,'session_no',v_session.session_no,'practice_mode',v_session.practice_mode,
+    'practice_date',v_day,'status',v_session.status,'score',v_session.score,'total_marks',160,'question_seconds',11,
+    'remaining_seconds',greatest(0,extract(epoch from (v_session.deadline_at-clock_timestamp()))::integer),
+    'daily_sessions_used',(select count(*) from abacus.practice_only_sessions s where s.user_id=p_user_id and s.practice_date=v_day),
+    'daily_session_limit',5,'questions',coalesce(v_questions,'[]'::jsonb),'saved_answers',v_answers);
+end
+$$;
+revoke all on function abacus.practice_only_start_session(uuid) from public,anon,authenticated,service_role;
+grant execute on function abacus.practice_only_start_session(uuid,text) to service_role;
