@@ -459,6 +459,7 @@ function VerifyCertificatePage() {
           {value("certificate_number") && <><dt>Certificate number</dt><dd>{value("certificate_number")}</dd></>}
           {value("participant_name") && <><dt>Participant</dt><dd>{value("participant_name")}</dd></>}
           {value("competition") && <><dt>Competition</dt><dd>{value("competition")}</dd></>}
+          {value("age_group") && <><dt>Age group</dt><dd>{value("age_group")}</dd></>}
           {value("rank") && <><dt>Rank</dt><dd>{value("rank")}</dd></>}
           {value("issued_at") && <><dt>Issue date</dt><dd>{new Date(value("issued_at")).toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" })}</dd></>}
         </dl>}
