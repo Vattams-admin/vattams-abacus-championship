@@ -2319,3 +2319,18 @@ body{background:#071a35!important}
   .page-overview>.page-header{padding-left:14px!important;padding-right:14px!important}
   .page-overview>.page-navigation{padding-left:12px!important;padding-right:12px!important}
 }
+
+
+/* Improve crisp text rendering, especially on Android mobile browsers */
+html,body,#root{
+  -webkit-font-smoothing:auto!important;
+  text-rendering:auto!important;
+}
+body{
+  font-family:system-ui,"Noto Sans",Roboto,Arial,sans-serif!important;
+}
+:where(h1,h2,h3,h4,h5,h6,p,span,small,strong,b,em,label,a,button,li,summary,td,th,input,select,textarea){
+  -webkit-font-smoothing:auto!important;
+  text-rendering:auto!important;
+  filter:none;
+}
