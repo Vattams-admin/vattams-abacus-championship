@@ -3087,3 +3087,33 @@ body{
   max-width:760px!important;
   justify-self:center!important;
 }
+
+
+/* Admin dashboard module navigation — compact, touch-friendly jump tabs */
+.admin-console-root .admin-module-nav{
+  position:sticky!important;top:8px!important;z-index:8!important;
+  display:flex!important;gap:8px!important;align-items:center!important;
+  margin:14px 0 16px!important;padding:9px!important;
+  overflow-x:auto!important;overscroll-behavior-x:contain!important;
+  border:1px solid rgba(223,198,151,.22)!important;border-radius:15px!important;
+  background:rgba(5,17,36,.94)!important;backdrop-filter:blur(12px)!important;
+  scrollbar-width:thin!important;
+}
+.admin-console-root .admin-module-nav a{
+  flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;
+  min-height:39px!important;padding:9px 13px!important;
+  border:1px solid rgba(226,198,143,.24)!important;border-radius:11px!important;
+  background:rgba(255,255,255,.06)!important;color:#f3e5c5!important;
+  font-size:11px!important;font-weight:800!important;text-decoration:none!important;
+  white-space:nowrap!important;
+}
+.admin-console-root .admin-module-nav a:hover,
+.admin-console-root .admin-module-nav a:focus-visible{
+  border-color:#e4c47f!important;background:rgba(228,196,127,.16)!important;
+  outline:2px solid rgba(244,211,139,.45)!important;outline-offset:2px!important;
+}
+.admin-console-root [id^="admin-"]{scroll-margin-top:82px!important}
+@media(max-width:620px){
+  .admin-console-root .admin-module-nav{top:4px!important;margin:10px -2px 13px!important;padding:7px!important;gap:6px!important}
+  .admin-console-root .admin-module-nav a{min-height:37px!important;padding:8px 11px!important;font-size:10px!important}
+}
