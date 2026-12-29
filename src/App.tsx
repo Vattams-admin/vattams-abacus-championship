@@ -1653,7 +1653,7 @@ function AdminConsole() {
               <div><strong>{item.action.replaceAll("_"," ")}</strong><small>{item.entity_type}{item.entity_id ? " · " + item.entity_id.slice(0,12) : ""}</small></div>
               <div><span>{new Date(item.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})} IST</span><small>{item.actor_kind} · {item.actor_user_id ? item.actor_user_id.slice(0,8) : "System"}</small></div>
             </article>)}</div> : <p className="form-note">No activity events are available yet.</p> : <p className="form-note">Load the log to view recent staff actions. Access is restricted to Super Admin.</p>}
-          </section>
+          </section>}
           <section className="admin-results-panel">
             <div className="admin-queue-chart-heading"><strong>Results moderation & age-wise ranking</strong><small>Server-scored records only · official answer keys remain private</small></div>
             <div className="admin-results-actions">
