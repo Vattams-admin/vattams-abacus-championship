@@ -505,3 +505,23 @@ img, video, canvas, svg { max-width: 100%; }
 @media(prefers-reduced-motion:reduce){
   .registration-page>.auth-form input:not([type=checkbox]){transition:none}
 }
+
+
+/* Registration progress — clear stage feedback */
+.registration-live-progress{
+  display:grid;gap:11px;margin:0 0 18px;padding:15px 17px;
+  border:1px solid #d7b66c38;border-radius:14px;
+  background:linear-gradient(110deg,#d7b66c0c,#ffffff04);
+}
+.registration-live-progress-copy{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.registration-live-progress-copy span{color:#9eacc0;font-size:9px;font-weight:800;letter-spacing:.13em}
+.registration-live-progress-copy strong{color:#f2d58e;font:700 12px Manrope,sans-serif;text-align:right}
+.registration-live-track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.registration-live-track span{height:5px;border-radius:99px;background:#ffffff19}
+.registration-live-track span.is-active{background:linear-gradient(90deg,#b68b3e,#f1d58e);box-shadow:0 0 12px #d7b66c30}
+.registration-live-progress>small{color:#8495aa;font-size:10px;line-height:1.5}
+@media(max-width:520px){
+  .registration-live-progress{padding:13px}
+  .registration-live-progress-copy{align-items:flex-start;flex-direction:column;gap:5px}
+  .registration-live-progress-copy strong{text-align:left}
+}
