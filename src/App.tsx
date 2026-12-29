@@ -1110,6 +1110,9 @@ function AdminConsole() {
   const [batchListLoaded, setBatchListLoaded] = useState(false);
   const [auditEvents, setAuditEvents] = useState<Array<{id:number;actor_user_id:string|null;actor_kind:string;action:string;entity_type:string;entity_id:string|null;created_at:string}>>([]);
   const [auditEventsLoaded, setAuditEventsLoaded] = useState(false);
+  const [resultCandidates, setResultCandidates] = useState<Array<{attempt_id:string;registration_id:string;public_registration_id:string|null;student_display_name:string;age_group_id:string;age_group_label:string;attempt_status:string;score:number;submitted_at:string|null;publication_id:string|null;result_status:string|null;published_score:number|null;rank_position:number|null;published_at:string|null}>>([]);
+  const [resultCandidatesLoaded, setResultCandidatesLoaded] = useState(false);
+  const resultsCompetitionId = "0e9bd1aa-9380-41e7-81fb-94b094448a72";
   const [reportFrom, setReportFrom] = useState("");
   const [reportTo, setReportTo] = useState("");
   const [reportGeneratedAt, setReportGeneratedAt] = useState("");
@@ -1457,6 +1460,66 @@ function AdminConsole() {
     finally { setBusy(false); }
   }
 
+  async function loadResultCandidates() {
+    if (!supabase || !["super_admin","competition_admin","reviewer"].includes(staffRole)) return;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "list_result_candidates", competition_id: resultsCompetitionId } });
+      if (invokeError || data?.error) setError(invokeError?.message ?? data?.error ?? "Unable to load result review queue.");
+      else {
+        setResultCandidates(Array.isArray(data?.result) ? data.result : []);
+        setResultCandidatesLoaded(true);
+        setMessage((data?.result?.length ?? 0) + " result records loaded.");
+      }
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to load result review queue."); }
+    finally { setBusy(false); }
+  }
+
+  async function moderateResult(item: typeof resultCandidates[number], decision: "approve"|"withhold"|"correct"|"revoke") {
+    if (!supabase) return;
+    let reason: string | null = null;
+    let correctedScore: number | undefined;
+    if (decision === "correct") {
+      const scoreText = window.prompt("Enter corrected score (number only):", String(item.published_score ?? item.score));
+      if (scoreText === null) return;
+      correctedScore = Number(scoreText);
+      if (!Number.isFinite(correctedScore) || correctedScore < 0) { setError("Enter a valid score of 0 or more."); return; }
+      reason = window.prompt("Reason for score correction (required):")?.trim() ?? "";
+      if (reason.length < 5) { setError("Please enter a correction reason (at least 5 characters)."); return; }
+    } else if (decision !== "approve") {
+      reason = window.prompt("Reason for " + decision + " (required):")?.trim() ?? "";
+      if (reason.length < 5) { setError("Please enter a reason (at least 5 characters)."); return; }
+    }
+    const actionLabel = decision === "approve" ? "approve" : decision;
+    if (!window.confirm(item.student_display_name + " — " + actionLabel + " result?")) return;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", {
+        body: { action: "review_result", attempt_id: item.attempt_id, decision, reason, ...(decision === "correct" ? { corrected_score: correctedScore } : {}) }
+      });
+      if (invokeError || data?.error) setError(invokeError?.message ?? data?.error ?? "Result review failed.");
+      else {
+        setMessage("Result " + decision + " saved. Publication is still separate.");
+        await loadResultCandidates();
+      }
+    } catch (e) { setError(e instanceof Error ? e.message : "Result review failed."); }
+    finally { setBusy(false); }
+  }
+
+  async function publishApprovedResults() {
+    if (!supabase || !window.confirm("Publish all approved results and calculate age-group ranks? This makes them visible after participant portal support is enabled.")) return;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "publish_results", competition_id: resultsCompetitionId } });
+      if (invokeError || data?.error) setError(invokeError?.message ?? data?.error ?? "Result publication failed.");
+      else {
+        setMessage((data?.result?.published_count ?? 0) + " results published with age-group ranks.");
+        await loadResultCandidates();
+      }
+    } catch (e) { setError(e instanceof Error ? e.message : "Result publication failed."); }
+    finally { setBusy(false); }
+  }
+
   async function loadAuditEvents() {
     if (!supabase || staffRole !== "super_admin") return;
     setBusy(true); setError(""); setMessage("");
@@ -1590,6 +1653,24 @@ function AdminConsole() {
               <div><strong>{item.action.replaceAll("_"," ")}</strong><small>{item.entity_type}{item.entity_id ? " · " + item.entity_id.slice(0,12) : ""}</small></div>
               <div><span>{new Date(item.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})} IST</span><small>{item.actor_kind} · {item.actor_user_id ? item.actor_user_id.slice(0,8) : "System"}</small></div>
             </article>)}</div> : <p className="form-note">No activity events are available yet.</p> : <p className="form-note">Load the log to view recent staff actions. Access is restricted to Super Admin.</p>}
+          </section>
+          <section className="admin-results-panel">
+            <div className="admin-queue-chart-heading"><strong>Results moderation & age-wise ranking</strong><small>Server-scored records only · official answer keys remain private</small></div>
+            <div className="admin-results-actions">
+              <button type="button" className="secondary" onClick={loadResultCandidates} disabled={busy}>{busy ? "Loading…" : resultCandidatesLoaded ? "Refresh results" : "Load scored results"}</button>
+              {staffRole !== "reviewer" && <button type="button" className="primary" onClick={publishApprovedResults} disabled={busy || !resultCandidatesLoaded || !resultCandidates.some(item => ["approved","corrected"].includes(item.result_status ?? ""))}>Publish approved results & calculate ranks</button>}
+            </div>
+            {resultCandidatesLoaded ? resultCandidates.length ? <div className="admin-results-list">{resultCandidates.map(item => <article key={item.attempt_id}>
+              <div className="admin-result-person"><strong>{item.student_display_name}</strong><small>{item.public_registration_id || "Registration pending"} · {item.age_group_label}</small><small>Exam score: {item.score} · Submitted: {item.submitted_at ? new Date(item.submitted_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"}) : "—"}</small></div>
+              <div className="admin-result-status"><span>{item.result_status ?? "Awaiting review"}</span>{item.published_at ? <small>Published · Rank {item.rank_position ?? "—"}</small> : <small>Not published</small>}</div>
+              {staffRole !== "reviewer" && <div className="admin-result-controls">
+                <button type="button" className="secondary" disabled={busy || item.result_status === "revoked"} onClick={()=>moderateResult(item,"approve")}>Approve</button>
+                <button type="button" className="secondary" disabled={busy || item.result_status === "revoked"} onClick={()=>moderateResult(item,"withhold")}>Withhold</button>
+                <button type="button" className="secondary" disabled={busy || item.result_status === "revoked"} onClick={()=>moderateResult(item,"correct")}>Correct</button>
+                <button type="button" className="secondary" disabled={busy || item.result_status === "revoked"} onClick={()=>moderateResult(item,"revoke")}>Revoke</button>
+              </div>}
+            </article>)}</div> : <p className="form-note">No scored, eligible exam attempts are ready for moderation yet. Results will appear here after the competition exam is completed and server scoring finishes.</p> : <p className="form-note">Load the queue to review completed exam scores. Only Competition Admin and Super Admin can change results or publish ranks.</p>}
+            <p className="form-note">Ranking uses competition rank within each age group: tied scores share the same rank (1, 1, 3). Corrected or revoked results invalidate existing certificates; new certificate issuance is a separate release step.</p>
           </section>}
         </div>
       </section>}
