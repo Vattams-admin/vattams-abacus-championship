@@ -129,6 +129,36 @@ Deno.serve(async req => {
   if (!role || !["super_admin", "competition_admin", "reviewer", "account_creator"].includes(role)) return reply({ error: "Staff authorization required" }, 403, origin);
 
 
+  const isUuid = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+  if (action === "list_result_candidates") {
+    if (!["super_admin", "competition_admin", "reviewer"].includes(role)) return reply({ error: "Result review permission required" }, 403, origin);
+    if (!isUuid(body.competition_id)) return reply({ error: "Valid competition ID is required" }, 400, origin);
+    const { data, error } = await admin.schema("abacus").rpc("admin_list_result_candidates", { p_actor_user_id: user.id, p_competition_id: body.competition_id });
+    if (error) return reply({ error: error.message }, 422, origin);
+    return reply({ ok: true, result: data ?? [] }, 200, origin);
+  }
+  if (action === "review_result") {
+    if (!["super_admin", "competition_admin"].includes(role)) return reply({ error: "Only Competition Admin or Super Admin can moderate results" }, 403, origin);
+    if (!isUuid(body.attempt_id) || !["approve", "withhold", "correct", "revoke"].includes(String(body.decision))) return reply({ error: "Invalid result review request" }, 400, origin);
+    if (body.reason !== undefined && (typeof body.reason !== "string" || body.reason.length > 1000)) return reply({ error: "Invalid review reason" }, 400, origin);
+    if (body.decision === "correct" && (typeof body.corrected_score !== "number" || !Number.isFinite(body.corrected_score) || body.corrected_score < 0)) return reply({ error: "A valid corrected score is required" }, 400, origin);
+    if (body.decision !== "correct" && body.corrected_score !== undefined) return reply({ error: "Corrected score is only valid for a correction" }, 400, origin);
+    const { data, error } = await admin.schema("abacus").rpc("admin_review_result", {
+      p_actor_user_id: user.id, p_attempt_id: body.attempt_id, p_decision: body.decision,
+      p_reason: typeof body.reason === "string" ? body.reason.trim() : null,
+      p_corrected_score: body.decision === "correct" ? body.corrected_score : null
+    });
+    if (error) return reply({ error: error.message }, error.code === "42501" ? 403 : error.code === "P0002" ? 404 : 422, origin);
+    return reply({ ok: true, result: data }, 200, origin);
+  }
+  if (action === "publish_results") {
+    if (!["super_admin", "competition_admin"].includes(role)) return reply({ error: "Only Competition Admin or Super Admin can publish results" }, 403, origin);
+    if (!isUuid(body.competition_id)) return reply({ error: "Valid competition ID is required" }, 400, origin);
+    const { data, error } = await admin.schema("abacus").rpc("admin_publish_results", { p_actor_user_id: user.id, p_competition_id: body.competition_id });
+    if (error) return reply({ error: error.message }, error.code === "42501" ? 403 : error.code === "55000" ? 409 : 422, origin);
+    return reply({ ok: true, result: data }, 200, origin);
+  }
+
   if (action === "create_pending_account") {
     if (role !== "account_creator") return reply({ error: "Only an account creator can submit staff or participant requests" }, 403, origin);
     const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "";
