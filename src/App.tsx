@@ -1123,6 +1123,7 @@ function AdminConsole() {
   const filteredReportLeads = registrationLeads.filter(item => reportDateMatch(item.created_at));
   const filteredReportPayments = pendingPayments.filter(item => reportDateMatch(item.submitted_at));
   const reportRecordCount = (registrationLeadsLoaded ? filteredReportLeads.length : 0) + (pendingPaymentsLoaded ? filteredReportPayments.length : 0) + (eligibilityLoaded ? eligibilityCandidates.length : 0) + (batchListLoaded ? approvedRegistrations.length : 0);
+  const reportLoadedModules = [registrationLeadsLoaded ? "Registration enquiries" : null,pendingPaymentsLoaded ? "Payment reviews" : null,eligibilityLoaded ? "Eligibility reviews" : null,batchListLoaded ? "Approved participants" : null].filter(Boolean).join(", ") || "No modules loaded";
   function exportAdminReport() {
     const period = reportFrom || reportTo ? (reportFrom || "Start") + " to " + (reportTo || "Present") : "All available dates";
     const rows: string[][] = [
@@ -1132,6 +1133,8 @@ function AdminConsole() {
       ["Admin role",staffRole === "super_admin" ? "Super Admin" : "Competition Admin","","","","",""],
       ["Competition","VATTAMS International Abacus Championship 2027 · 14 February 2027 · India","","","","",""],
       ["Data scope","Loaded records only","","","","",""],
+      ["Loaded modules",reportLoadedModules,"","","","",""],
+      ["Total included records",String(reportRecordCount),"","","","",""],
       ["Module","Record ID","Name","Status","Amount INR","Date","Reference"]
     ];
     if (registrationLeadsLoaded) filteredReportLeads.forEach(item => rows.push(["Registration enquiry",item.id,item.full_name,item.status,"",item.created_at,item.mobile_number]));
@@ -1552,6 +1555,7 @@ function AdminConsole() {
             <small className="admin-report-period">Report period: {reportFrom || reportTo ? (reportFrom || "Start") + " to " + (reportTo || "Present") : "All available dates"} · Loaded records only</small>
             <small className="admin-report-period">Admin role: {staffRole === "super_admin" ? "Super Admin" : "Competition Admin"} · VATTAMS International Abacus Championship 2027 · 14 February 2027 · India</small>
             <small className="admin-report-count">Records included: {reportRecordCount}</small>
+            <small className="admin-report-count">Loaded modules: {reportLoadedModules}</small>
             {staffRole === "super_admin" ? <div className="admin-report-grid">
               <article><span>Submitted payment amount</span><strong>{pendingPaymentsLoaded ? "₹" + filteredReportPayments.reduce((sum,p)=>sum+(Number(p.amount_inr)||0),0).toLocaleString("en-IN") : "—"}</strong><small>{pendingPaymentsLoaded ? "Amount in the payment review queue" : "Load payment reviews first"}</small></article>
               <article><span>Registration enquiry statuses</span><strong>{registrationLeadsLoaded ? new Set(filteredReportLeads.map(x=>x.status)).size : "—"}</strong><small>{registrationLeadsLoaded ? "Distinct statuses in loaded enquiries" : "Load enquiries first"}</small></article>
