@@ -145,6 +145,7 @@ type RouteChromeProps = {
   t: (key: string) => string;
   language: Language;
   changeLanguage?: (next: Language) => void;
+  adminVisible?: boolean;
 };
 
 function HeaderBrand({ t }: { t: (key: string) => string }) {
@@ -162,14 +163,14 @@ const portalLoginLabels: Record<Language, Record<string, string>> = {
   ml: { portalParticipantLogin: "പങ്കാളി ലോഗിൻ", portalGuardianLogin: "രക്ഷിതാവ് ലോഗിൻ", portalAdminLogin: "അഡ്മിൻ ലോഗിൻ" }
 };
 
-function HeaderTools({ view, t, language, changeLanguage }: RouteChromeProps & { changeLanguage: (next: Language) => void }) {
+function HeaderTools({ view, t, language, changeLanguage, adminVisible = false }: RouteChromeProps & { changeLanguage: (next: Language) => void }) {
   return <div className="topbar-tools">
     <label className="language-picker"><span>{t("languageLabel")}</span><select aria-label="Select language" value={language} onChange={event => changeLanguage(event.target.value as Language)}>
       <option value="en">English</option><option value="ta">தமிழ்</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option>
     </select></label>
     {view !== "exam" && view !== "admin" && <span className="online-pill"><i /> {t("online")}</span>}
     {view !== "exam" && <nav className="login-shortcuts" aria-label="Login portals">
-      {([["account",t("portalParticipantLogin")],["guardian",t("portalGuardianLogin")],["admin",t("portalAdminLogin")]] as const).map(([id,label]) =>
+      {([["account",t("portalParticipantLogin")],["guardian",t("portalGuardianLogin")],["admin",t("portalAdminLogin")]] as const).filter(([id]) => id !== "admin" || adminVisible).map(([id,label]) =>
         <a key={id} href={routePaths[id]} aria-current={view === id ? "page" : undefined} onClick={event => {
           if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
           event.preventDefault(); window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: id }));
@@ -268,6 +269,7 @@ function RouteFooter({ view, t }: { view: PortalView; t: (key: string) => string
 
 function App() {
   const [view, setView] = useState<PortalView>(() => viewFromPath(window.location.pathname));
+  const [adminVisible, setAdminVisible] = useState(false);
   const [language, setLanguage] = useState<Language>(() => { const saved = window.localStorage.getItem("vattams-abacus-language"); return saved === "ta" || saved === "hi" || saved === "te" || saved === "kn" || saved === "ml" ? saved : "en"; });
   const t = (key: string) => portalLoginLabels[language]?.[key] ?? adminTranslations[language]?.[key] ?? extraTranslations[language]?.[key] ?? registrationTranslations[language]?.[key] ?? translations[language][key] ?? translations.en[key] ?? key;
   function changeLanguage(next: Language) { setLanguage(next); window.localStorage.setItem("vattams-abacus-language", next); }
@@ -279,11 +281,14 @@ function App() {
   }
 
   useEffect(() => {
+    const handleSuperAdminStatus = (event: Event) => setAdminVisible((event as CustomEvent<boolean>).detail === true);
+    window.addEventListener("abacus:super-admin-status", handleSuperAdminStatus);
     const handleNavigate = (event: Event) => navigateTo((event as CustomEvent<PortalView>).detail);
     const handlePopState = () => setView(viewFromPath(window.location.pathname));
     window.addEventListener("abacus:navigate", handleNavigate);
     window.addEventListener("popstate", handlePopState);
     return () => {
+      window.removeEventListener("abacus:super-admin-status", handleSuperAdminStatus);
       window.removeEventListener("abacus:navigate", handleNavigate);
       window.removeEventListener("popstate", handlePopState);
     };
@@ -347,7 +352,7 @@ function App() {
   return (
     <LanguageContext.Provider value={{ t, language }}>
     <main className={`shell page-shell page-${view}`}>
-      <RouteHeader view={view} t={t} language={language} changeLanguage={changeLanguage} />
+      <RouteHeader view={view} t={t} language={language} changeLanguage={changeLanguage} adminVisible={adminVisible} />
 
       {view === "overview" && <section className="hero hero-premium">
         <div className="hero-copy">
@@ -1145,6 +1150,7 @@ function AdminConsole() {
     const verify = async (email: string | null) => {
       setSignedInEmail(email);
       setStaffRole(null);
+      window.dispatchEvent(new CustomEvent("abacus:super-admin-status", { detail: false }));
       if (!email) { setAuthReady(true); return; }
       setAuthReady(false);
       const { data, error: accessError } = await client.functions.invoke("abacus-admin-workflow", {
@@ -1152,8 +1158,10 @@ function AdminConsole() {
       });
       if (!alive) return;
       if (accessError) setError(accessError.message);
-      else if (data?.authorized && typeof data.role === "string") setStaffRole(data.role);
-      else setError("This account has no active Admin / Staff role. Contact the super admin.");
+      else if (data?.authorized && typeof data.role === "string") {
+        setStaffRole(data.role);
+        window.dispatchEvent(new CustomEvent("abacus:super-admin-status", { detail: data.role === "super_admin" }));
+      } else setError("This account has no active Admin / Staff role. Contact the super admin.");
       setAuthReady(true);
     };
     // INITIAL_SESSION and subsequent auth events provide the user snapshot;
