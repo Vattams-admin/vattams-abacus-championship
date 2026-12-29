@@ -495,7 +495,7 @@ function Overview({ onRegister }: { onRegister: () => void }) {
           <div><span>04 · SHINE</span><h3>Every child can shine.</h3></div>
         </article>
         <article className="home-photo-card home-photo-vattams">
-          <img src="/1798529862811.png" alt="VATTAMS Abacus Championship family celebrating a child’s achievement" loading="lazy" />
+          <img src="/1798527089270.png" alt="VATTAMS Abacus Championship family celebrating a child’s achievement" loading="lazy" />
           <div><span>05 · BELONG</span><h3>A proud moment for every family.</h3></div>
         </article>
       </div>    </section>
