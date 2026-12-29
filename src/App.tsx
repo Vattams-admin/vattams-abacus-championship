@@ -367,7 +367,7 @@ function App() {
             <span><b>SECURE</b><small>{t("homeProofSecure")}</small></span>
           </div>
         </div>
-        <div className="hero-visual">
+        <div className="hero-visual championship-visual">
           <div className="visual-glow" />
           <div className="visual-topline"><span>{t("homeMethod")}</span><span className="live-indicator"><i /> {t("homePortal")}</span></div>
           <div className="hero-art" aria-label="Japanese Soroban with one heaven bead and four earth beads per rod">
