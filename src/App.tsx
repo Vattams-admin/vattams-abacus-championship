@@ -436,7 +436,7 @@ function RegisterInfo() {
     }
   }
 
-  return <div className="panel">
+  return <div className="panel registration-page">
     <p className="eyebrow">{t("registerEyebrow")}</p>
     <h1>{t("registerTitle")}</h1>
     <section className="registration-overview" aria-label="Registration process and fee">
