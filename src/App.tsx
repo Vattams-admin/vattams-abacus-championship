@@ -2239,17 +2239,19 @@ function downloadStudentPracticeCsv(progress:PracticeProgress,language:Language)
 function FilterablePracticeHistory({records,language,heading}:{records:Array<{date:string;score:number;total:number;percent:number}>;language:Language;heading:string}) {
  const [range,setRange]=useState<"7"|"30"|"all">("30");
  const labels={
- en:{week:"7 days",month:"30 days",all:"All",empty:"No practice in this period.",export:"Export this range"},
- ta:{week:"7 நாட்கள்",month:"30 நாட்கள்",all:"அனைத்தும்",empty:"இந்த காலத்தில் பயிற்சி இல்லை.",export:"இந்த பதிவுகளை CSV ஆகப் பதிவிறக்கு"},
- hi:{week:"7 दिन",month:"30 दिन",all:"सभी",empty:"इस अवधि में अभ्यास नहीं है।",export:"इस अवधि का CSV डाउनलोड करें"},
- te:{week:"7 రోజులు",month:"30 రోజులు",all:"అన్నీ",empty:"ఈ వ్యవధిలో అభ్యాసం లేదు.",export:"ఈ వివరాలను CSVగా డౌన్‌లోడ్ చేయండి"},
- kn:{week:"7 ದಿನಗಳು",month:"30 ದಿನಗಳು",all:"ಎಲ್ಲಾ",empty:"ಈ ಅವಧಿಯಲ್ಲಿ ಅಭ್ಯಾಸವಿಲ್ಲ.",export:"ಈ ಅವಧಿಯ CSV ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ"},
- ml:{week:"7 ദിവസം",month:"30 ദിവസം",all:"എല്ലാം",empty:"ഈ കാലയളവിൽ പരിശീലനമില്ല.",export:"ഈ കാലയളവിലെ CSV ഡൗൺലോഡ് ചെയ്യുക"}
+ en:{week:"7 days",month:"30 days",all:"All",empty:"No practice in this period.",export:"Export this range",count:"Practices",average:"Average",best:"Best"},
+ ta:{week:"7 நாட்கள்",month:"30 நாட்கள்",all:"அனைத்தும்",empty:"இந்த காலத்தில் பயிற்சி இல்லை.",export:"இந்த பதிவுகளை CSV ஆகப் பதிவிறக்கு",count:"பயிற்சிகள்",average:"சராசரி",best:"சிறந்த மதிப்பெண்"},
+ hi:{week:"7 दिन",month:"30 दिन",all:"सभी",empty:"इस अवधि में अभ्यास नहीं है।",export:"इस अवधि का CSV डाउनलोड करें",count:"अभ्यास",average:"औसत",best:"सर्वश्रेष्ठ"},
+ te:{week:"7 రోజులు",month:"30 రోజులు",all:"అన్నీ",empty:"ఈ వ్యవధిలో అభ్యాసం లేదు.",export:"ఈ వివరాలను CSVగా డౌన్‌లోడ్ చేయండి",count:"అభ్యాసాలు",average:"సగటు",best:"ఉత్తమం"},
+ kn:{week:"7 ದಿನಗಳು",month:"30 ದಿನಗಳು",all:"ಎಲ್ಲಾ",empty:"ಈ ಅವಧಿಯಲ್ಲಿ ಅಭ್ಯಾಸವಿಲ್ಲ.",export:"ಈ ಅವಧಿಯ CSV ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",count:"ಅಭ್ಯಾಸಗಳು",average:"ಸರಾಸರಿ",best:"ಅತ್ಯುತ್ತಮ"},
+ ml:{week:"7 ദിവസം",month:"30 ദിവസം",all:"എല്ലാം",empty:"ഈ കാലയളവിൽ പരിശീലനമില്ല.",export:"ഈ കാലയളവിലെ CSV ഡൗൺലോഡ് ചെയ്യുക",count:"പരിശീലനങ്ങൾ",average:"ശരാശരി",best:"മികച്ചത്"}
  }[language];
  const cutoff=new Date();cutoff.setHours(0,0,0,0);cutoff.setDate(cutoff.getDate()-(range==="7"?6:29));
  const filtered=records.filter(item=>range==="all"||new Date(item.date+"T00:00:00").getTime()>=cutoff.getTime());
+ const rangeAverage=filtered.length?Math.round(filtered.reduce((sum,item)=>sum+item.percent,0)/filtered.length):0;
+ const rangeBest=filtered.length?Math.max(...filtered.map(item=>item.percent)):0;
  const exportRange=()=>{const cell=(value:unknown)=>'"'+String(value??"").replace(/"/g,'""')+'"';const csv="\uFEFF"+[["Practice date","Score","Accuracy"],...filtered.map(item=>[item.date,item.score+"/"+item.total,item.percent+"%"])].map(row=>row.map(cell).join(",")).join("\r\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const link=document.createElement("a");link.href=url;link.download="vattams-practice-history-"+range+"-days.csv";document.body.appendChild(link);link.click();link.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);};
- return <div className="learning-history"><div className="weekly-goal-head"><h4>{heading}</h4><div className="history-range-controls"><button type="button" className={range==="7"?"active": "secondary"} onClick={()=>setRange("7")}>{labels.week}</button><button type="button" className={range==="30"?"active":"secondary"} onClick={()=>setRange("30")}>{labels.month}</button><button type="button" className={range==="all"?"active":"secondary"} onClick={()=>setRange("all")}>{labels.all}</button></div></div>{filtered.length? <><button type="button" className="secondary" onClick={exportRange}>{labels.export}</button>{filtered.map((item,index)=><article key={item.date+"-"+index}><span>{item.date}</span><div className="learning-progress-track"><i style={{width:Math.max(0,Math.min(100,item.percent))+"%"}}/></div><strong>{item.score}/{item.total} · {item.percent}%</strong></article>)}</>:<p>{labels.empty}</p>}</div>;
+ return <div className="learning-history"><div className="weekly-goal-head"><h4>{heading}</h4><div className="history-range-controls"><button type="button" className={range==="7"?"active": "secondary"} onClick={()=>setRange("7")}>{labels.week}</button><button type="button" className={range==="30"?"active":"secondary"} onClick={()=>setRange("30")}>{labels.month}</button><button type="button" className={range==="all"?"active":"secondary"} onClick={()=>setRange("all")}>{labels.all}</button></div></div>{filtered.length? <><div className="learning-stats history-range-summary"><article><small>{labels.count}</small><strong>{filtered.length}</strong></article><article><small>{labels.average}</small><strong>{rangeAverage}%</strong></article><article><small>{labels.best}</small><strong>{rangeBest}%</strong></article></div><button type="button" className="secondary" onClick={exportRange}>{labels.export}</button>{filtered.map((item,index)=><article key={item.date+"-"+index}><span>{item.date}</span><div className="learning-progress-track"><i style={{width:Math.max(0,Math.min(100,item.percent))+"%"}}/></div><strong>{item.score}/{item.total} · {item.percent}%</strong></article>)}</>:<p>{labels.empty}</p>}</div>;
 }
 
 function StudentLearningDashboard() {
