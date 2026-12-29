@@ -159,6 +159,13 @@ function HeaderTools({ view, t, language, changeLanguage }: RouteChromeProps & {
       <option value="en">English</option><option value="ta">தமிழ்</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option>
     </select></label>
     {view !== "exam" && view !== "admin" && <span className="online-pill"><i /> {t("online")}</span>}
+    {view !== "exam" && <nav className="login-shortcuts" aria-label="Login portals">
+      {([["account","Participant Login"],["guardian","Guardian Login"],["admin","Admin Login"]] as const).map(([id,label]) =>
+        <a key={id} href={routePaths[id]} aria-current={view === id ? "page" : undefined} onClick={event => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault(); window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: id }));
+        }}>{label}</a>)}
+    </nav>}
     {(view === "account" || view === "guardian") && <NotificationCenter />}
   </div>;
 }
