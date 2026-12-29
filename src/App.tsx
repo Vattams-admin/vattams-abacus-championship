@@ -1122,7 +1122,14 @@ function AdminConsole() {
   const filteredReportLeads = registrationLeads.filter(item => reportDateMatch(item.created_at));
   const filteredReportPayments = pendingPayments.filter(item => reportDateMatch(item.submitted_at));
   function exportAdminReport() {
-    const rows: string[][] = [["Module","Record ID","Name","Status","Amount INR","Date","Reference"]];
+    const period = reportFrom || reportTo ? (reportFrom || "Start") + " to " + (reportTo || "Present") : "All available dates";
+    const rows: string[][] = [
+      ["Report classification","CONFIDENTIAL - FOR AUTHORISED ADMIN USE ONLY","","","","",""],
+      ["Generated at",new Date().toLocaleString("en-IN"),"","","","",""],
+      ["Report period",period,"","","","",""],
+      ["Data scope","Loaded records only","","","","",""],
+      ["Module","Record ID","Name","Status","Amount INR","Date","Reference"]
+    ];
     if (registrationLeadsLoaded) filteredReportLeads.forEach(item => rows.push(["Registration enquiry",item.id,item.full_name,item.status,"",item.created_at,item.mobile_number]));
     if (pendingPaymentsLoaded) filteredReportPayments.forEach(item => rows.push(["Payment review",item.id,item.registrations?.student_display_name ?? "",item.status,String(item.amount_inr),item.submitted_at,item.provider_reference]));
     if (eligibilityLoaded) eligibilityCandidates.forEach(item => rows.push(["Eligibility review",item.id,item.student_display_name,item.eligibility_status,"",item.date_of_birth,item.public_registration_id]));
