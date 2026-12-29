@@ -1812,3 +1812,31 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffd36b!important;outline
   .page-overview .page-header .brand small{max-width:145px}
   .page-overview .language-picker select{max-width:88px}
 }
+
+
+/* Header alignment fix: keep logo clear of the portal login tabs */
+.page-overview .page-header .topbar-tools{display:contents}
+.page-overview .page-header .language-picker{
+  grid-column:3;grid-row:1;justify-self:end;align-self:start;margin-top:2px;
+}
+.page-overview .page-header .online-pill{display:none}
+.page-overview .page-header .login-shortcuts{
+  grid-column:1/-1;grid-row:2;align-self:center;
+  margin:0;padding:10px 0 0;
+}
+.page-overview .page-header .brand{align-self:start;margin-top:0}
+@media(max-width:760px){
+  .page-overview .page-header{align-items:start;row-gap:8px;padding-top:10px}
+  .page-overview .page-header .brand{grid-column:1;grid-row:1;align-self:start;margin-top:0}
+  .page-overview .page-header .language-picker{grid-column:2;grid-row:1;align-self:start;margin-top:0}
+  .page-overview .page-header-context{grid-column:1/-1;grid-row:2}
+  .page-overview .page-header .login-shortcuts{
+    grid-column:1/-1;grid-row:3;display:flex;
+    width:100%;margin:0;padding:9px 0 0;
+    justify-content:stretch;gap:5px;
+  }
+  .page-overview .page-header .login-shortcuts a{
+    flex:1 1 0;min-width:0;white-space:normal;
+    padding:7px 4px;font-size:9px;line-height:1.25;
+  }
+}
