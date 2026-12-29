@@ -7,6 +7,8 @@ type DashboardData = {
   verified_income_inr:number; refunded_inr:number; expenses_inr:number; net_profit_loss_inr:number;
   verified_payments:number; pending_payments:number; registrations:number; eligible:number; leads:number; converted_leads:number;
   recent_expenses:Array<{id:string;category:string;description:string;amount_inr:number;expense_date:string}>;
+  income_accounts:Array<{key:string;label:string;verified_total_inr:number;transaction_count:number;transactions:Array<{id:string;date:string;registration:string;participant:string;description:string;amount_inr:number;status:string;reference:string|null}>}>;
+  expense_accounts:Array<{key:string;label:string;total_inr:number;transaction_count:number;transactions:Array<{id:string;date:string;description:string;amount_inr:number;status:string}>}>;
 };
 const money=(v:number)=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2}).format(v);
 export function AdminInsights(){
@@ -55,6 +57,27 @@ export function AdminInsights(){
     <div className="insight-box"><h4>Top visited pages</h4>
      {data.pages.length?data.pages.map(p=><p className="insight-page" key={p.page_path}><span>{p.page_path}</span><strong>{p.views}</strong></p>):<p>No visits recorded yet.</p>}
     </div>
+   </div>
+   <div className="insight-box insight-ledger"><h4>Competition transaction accounts</h4>
+    <p className="form-note">Open an account group to view its multiple transaction records. Only verified payments count as income.</p>
+    <details open><summary><strong>Income accounts</strong> · {money(data.verified_income_inr)} verified</summary>
+     {data.income_accounts.length?data.income_accounts.map(account=><details className="insight-ledger-account" key={account.key}>
+      <summary><strong>{account.label}</strong><span>{account.transaction_count} records · {money(account.verified_total_inr)} verified</span></summary>
+      {account.transactions.map(tx=><article className="insight-ledger-row" key={tx.id}>
+       <div><strong>{tx.participant}</strong><small>{tx.registration} · {tx.date?new Date(tx.date).toLocaleDateString("en-IN"):"Date unavailable"}</small>{tx.reference&&<small>Ref: {tx.reference}</small>}</div>
+       <div><strong>{money(tx.amount_inr)}</strong><small className={tx.status==="verified"?"ledger-verified":tx.status==="pending"?"ledger-pending":"ledger-muted"}>{tx.status.replaceAll("_"," ")}</small></div>
+      </article>)}
+     </details>):<p className="form-note">No income transactions recorded yet.</p>}
+    </details>
+    <details><summary><strong>Expense accounts</strong> · {money(data.expenses_inr)} recorded</summary>
+     {data.expense_accounts.length?data.expense_accounts.map(account=><details className="insight-ledger-account" key={account.key}>
+      <summary><strong>{account.label}</strong><span>{account.transaction_count} records · {money(account.total_inr)}</span></summary>
+      {account.transactions.map(tx=><article className="insight-ledger-row" key={tx.id}>
+       <div><strong>{tx.description}</strong><small>{tx.date?new Date(tx.date+"T00:00:00").toLocaleDateString("en-IN"):"Date unavailable"}</small></div>
+       <div><strong>{money(tx.amount_inr)}</strong><small className="ledger-muted">Recorded</small></div>
+      </article>)}
+     </details>):<p className="form-note">No expense transactions recorded yet.</p>}
+    </details>
    </div>
    <div className="insight-box"><h4>Add business expense</h4>
     <form className="insight-expense-form" onSubmit={saveExpense}>
