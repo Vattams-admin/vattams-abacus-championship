@@ -2313,7 +2313,7 @@ function PaidPracticeSessionCenter() {
     <span className="card-number">PAID PRACTICE · 160 QUESTIONS</span>
     <h3>Abacus Practice Session</h3>
     <p>160 questions · 30 minutes · 5 sessions maximum per day (shared across both modes).</p>
-    {!session && <div className="practice-controls"><label htmlFor="paid-practice-mode">Practice mode</label><select id="paid-practice-mode" value={mode} onChange={e=>setMode(e.target.value as "daily"|"single")}><option value="daily">Daily Practice</option><option value="single">Single Practice</option></select></div>}
+    {(!session || result) && <div className="practice-controls"><label htmlFor="paid-practice-mode">Practice mode</label><select id="paid-practice-mode" value={mode} onChange={e=>setMode(e.target.value as "daily"|"single")}><option value="daily">Daily Practice</option><option value="single">Single Practice</option></select></div>}
     {!session ? <button className="primary" type="button" disabled={busy} onClick={()=>void start()}>{busy?"Loading…":"Start / Resume Practice"}</button> : <>
       <p>{session.practice_mode==="single"?"Single Practice":"Daily Practice"} · {session.practice_date} · Session {session.session_no} of 5 · {session.daily_sessions_used}/5 used today</p>
       <div className="daily-answer-progress"><div><strong>Answered: {answeredCount}/160</strong><span>Remaining: {160-answeredCount}</span></div><div className="learning-progress-track"><i style={{width:(answeredCount/160*100)+"%"}}/></div></div>
