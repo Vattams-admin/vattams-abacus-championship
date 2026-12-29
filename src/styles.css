@@ -856,3 +856,41 @@ img, video, canvas, svg { max-width: 100%; }
 
 .admin-report-period{display:block;margin:2px 0 12px;color:#64748b;font-size:11px;font-weight:600}
 @media print{.admin-report-panel .admin-report-period{color:#333!important;font-size:10px!important}}
+
+
+/* Daily practice arithmetic in traditional vertical-column layout. */
+.vertical-arithmetic-question {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: min(100%, 12rem);
+  width: fit-content;
+  margin: 0.65rem 0 1rem;
+  padding: 0.9rem 1.25rem;
+  border: 1px solid var(--border, #d8dee9);
+  border-radius: 0.85rem;
+  background: var(--surface, #fff);
+  color: var(--text, #172033);
+  font-variant-numeric: tabular-nums;
+}
+.vertical-arithmetic-row {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(4.5rem, auto);
+  justify-content: end;
+  gap: 0.45rem;
+  min-height: 2rem;
+  align-items: center;
+  font-size: clamp(1.25rem, 5vw, 1.65rem);
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: right;
+}
+.vertical-arithmetic-operator {
+  text-align: center;
+  color: var(--accent, #d97706);
+}
+.vertical-arithmetic-answer-line {
+  height: 2px;
+  margin: 0.35rem 0 0 1.9rem;
+  background: currentColor;
+  opacity: 0.75;
+}
