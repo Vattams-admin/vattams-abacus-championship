@@ -839,6 +839,10 @@ img, video, canvas, svg { max-width: 100%; }
   body{background:#fff!important;color:#111!important}
   body *{visibility:hidden!important}
   .admin-report-panel,.admin-report-panel *{visibility:visible!important}
+  .guardian-hall-ticket,.guardian-hall-ticket *{visibility:visible!important}
+  .guardian-hall-ticket{position:absolute!important;left:0!important;top:0!important;width:100%!important;margin:0!important;padding:24px!important;border:2px solid #222!important;border-radius:0!important;background:#fff!important;color:#111!important;box-shadow:none!important}
+  .guardian-hall-ticket strong,.guardian-hall-ticket p,.guardian-hall-ticket small{color:#111!important}
+  .guardian-hall-ticket button{display:none!important}
   .admin-report-panel{position:absolute!important;left:0!important;top:0!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;background:#fff!important;color:#111!important;box-shadow:none!important}
   .admin-report-panel .admin-report-tools{display:none!important}
   .admin-report-panel .admin-queue-chart-heading strong,.admin-report-panel .admin-queue-chart-heading small,.admin-report-panel .admin-queue-footnote,.admin-report-panel .admin-report-grid article span,.admin-report-panel .admin-report-grid article small{color:#333!important}
