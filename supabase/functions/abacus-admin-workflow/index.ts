@@ -159,6 +159,60 @@ Deno.serve(async req => {
     return reply({ ok: true, result: data }, 200, origin);
   }
 
+  if (action === "get_payment_reconciliation") {
+    if (!["super_admin", "competition_admin"].includes(role)) return reply({ error: "Only Super Admin or Competition Admin can view payment reconciliation" }, 403, origin);
+    const competitionId = "0e9bd1aa-9380-41e7-81fb-94b094448a72";
+    const { data: payments, error } = await admin.schema("abacus").from("registration_payments")
+      .select("registration_id,payment_stage,amount_inr,status,provider_reference")
+      .eq("competition_id", competitionId).limit(5000);
+    if (error) return reply({ error: "Unable to load payment reconciliation data" }, 500, origin);
+    const byRegistration = new Map<string, { prebookingVerified: boolean; balanceVerified: boolean }>();
+    const stageStats = {
+      prebooking: { verifiedCount: 0, verifiedAmount: 0, pendingCount: 0, rejectedCount: 0 },
+      balance: { verifiedCount: 0, verifiedAmount: 0, pendingCount: 0, rejectedCount: 0 }
+    };
+    const referenceCounts = new Map<string, number>();
+    let amountMismatchCount = 0;
+    let verifiedTotalInr = 0;
+    for (const payment of payments ?? []) {
+      const stage = payment.payment_stage === "prebooking" ? "prebooking" : payment.payment_stage === "balance" ? "balance" : null;
+      if (!stage) continue;
+      const expectedAmount = stage === "prebooking" ? 399 : 799;
+      if (Number(payment.amount_inr) !== expectedAmount) amountMismatchCount++;
+      const current = byRegistration.get(payment.registration_id) ?? { prebookingVerified: false, balanceVerified: false };
+      if (payment.status === "verified") {
+        current[stage === "prebooking" ? "prebookingVerified" : "balanceVerified"] = true;
+        stageStats[stage].verifiedCount++;
+        stageStats[stage].verifiedAmount += Number(payment.amount_inr) || 0;
+        verifiedTotalInr += Number(payment.amount_inr) || 0;
+      } else if (payment.status === "pending") stageStats[stage].pendingCount++;
+      else if (payment.status === "rejected") stageStats[stage].rejectedCount++;
+      byRegistration.set(payment.registration_id, current);
+      const reference = typeof payment.provider_reference === "string" ? payment.provider_reference.trim().toUpperCase().replace(/\s+/g, "") : "";
+      if (reference.length >= 5) referenceCounts.set(reference, (referenceCounts.get(reference) ?? 0) + 1);
+    }
+    const records = [...byRegistration.values()];
+    const prebookingVerifiedRegistrations = records.filter(x => x.prebookingVerified).length;
+    const fullyPaidCount = records.filter(x => x.prebookingVerified && x.balanceVerified).length;
+    const balanceDueCount = records.filter(x => x.prebookingVerified && !x.balanceVerified).length;
+    const duplicateReferenceGroups = [...referenceCounts.values()].filter(count => count > 1).length;
+    return reply({ ok: true, result: {
+      paymentRecordCount: (payments ?? []).length,
+      prebooking: stageStats.prebooking,
+      balance: stageStats.balance,
+      prebookingVerifiedRegistrations,
+      fullyPaidCount,
+      balanceDueCount,
+      expectedTotalInr: prebookingVerifiedRegistrations * 1198,
+      verifiedTotalInr,
+      outstandingBalanceInr: balanceDueCount * 799,
+      duplicateReferenceGroups,
+      amountMismatchCount,
+      reconciledAt: new Date().toISOString(),
+      scope: "R2 registrations with payment records only; ₹399 pre-booking + ₹799 balance = ₹1,198 total"
+    } }, 200, origin);
+  }
+
   if (action === "create_pending_account") {
     if (role !== "account_creator") return reply({ error: "Only an account creator can submit staff or participant requests" }, 403, origin);
     const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "";
