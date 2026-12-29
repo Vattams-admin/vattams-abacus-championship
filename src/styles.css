@@ -3560,3 +3560,18 @@ body{
 @media(max-width:360px){
   .admin-console-root .admin-results-list .admin-result-controls button{flex:1 1 100%!important}
 }
+
+/* Participant dashboard: responsive navy and gold studio */
+.account-portal .participant-dashboard-identity{padding:22px!important;border:1px solid rgba(220,188,124,.38)!important;border-radius:18px!important;background:linear-gradient(125deg,#122b4b,#081629)!important;box-shadow:0 10px 26px rgba(0,0,0,.18)!important}
+.account-portal .participant-dashboard-identity .card-number{color:#e4c483!important;letter-spacing:.12em!important}
+.account-portal .participant-dashboard-identity h2{color:#fff3d9!important;font-size:clamp(23px,4vw,34px)!important;overflow-wrap:anywhere!important}
+.account-portal .participant-dashboard-identity p{color:#b9cbe0!important}
+.account-portal .practice-center,.account-portal .daily-practice-card{background:linear-gradient(145deg,#10233c,#0a1729)!important;border:1px solid rgba(210,180,119,.25)!important;border-radius:16px!important;padding:18px!important;color:#e7eef9!important;min-width:0!important}
+.account-portal .practice-heading{display:flex!important;align-items:flex-start!important;gap:12px!important;justify-content:space-between!important;flex-wrap:wrap!important}
+.account-portal .practice-center h3,.account-portal .daily-practice-card h3{color:#f3dfb8!important}
+.account-portal .practice-center .eyebrow,.account-portal .daily-practice-card .card-number{color:#e2bf7e!important}
+.account-portal .practice-center p,.account-portal .daily-practice-card p{color:#b9cbe0!important}
+.account-portal .practice-controls{display:flex!important;flex-wrap:wrap!important;gap:10px!important;align-items:center!important}
+.account-portal .practice-controls select,.account-portal .practice-controls input{min-width:0!important;max-width:100%!important}
+.account-portal .practice-center .practice-score{border:1px solid rgba(220,188,124,.35)!important;border-radius:12px!important;padding:8px 14px!important;color:#f1d49a!important}
+@media(max-width:600px){.account-portal .participant-dashboard-identity,.account-portal .practice-center,.account-portal .daily-practice-card{padding:13px!important;border-radius:13px!important}.account-portal .practice-controls{align-items:stretch!important;flex-direction:column!important}.account-portal .practice-controls select,.account-portal .practice-controls input{width:100%!important}.account-portal .practice-center button,.account-portal .daily-practice-card button{min-height:44px!important}}
