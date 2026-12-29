@@ -1728,6 +1728,38 @@ function AdminConsole() {
     finally { setBusy(false); }
   }
 
+  // Keep every admin module that has already been opened in sync with Supabase.
+  // Refresh only while the admin page is visible; never load untouched modules in the background.
+  useEffect(() => {
+    if (!authReady || !signedInEmail || !staffRole || !supabase) return;
+    let refreshing = false;
+    const refreshLoadedModules = async () => {
+      if (refreshing || document.visibilityState !== "visible") return;
+      refreshing = true;
+      try {
+        const tasks: Promise<void>[] = [];
+        if (registrationLeadsLoaded) tasks.push(loadRegistrationLeads());
+        if (pendingPaymentsLoaded) tasks.push(loadPendingPayments());
+        if (batchListLoaded) tasks.push(loadApprovedRegistrations());
+        if (eligibilityLoaded) tasks.push(loadEligibilityCandidates());
+        if (hallTicketsLoaded) tasks.push(loadHallTicketCandidates());
+        if (attendanceLoaded) tasks.push(loadAttendanceRecords());
+        if (resultCandidatesLoaded && ["super_admin","competition_admin"].includes(staffRole)) tasks.push(loadResultCandidates());
+        if (examControlRoom && ["super_admin","competition_admin"].includes(staffRole)) tasks.push(loadExamControlRoom());
+        if (paymentReconciliation && ["super_admin","competition_admin"].includes(staffRole)) tasks.push(loadPaymentReconciliation());
+        if (auditEventsLoaded && staffRole === "super_admin") tasks.push(loadAuditEvents());
+        await Promise.all(tasks);
+      } finally { refreshing = false; }
+    };
+    const timer = window.setInterval(() => { void refreshLoadedModules(); }, 30000);
+    const onVisibility = () => { if (document.visibilityState === "visible") void refreshLoadedModules(); };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [authReady, signedInEmail, staffRole, registrationLeadsLoaded, pendingPaymentsLoaded, batchListLoaded, eligibilityLoaded, hallTicketsLoaded, attendanceLoaded, resultCandidatesLoaded, examControlRoom !== null, paymentReconciliation !== null, auditEventsLoaded]);
+
   async function approveEligibilityCandidate(candidate: typeof eligibilityCandidates[number]) {
     if (!window.confirm(candidate.student_display_name + " — eligibility approve செய்யவா?")) return;
     if (!supabase) return;
