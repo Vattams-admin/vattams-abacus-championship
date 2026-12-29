@@ -497,7 +497,7 @@ function RegisterInfo() {
         <p className="form-note">இந்த தனிப்பட்ட இணைப்பை Guardian மட்டுமே திறந்து விவரங்களைச் சரிபார்த்து ஒப்புதல் அளிக்க வேண்டும். இதற்குப் Participant login தேவையில்லை.</p>
         <label htmlFor="guardian-student-name">{t("participantNameLabel")}</label>
         <input id="guardian-student-name" required minLength={2} maxLength={120} value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder={t("entryName")} />
-        <label htmlFor="guardian-student-dob">{t("dob")}</label>
+        <label htmlFor="guardian-student-dob">Child / Participant Date of Birth · குழந்தையின் பிறந்த தேதி</label>
         <input id="guardian-student-dob" type="date" required max={todayIndia} value={dob} onChange={e => setDob(e.target.value)} />
         <small className="registration-field-help">Use the participant’s actual date of birth. Future dates are not accepted.</small>
         <div className="consent-summary"><strong>{t("consentSummary")}</strong><p>{t("consentSummaryText")}</p></div>
