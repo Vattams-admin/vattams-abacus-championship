@@ -3161,3 +3161,80 @@ body{
   .admin-console-root .admin-quick-actions .hero-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
   .admin-console-root .admin-quick-actions .hero-actions button{min-height:42px!important;font-size:11px!important}
 }
+
+
+/* Admin operations modules — clearer section hierarchy and action groups */
+.admin-console-root .admin-command-center .admin-queue-chart-heading{
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+  justify-content:space-between!important;gap:8px 14px!important;
+  margin:0 0 14px!important;padding-bottom:11px!important;
+  border-bottom:1px solid rgba(226,198,143,.16)!important;
+}
+.admin-console-root .admin-command-center .admin-queue-chart-heading strong{
+  color:#f6e7c6!important;font-size:15px!important;font-weight:850!important;
+  letter-spacing:-.015em!important;
+}
+.admin-console-root .admin-command-center .admin-queue-chart-heading small{
+  color:#b3c2d5!important;font-size:11px!important;line-height:1.5!important;
+}
+.admin-console-root .admin-command-center .admin-audit-panel>button,
+.admin-console-root .admin-command-center .admin-payment-reconciliation>button,
+.admin-console-root .admin-command-center .admin-exam-control-panel>button{
+  min-height:42px!important;margin:2px 0 13px!important;padding:10px 15px!important;
+  border:1px solid rgba(226,198,143,.35)!important;border-radius:11px!important;
+  background:rgba(224,190,119,.12)!important;color:#f5e8c9!important;
+  font-size:12px!important;font-weight:800!important;
+}
+.admin-console-root .admin-command-center .admin-hall-actions,
+.admin-console-root .admin-command-center .admin-results-actions{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:9px!important;margin:4px 0 14px!important;
+}
+.admin-console-root .admin-command-center .admin-results-actions{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+}
+.admin-console-root .admin-command-center .admin-hall-actions button,
+.admin-console-root .admin-command-center .admin-results-actions button{
+  min-width:0!important;min-height:43px!important;padding:10px 12px!important;
+  border-radius:11px!important;font-size:11px!important;font-weight:800!important;
+  line-height:1.35!important;
+}
+.admin-console-root .admin-command-center .admin-results-list,
+.admin-console-root .admin-command-center .admin-hall-list,
+.admin-console-root .admin-command-center .admin-exam-session-list,
+.admin-console-root .admin-command-center .admin-audit-list{
+  display:grid!important;gap:8px!important;margin-top:12px!important;
+}
+.admin-console-root .admin-command-center .admin-results-list article{
+  display:grid!important;grid-template-columns:minmax(0,1.4fr) minmax(105px,.7fr) minmax(150px,.9fr)!important;
+  align-items:center!important;gap:12px!important;padding:13px!important;
+  border:1px solid rgba(255,255,255,.1)!important;border-radius:13px!important;
+  background:rgba(255,255,255,.04)!important;
+}
+.admin-console-root .admin-command-center .admin-result-person,
+.admin-console-root .admin-command-center .admin-result-status,
+.admin-console-root .admin-command-center .admin-result-controls{min-width:0!important}
+.admin-console-root .admin-command-center .admin-results-list strong{color:#f4e4c2!important}
+.admin-console-root .admin-command-center .admin-results-list small{color:#afbed1!important;line-height:1.5!important}
+.admin-console-root .admin-command-center .admin-result-controls{
+  display:flex!important;flex-wrap:wrap!important;gap:7px!important;justify-content:flex-end!important;
+}
+.admin-console-root .admin-command-center .admin-result-controls button{
+  min-height:36px!important;padding:8px 10px!important;border-radius:9px!important;font-size:10px!important;
+}
+@media(max-width:700px){
+  .admin-console-root .admin-command-center .admin-hall-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .admin-console-root .admin-command-center .admin-hall-actions button:last-child{grid-column:1/-1!important}
+  .admin-console-root .admin-command-center .admin-results-list article{
+    grid-template-columns:minmax(0,1fr) minmax(100px,.7fr)!important;gap:9px!important;
+  }
+  .admin-console-root .admin-command-center .admin-result-controls{grid-column:1/-1!important;justify-content:flex-start!important}
+  .admin-console-root .admin-command-center .admin-results-actions{grid-template-columns:1fr!important}
+}
+@media(max-width:380px){
+  .admin-console-root .admin-command-center .admin-hall-actions{grid-template-columns:1fr!important}
+  .admin-console-root .admin-command-center .admin-hall-actions button:last-child{grid-column:auto!important}
+  .admin-console-root .admin-command-center .admin-results-list article{grid-template-columns:1fr!important}
+  .admin-console-root .admin-command-center .admin-result-status,
+  .admin-console-root .admin-command-center .admin-result-controls{grid-column:1!important}
+}
