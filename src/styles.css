@@ -820,3 +820,15 @@ img, video, canvas, svg { max-width: 100%; }
 .admin-report-tools input{min-height:38px;max-width:150px;padding:7px 9px;border:1px solid rgba(255,255,255,.18);border-radius:8px;background:#101b2c;color:#fff;color-scheme:dark}
 .admin-report-tools button{min-height:38px;padding:8px 13px;border-radius:8px;font-size:11px}
 @media(max-width:640px){.admin-report-tools{display:grid;grid-template-columns:1fr 1fr}.admin-report-tools label input{max-width:none;width:100%}.admin-report-tools button{width:100%}}
+
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff!important;color:#111!important}
+  body *{visibility:hidden!important}
+  .admin-report-panel,.admin-report-panel *{visibility:visible!important}
+  .admin-report-panel{position:absolute!important;left:0!important;top:0!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;background:#fff!important;color:#111!important;box-shadow:none!important}
+  .admin-report-panel .admin-report-tools{display:none!important}
+  .admin-report-panel .admin-queue-chart-heading strong,.admin-report-panel .admin-queue-chart-heading small,.admin-report-panel .admin-queue-footnote,.admin-report-panel .admin-report-grid article span,.admin-report-panel .admin-report-grid article small{color:#333!important}
+  .admin-report-panel .admin-report-grid article{border:1px solid #ccc!important;background:#fff!important;break-inside:avoid}
+  .admin-report-panel .admin-report-grid article strong{color:#111!important}
+}
