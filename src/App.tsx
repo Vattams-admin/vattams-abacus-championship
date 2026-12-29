@@ -454,12 +454,12 @@ function VerifyCertificatePage() {
       {error && <p className="form-error" role="alert">{error}</p>}
       {result && <section className="notice" aria-live="polite">
         <strong>{valid && !revoked ? "Certificate verified" : revoked ? "Certificate revoked" : "Certificate not verified"}</strong>
-        <p>{value("message") || (valid && !revoked ? "This certificate is recorded as valid in the VATTAMS verification service." : revoked ? "This certificate has been revoked. It is not valid." : "No valid certificate record was confirmed for this ID.")}</p>
+        <p>{value("error") || (valid && !revoked ? "This certificate is recorded as valid in the VATTAMS verification service." : revoked ? "This certificate has been revoked. It is not valid." : "No valid certificate record was confirmed for this ID.")}</p>
         {valid && !revoked && <dl className="certificate-details">
           {value("certificate_number") && <><dt>Certificate number</dt><dd>{value("certificate_number")}</dd></>}
           {value("participant_name") && <><dt>Participant</dt><dd>{value("participant_name")}</dd></>}
-          {value("competition_title") && <><dt>Competition</dt><dd>{value("competition_title")}</dd></>}
-          {value("rank_position") && <><dt>Rank</dt><dd>{value("rank_position")}</dd></>}
+          {value("competition") && <><dt>Competition</dt><dd>{value("competition")}</dd></>}
+          {value("rank") && <><dt>Rank</dt><dd>{value("rank")}</dd></>}
           {value("issued_at") && <><dt>Issue date</dt><dd>{new Date(value("issued_at")).toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" })}</dd></>}
         </dl>}
       </section>}
