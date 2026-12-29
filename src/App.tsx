@@ -219,13 +219,17 @@ function App() {
 
   return (
     <LanguageContext.Provider value={{ t, language }}>
-    <main className="shell">
-      <header className="topbar">
+    <main className={`shell page-shell page-${view}`}>
+      <header className={`page-header page-header-${view}`}>
         <a className="brand" href="/" onClick={event => { event.preventDefault(); navigateTo("overview"); }} aria-label={t("homeAria")}>
           <span className="brand-mark">V</span>
           <span><strong>VATTAMS</strong><small>{t("brand")}</small></span>
         </a>
-        <div className="topbar-tools"><label className="language-picker"><span>{t("languageLabel")}</span><select aria-label="Select language" value={language} onChange={e => changeLanguage(e.target.value as Language)}><option value="en">English</option><option value="ta">தமிழ்</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option></select></label><span className="online-pill"><i /> {t("online")}</span><NotificationCenter /></div>
+        <div className="page-header-context">
+          <span className="page-header-kicker">{({overview:"OFFICIAL COMPETITION",register:"REGISTRATION DESK",schedule:"EVENT INFORMATION",help:"PARTICIPANT SUPPORT",exam:"SECURE EXAMINATION",account:"PARTICIPANT PORTAL",guardian:"GUARDIAN PORTAL",admin:"ADMINISTRATION"} as Record<PortalView,string>)[view]}</span>
+          <strong>{({overview:"International Abacus Competition 2027",register:"Create your competition entry",schedule:"Competition format & schedule",help:"Help centre & competition rules",exam:"Student examination room",account:"Participant sign in",guardian:"Guardian access",admin:"Staff control centre"} as Record<PortalView,string>)[view]}</strong>
+        </div>
+        <div className="topbar-tools"><label className="language-picker"><span>{t("languageLabel")}</span><select aria-label="Select language" value={language} onChange={e => changeLanguage(e.target.value as Language)}><option value="en">English</option><option value="ta">தமிழ்</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option></select></label>{view !== "exam" && view !== "admin" && <span className="online-pill"><i /> {t("online")}</span>}{(view === "account" || view === "guardian") && <NotificationCenter />}</div>
       </header>
 
       {view === "overview" && <section className="hero hero-premium">
@@ -264,16 +268,13 @@ function App() {
         </div>
       </section>}
 
-      <div className="navigation-groups">
-        <nav className="nav-group" aria-label="Competition information">
-          <span className="nav-group-label">EXPLORE THE COMPETITION</span>
-          <div className="nav-tabs">{nav.filter(item => ["overview", "register", "schedule", "help"].includes(item.id)).map(item => <a key={item.id} href={routePaths[item.id]} className={view === item.id ? "active" : ""} aria-current={view === item.id ? "page" : undefined} onClick={event => { event.preventDefault(); navigateTo(item.id); }}>{t(item.id)}</a>)}</div>
-        </nav>
-        <nav className="nav-group portal-nav-group" aria-label="Secure participant and staff portals">
-          <span className="nav-group-label">SECURE PORTAL ACCESS</span>
-          <div className="nav-tabs">{nav.filter(item => ["exam", "account", "guardian", "admin"].includes(item.id)).map(item => <a key={item.id} href={routePaths[item.id]} className={view === item.id ? "active" : ""} aria-current={view === item.id ? "page" : undefined} onClick={event => { event.preventDefault(); navigateTo(item.id); }}>{item.id === "guardian" ? "Guardian Login" : t(item.id)}</a>)}</div>
-        </nav>
-      </div>
+      {["overview","register","schedule","help"].includes(view) && <nav className={`page-navigation public-navigation public-navigation-${view}`} aria-label="Competition pages">
+        {nav.filter(item => ["overview","register","schedule","help"].includes(item.id)).map(item => <a key={item.id} href={routePaths[item.id]} className={view === item.id ? "active" : ""} aria-current={view === item.id ? "page" : undefined} onClick={event => { event.preventDefault(); navigateTo(item.id); }}>{t(item.id)}</a>)}
+      </nav>}
+      {view === "account" && <nav className="page-navigation participant-navigation" aria-label="Participant account links"><span>PARTICIPANT ACCESS</span><a className="active" href={routePaths.account}>Sign in</a><a href={routePaths.register} onClick={event=>{event.preventDefault();navigateTo("register");}}>New registration</a></nav>}
+      {view === "guardian" && <nav className="page-navigation guardian-navigation" aria-label="Guardian account links"><span>GUARDIAN ACCESS</span><a className="active" href={routePaths.guardian}>Guardian sign in</a><a href={routePaths.help} onClick={event=>{event.preventDefault();navigateTo("help");}}>Need help?</a></nav>}
+      {view === "admin" && <div className="page-navigation admin-navigation"><span>RESTRICTED WORKSPACE</span><span>Authorised staff only</span></div>}
+      {view === "exam" && <div className="page-navigation exam-navigation"><span>FOCUS MODE · SECURE SESSION</span><button type="button" onClick={()=>navigateTo("account")}>Participant portal</button></div>}
 
       <section className="content">
         {view === "overview" && <Overview onRegister={() => navigateTo("register")} />}
@@ -286,7 +287,7 @@ function App() {
         {view === "help" && <HelpInfo />}
       </section>
 
-      <footer><span>© {new Date().getFullYear()} VATTAMS International Abacus Competition</span><span>{t("homeFooter")}</span></footer>
+      <footer className={`page-footer page-footer-${view}`}><span>© {new Date().getFullYear()} VATTAMS International Abacus Competition</span><span>{view === "admin" ? "Private administration workspace" : view === "exam" ? "Secure examination session · Do not refresh during an active attempt" : view === "guardian" ? "Guardian support & participant welfare" : view === "account" ? "Participant account security" : t("homeFooter")}</span></footer>
     </main>
     </LanguageContext.Provider>
   );
