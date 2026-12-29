@@ -139,6 +139,117 @@ function NotificationCenter() {
   </div>;
 }
 
+
+type RouteChromeProps = {
+  view: PortalView;
+  t: (key: string) => string;
+  language: Language;
+  changeLanguage?: (next: Language) => void;
+};
+
+function HeaderBrand({ t }: { t: (key: string) => string }) {
+  return <a className="brand" href="/" onClick={event => { event.preventDefault(); window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: "overview" })); }} aria-label={t("homeAria")}>
+    <span className="brand-mark">V</span><span><strong>VATTAMS</strong><small>{t("brand")}</small></span>
+  </a>;
+}
+
+function HeaderTools({ view, t, language, changeLanguage }: RouteChromeProps & { changeLanguage: (next: Language) => void }) {
+  return <div className="topbar-tools">
+    <label className="language-picker"><span>{t("languageLabel")}</span><select aria-label="Select language" value={language} onChange={event => changeLanguage(event.target.value as Language)}>
+      <option value="en">English</option><option value="ta">தமிழ்</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option>
+    </select></label>
+    {view !== "exam" && view !== "admin" && <span className="online-pill"><i /> {t("online")}</span>}
+    {(view === "account" || view === "guardian") && <NotificationCenter />}
+  </div>;
+}
+
+const headerCopy: Record<PortalView, { kicker: string; title: string }> = {
+  overview: { kicker: "OFFICIAL COMPETITION", title: "International Abacus Competition 2027" },
+  register: { kicker: "REGISTRATION DESK", title: "Create your competition entry" },
+  schedule: { kicker: "EVENT INFORMATION", title: "Competition format & schedule" },
+  help: { kicker: "PARTICIPANT SUPPORT", title: "Help centre & competition rules" },
+  exam: { kicker: "SECURE EXAMINATION", title: "Student examination room" },
+  account: { kicker: "PARTICIPANT PORTAL", title: "Participant sign in" },
+  guardian: { kicker: "GUARDIAN PORTAL", title: "Guardian access" },
+  admin: { kicker: "ADMINISTRATION", title: "Staff control centre" }
+};
+
+function OverviewHeader(props: RouteChromeProps & { changeLanguage: (next: Language) => void }) {
+  return <header className="page-header page-header-overview route-header route-header-overview"><HeaderBrand t={props.t} />
+    <div className="page-header-context"><span className="page-header-kicker">{headerCopy.overview.kicker}</span><strong>{headerCopy.overview.title}</strong></div>
+    <HeaderTools {...props} /></header>;
+}
+function RegistrationHeader(props: RouteChromeProps & { changeLanguage: (next: Language) => void }) {
+  return <header className="page-header page-header-register route-header route-header-registration"><HeaderBrand t={props.t} />
+    <div className="page-header-context"><span className="page-header-kicker">{headerCopy.register.kicker}</span><strong>{headerCopy.register.title}</strong></div>
+    <HeaderTools {...props} /></header>;
+}
+function CompetitionHeader(props: RouteChromeProps & { changeLanguage: (next: Language) => void }) {
+  return <header className="page-header page-header-schedule route-header route-header-competition"><HeaderBrand t={props.t} />
+    <div className="page-header-context"><span className="page-header-kicker">{headerCopy.schedule.kicker}</span><strong>{headerCopy.schedule.title}</strong></div>
+    <HeaderTools {...props} /></header>;
+}
+function HelpHeader(props: RouteChromeProps & { changeLanguage: (next: Language) => void }) {
+  return <header className="page-header page-header-help route-header route-header-help"><HeaderBrand t={props.t} />
+    <div className="page-header-context"><span className="page-header-kicker">{headerCopy.help.kicker}</span><strong>{headerCopy.help.title}</strong></div>
+    <HeaderTools {...props} /></header>;
+}
+function ExamHeader(props: RouteChromeProps & { changeLanguage: (next: Language) => void }) {
+  return <header className="page-header page-header-exam route-header route-header-exam"><HeaderBrand t={props.t} />
+    <div className="page-header-context"><span className="page-header-kicker">{headerCopy.exam.kicker}</span><strong>{headerCopy.exam.title}</strong></div>
+    <HeaderTools {...props} /></header>;
+}
+function ParticipantHeader(props: RouteChromeProps & { changeLanguage: (next: Language) => void }) {
+  return <header className="page-header page-header-account route-header route-header-participant"><HeaderBrand t={props.t} />
+    <div className="page-header-context"><span className="page-header-kicker">{headerCopy.account.kicker}</span><strong>{headerCopy.account.title}</strong></div>
+    <HeaderTools {...props} /></header>;
+}
+function GuardianHeader(props: RouteChromeProps & { changeLanguage: (next: Language) => void }) {
+  return <header className="page-header page-header-guardian route-header route-header-guardian"><HeaderBrand t={props.t} />
+    <div className="page-header-context"><span className="page-header-kicker">{headerCopy.guardian.kicker}</span><strong>{headerCopy.guardian.title}</strong></div>
+    <HeaderTools {...props} /></header>;
+}
+function AdminHeader(props: RouteChromeProps & { changeLanguage: (next: Language) => void }) {
+  return <header className="page-header page-header-admin route-header route-header-admin"><HeaderBrand t={props.t} />
+    <div className="page-header-context"><span className="page-header-kicker">{headerCopy.admin.kicker}</span><strong>{headerCopy.admin.title}</strong></div>
+    <HeaderTools {...props} /></header>;
+}
+
+function RouteHeader(props: RouteChromeProps & { changeLanguage: (next: Language) => void }) {
+  switch (props.view) {
+    case "overview": return <OverviewHeader {...props} />;
+    case "register": return <RegistrationHeader {...props} />;
+    case "schedule": return <CompetitionHeader {...props} />;
+    case "help": return <HelpHeader {...props} />;
+    case "exam": return <ExamHeader {...props} />;
+    case "account": return <ParticipantHeader {...props} />;
+    case "guardian": return <GuardianHeader {...props} />;
+    case "admin": return <AdminHeader {...props} />;
+  }
+}
+
+function OverviewFooter({ t }: { t: (key: string) => string }) { return <footer className="page-footer page-footer-overview route-footer route-footer-overview"><span>© {new Date().getFullYear()} VATTAMS International Abacus Competition</span><span>{t("homeFooter")}</span></footer>; }
+function RegistrationFooter({ t }: { t: (key: string) => string }) { return <footer className="page-footer page-footer-register route-footer route-footer-registration"><span>© {new Date().getFullYear()} VATTAMS · Registration</span><span>{t("homeFooter")}</span></footer>; }
+function CompetitionFooter({ t }: { t: (key: string) => string }) { return <footer className="page-footer page-footer-schedule route-footer route-footer-competition"><span>© {new Date().getFullYear()} VATTAMS International Abacus Competition</span><span>Competition information · All session times use IST</span></footer>; }
+function HelpFooter({ t }: { t: (key: string) => string }) { return <footer className="page-footer page-footer-help route-footer route-footer-help"><span>© {new Date().getFullYear()} VATTAMS · Participant Support</span><span>Official guidance and competition rules</span></footer>; }
+function ExamFooter() { return <footer className="page-footer page-footer-exam route-footer route-footer-exam"><span>VATTAMS · Secure examination</span><span>Do not refresh during an active attempt</span></footer>; }
+function ParticipantFooter() { return <footer className="page-footer page-footer-account route-footer route-footer-participant"><span>© {new Date().getFullYear()} VATTAMS · Participant Portal</span><span>Participant account security</span></footer>; }
+function GuardianFooter() { return <footer className="page-footer page-footer-guardian route-footer route-footer-guardian"><span>© {new Date().getFullYear()} VATTAMS · Guardian Portal</span><span>Guardian support & participant welfare</span></footer>; }
+function AdminFooter() { return <footer className="page-footer page-footer-admin route-footer route-footer-admin"><span>VATTAMS · Administration</span><span>Private administration workspace · Authorised staff only</span></footer>; }
+
+function RouteFooter({ view, t }: { view: PortalView; t: (key: string) => string }) {
+  switch (view) {
+    case "overview": return <OverviewFooter t={t} />;
+    case "register": return <RegistrationFooter t={t} />;
+    case "schedule": return <CompetitionFooter t={t} />;
+    case "help": return <HelpFooter t={t} />;
+    case "exam": return <ExamFooter />;
+    case "account": return <ParticipantFooter />;
+    case "guardian": return <GuardianFooter />;
+    case "admin": return <AdminFooter />;
+  }
+}
+
 function App() {
   const [view, setView] = useState<PortalView>(() => viewFromPath(window.location.pathname));
   const [language, setLanguage] = useState<Language>(() => { const saved = window.localStorage.getItem("vattams-abacus-language"); return saved === "ta" || saved === "hi" || saved === "te" || saved === "kn" || saved === "ml" ? saved : "en"; });
@@ -220,17 +331,7 @@ function App() {
   return (
     <LanguageContext.Provider value={{ t, language }}>
     <main className={`shell page-shell page-${view}`}>
-      <header className={`page-header page-header-${view}`}>
-        <a className="brand" href="/" onClick={event => { event.preventDefault(); navigateTo("overview"); }} aria-label={t("homeAria")}>
-          <span className="brand-mark">V</span>
-          <span><strong>VATTAMS</strong><small>{t("brand")}</small></span>
-        </a>
-        <div className="page-header-context">
-          <span className="page-header-kicker">{({overview:"OFFICIAL COMPETITION",register:"REGISTRATION DESK",schedule:"EVENT INFORMATION",help:"PARTICIPANT SUPPORT",exam:"SECURE EXAMINATION",account:"PARTICIPANT PORTAL",guardian:"GUARDIAN PORTAL",admin:"ADMINISTRATION"} as Record<PortalView,string>)[view]}</span>
-          <strong>{({overview:"International Abacus Competition 2027",register:"Create your competition entry",schedule:"Competition format & schedule",help:"Help centre & competition rules",exam:"Student examination room",account:"Participant sign in",guardian:"Guardian access",admin:"Staff control centre"} as Record<PortalView,string>)[view]}</strong>
-        </div>
-        <div className="topbar-tools"><label className="language-picker"><span>{t("languageLabel")}</span><select aria-label="Select language" value={language} onChange={e => changeLanguage(e.target.value as Language)}><option value="en">English</option><option value="ta">தமிழ்</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option><option value="kn">ಕನ್ನಡ</option><option value="ml">മലയാളം</option></select></label>{view !== "exam" && view !== "admin" && <span className="online-pill"><i /> {t("online")}</span>}{(view === "account" || view === "guardian") && <NotificationCenter />}</div>
-      </header>
+      <RouteHeader view={view} t={t} language={language} changeLanguage={changeLanguage} />
 
       {view === "overview" && <section className="hero hero-premium">
         <div className="hero-copy">
@@ -287,7 +388,7 @@ function App() {
         {view === "help" && <HelpInfo />}
       </section>
 
-      <footer className={`page-footer page-footer-${view}`}><span>© {new Date().getFullYear()} VATTAMS International Abacus Competition</span><span>{view === "admin" ? "Private administration workspace" : view === "exam" ? "Secure examination session · Do not refresh during an active attempt" : view === "guardian" ? "Guardian support & participant welfare" : view === "account" ? "Participant account security" : t("homeFooter")}</span></footer>
+      <RouteFooter view={view} t={t} />
     </main>
     </LanguageContext.Provider>
   );
