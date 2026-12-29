@@ -2236,7 +2236,12 @@ function downloadStudentPracticeCsv(progress:PracticeProgress,language:Language)
   window.setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-function FilterablePracticeHistory({records,language,heading,mode="student",registrationId}:{records:Array<{date:string;score:number;total:number;percent:number}>;language:Language;heading:string;mode?:"student"|"guardian";registrationId?:string}) {\n const [fullHistory,setFullHistory]=useState<Array<{date:string;score:number;total:number;percent:number}>|null>(null);\n const [loadingFullHistory,setLoadingFullHistory]=useState(false);\n const [historyError,setHistoryError]=useState("");\n const sourceRecords=fullHistory??records;\n const loadFullHistory=async()=>{if(!supabase||loadingFullHistory)return;setLoadingFullHistory(true);setHistoryError("");const {data,error}=await supabase.functions.invoke("abacus-exam-engine",{body:mode==="guardian"?{action:"get_guardian_practice_history",registration_id:registrationId}:{action:"get_practice_history"}});setLoadingFullHistory(false);if(error||data?.error){setHistoryError(data?.error??error?.message??"History unavailable");return;}const result=data?.result;if(Array.isArray(result))setFullHistory(result);else setHistoryError("History response was invalid");};
+function FilterablePracticeHistory({records,language,heading,mode="student",registrationId}:{records:Array<{date:string;score:number;total:number;percent:number}>;language:Language;heading:string;mode?:"student"|"guardian";registrationId?:string}) {
+ const [fullHistory,setFullHistory]=useState<Array<{date:string;score:number;total:number;percent:number}>|null>(null);
+ const [loadingFullHistory,setLoadingFullHistory]=useState(false);
+ const [historyError,setHistoryError]=useState("");
+ const sourceRecords=fullHistory??records;
+ const loadFullHistory=async()=>{if(!supabase||loadingFullHistory)return;setLoadingFullHistory(true);setHistoryError("");const {data,error}=await supabase.functions.invoke("abacus-exam-engine",{body:mode==="guardian"?{action:"get_guardian_practice_history",registration_id:registrationId}:{action:"get_practice_history"}});setLoadingFullHistory(false);if(error||data?.error){setHistoryError(data?.error??error?.message??"History unavailable");return;}const result=data?.result;if(Array.isArray(result))setFullHistory(result);else setHistoryError("History response was invalid");};
  const [range,setRange]=useState<"7"|"30"|"all">("30");
  const [historyOrder,setHistoryOrder]=useState<"newest"|"oldest">("newest");
  const labels={
