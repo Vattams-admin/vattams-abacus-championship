@@ -1671,7 +1671,7 @@ function AdminConsole() {
               </div>}
             </article>)}</div> : <p className="form-note">No scored, eligible exam attempts are ready for moderation yet. Results will appear here after the competition exam is completed and server scoring finishes.</p> : <p className="form-note">Load the queue to review completed exam scores. Only Competition Admin and Super Admin can change results or publish ranks.</p>}
             <p className="form-note">Ranking uses competition rank within each age group: tied scores share the same rank (1, 1, 3). Corrected or revoked results invalidate existing certificates; new certificate issuance is a separate release step.</p>
-          </section>}
+          </section>
         </div>
       </section>}
 
