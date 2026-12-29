@@ -697,3 +697,10 @@ img, video, canvas, svg { max-width: 100%; }
 .login-shortcuts a[aria-current="page"]{background:#d7b66c;color:#17130b}
 .login-shortcuts a:focus-visible{outline:2px solid #f6dfa7;outline-offset:2px}
 @media(max-width:600px){.login-shortcuts{grid-column:1/-1;grid-row:3;gap:6px}.login-shortcuts a{flex:1 1 auto;padding:7px 8px;font-size:11px}}
+
+/* Login shortcuts occupy their own full-width header row on every screen. */
+.page-header .login-shortcuts{grid-column:1/-1;grid-row:2;display:flex;align-items:center;justify-content:flex-end;border-top:1px solid #ffffff18;padding:10px 0 12px}
+@media(max-width:760px){
+ .page-header .login-shortcuts{grid-row:3;justify-content:stretch;gap:6px}
+ .page-header .login-shortcuts a{flex:1 1 0;min-width:0;text-align:center;min-height:40px}
+}
