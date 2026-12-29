@@ -1706,3 +1706,109 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffd36b!important;outline
   .page-overview .page-header .brand strong{font-size:18px}
   .page-overview .page-header .brand small{font-size:7px;max-width:190px}
 }
+
+
+/* VATTAMS Championship masthead — refined editorial header */
+.page-overview .page-header{
+  position:relative;
+  min-height:112px;
+  grid-template-columns:minmax(205px,auto) minmax(190px,1fr) auto;
+  gap:clamp(16px,2.4vw,34px);
+  margin:0;
+  padding:18px clamp(4px,1.2vw,16px) 16px;
+  border:0;
+  border-bottom:1px solid rgba(220,184,105,.32);
+  border-radius:0;
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(36,105,191,.24),transparent 42%),
+    linear-gradient(100deg,#07172f 0%,#0b2040 52%,#08172d 100%);
+  box-shadow:0 12px 32px rgba(0,0,0,.2);
+}
+.page-overview .page-header:before{
+  content:"";
+  position:absolute;left:0;right:0;top:0;height:2px;
+  background:linear-gradient(90deg,transparent,#e9c46f 18%,#fff0bd 50%,#d39d3e 82%,transparent);
+}
+.page-overview .page-header .brand{gap:14px}
+.page-overview .page-header .brand-mark{
+  width:58px;height:58px;border-radius:50%;
+  border:1px solid #e9c46f;color:#ffe7a9;
+  background:radial-gradient(circle at 35% 25%,#285a99,#0a1c38 72%);
+  box-shadow:0 0 0 4px rgba(233,196,111,.08),0 8px 22px rgba(0,0,0,.24);
+  font-family:Georgia,serif;font-size:29px;font-weight:700;
+}
+.page-overview .page-header .brand strong{
+  color:#fff;font-size:23px;letter-spacing:.19em;line-height:1;
+}
+.page-overview .page-header .brand small{
+  margin-top:7px;color:#e8c779;font-size:8px;
+  letter-spacing:.17em;font-weight:700;
+}
+.page-overview .page-header-context{
+  padding:4px 0 4px 25px;border-left:1px solid rgba(233,196,111,.42);
+}
+.page-overview .page-header-kicker{
+  color:#e8c779;font-size:9px;letter-spacing:.22em;
+}
+.page-overview .page-header-context>strong{
+  color:#fff;font-size:15px;line-height:1.45;letter-spacing:.01em;
+}
+.page-overview .topbar-tools{gap:12px}
+.page-overview .language-picker select{
+  border-color:rgba(233,196,111,.38);background:#0b1b34;
+}
+.page-overview .login-shortcuts{
+  grid-column:1/-1;grid-row:2;
+  justify-content:flex-end;gap:9px;
+  margin-top:2px;padding:12px 0 0;
+  border-top:1px solid rgba(255,255,255,.1);
+}
+.page-overview .login-shortcuts a{
+  min-height:34px;padding:6px 14px;
+  border:1px solid rgba(233,196,111,.35);
+  border-radius:4px;background:rgba(255,255,255,.035);
+  color:#e9d39e;font-size:11px;letter-spacing:.015em;
+}
+.page-overview .login-shortcuts a:hover{
+  background:rgba(233,196,111,.13);border-color:#e9c46f;color:#fff;
+}
+.page-overview .page-navigation{
+  min-height:58px;margin-top:0;padding:8px 0;
+  border-bottom:1px solid rgba(233,196,111,.24);
+  background:linear-gradient(90deg,rgba(12,34,65,.8),rgba(8,24,47,.42));
+}
+.page-overview .page-navigation a{
+  border-radius:4px;padding:10px 16px;color:#c4d0e0;
+  font-size:11px;letter-spacing:.035em;
+}
+.page-overview .page-navigation a.active{
+  color:#ffe3a0;background:rgba(233,196,111,.12);
+  border-color:rgba(233,196,111,.5);
+}
+@media(max-width:760px){
+  .page-overview .page-header{
+    min-height:0;grid-template-columns:minmax(0,1fr) auto;
+    gap:10px;padding:17px 2px 12px;
+  }
+  .page-overview .page-header .brand-mark{width:46px;height:46px;font-size:23px}
+  .page-overview .page-header .brand strong{font-size:19px;letter-spacing:.15em}
+  .page-overview .page-header .brand small{font-size:7px;letter-spacing:.1em}
+  .page-overview .page-header-context{
+    grid-column:1/-1;grid-row:2;padding:10px 0 0;
+    border:0;border-top:1px solid rgba(233,196,111,.25);
+  }
+  .page-overview .page-header-context>strong{font-size:12px}
+  .page-overview .page-header .topbar-tools{grid-column:2;grid-row:1;max-width:none}
+  .page-overview .page-header .login-shortcuts{
+    grid-row:3;justify-content:stretch;gap:6px;padding-top:10px;
+  }
+  .page-overview .login-shortcuts a{flex:1 1 0;min-width:0;padding:7px 5px;font-size:10px}
+  .page-overview .page-navigation{min-height:50px;gap:5px}
+  .page-overview .page-navigation a{padding:9px 11px;font-size:10px}
+}
+@media(max-width:390px){
+  .page-overview .page-header .brand{gap:9px}
+  .page-overview .page-header .brand strong{font-size:17px}
+  .page-overview .page-header .brand small{max-width:145px}
+  .page-overview .language-picker select{max-width:88px}
+}
