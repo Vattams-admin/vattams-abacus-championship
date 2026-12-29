@@ -1,71 +1,75 @@
-# VATTAMS Abacus Beads Championship
+# VATTAMS International Abacus Championship 2027
 
-Standalone online Japanese Soroban competition platform.
+Standalone international-standard online Japanese Soroban competition platform.
 
-## Isolation and deployment rules
+## Project rules
+- Develop directly on the `main` branch. Do not create feature branches.
 - This repository is independent of VATTAMS Academia.
-- Do not import Academia application code, Firebase projects, student records, course data, Supabase projects, storage buckets, credentials, or deployment configuration.
-- The only active Supabase project for this application is `barghfaltgyopknnxmsv` (`vattams-abacus-championship`, `ap-south-1`). The previous project ref `lqzdyegfhpinmoiyrtur` is retired for this app and must not be used.
-- Keep official question sets, answer keys, scoring internals, and unreleased competition content private.
-- Karthika's prior review/approval of the R2 official bank was confirmed by the owner and recorded in the private database; do not re-open that approval request.
-- Active development branch: `feat/abacus-standalone-app`. Do not merge to `main` without explicit owner permission.
-- Cloudflare Pages is the only intended deployment target; do not deploy to Vercel.
+- Use only Supabase project `barghfaltgyopknnxmsv` (`vattams-abacus-championship`, `ap-south-1`). The retired project `lqzdyegfhpinmoiyrtur` must never be accessed or modified.
+- Keep the approved official question bank, answer keys, scoring internals and unreleased competition content private.
+- Do not deploy to Vercel. Cloudflare Pages is the deployment target; production deployment is performed manually by the owner.
+- Do not claim production deployment from a GitHub commit or successful CI run.
 
-## Current frontend foundation
-- React 19 + TypeScript + Vite.
-- Responsive dark navy / metallic gold championship identity.
-- Participant sign-in uses Supabase email OTP and the publishable browser key only.
-- Registration portal uses authenticated Edge Functions and does not write directly to the private schema.
-- Exam, registration, results and certificates remain disabled until the remaining release gates are verified.
+## Competition facts
+- Competition date: **14 February 2027**.
+- Country: India.
+- Total competition fee: **₹1,198**.
+- Pre-booking payment: **₹399**, included in the total.
+- Balance payment: **₹799**, payable before hall-ticket issuance.
+- Guardian is the payer and guardian name must remain distinct from participant/child name.
+- Supported languages: English, Tamil, Hindi, Telugu, Kannada and Malayalam.
 
-## New Supabase project — verified 28 Dec 2026
-- Project: `vattams-abacus-championship`
-- Ref: `barghfaltgyopknnxmsv`
-- Region: `ap-south-1`; status: `ACTIVE_HEALTHY`; PostgreSQL 17.12.
-- 17 migrations applied.
-- Active Edge Functions: `abacus-registration-intent` v6, `abacus-guardian-consent` v7, `abacus-exam-engine` v6 and `abacus-admin-workflow` v21.
-- `abacus` is a private schema. The `anon` and `authenticated` roles have no schema usage or question-bank SELECT access; access is server-mediated.
-- The old project is not an authorized fallback or recovery target.
+## Application roles and portals
+- Participant, Guardian, Competition Admin and Super Admin entry points are supported.
+- Staff permissions are enforced by backend role checks; hiding a button is not authorization.
+- Super Admin and Competition Admin have separate role-aware admin dashboards.
+- Guardian portal presents guardian identity and linked participant information; participant portal presents the child's identity.
+- Do not add a question-bank management interface unless explicitly requested.
 
-## R2 competition data loaded
-- Competition: `vattams-abacus-championship-r2`; status remains `draft`.
-- Four non-overlapping age bands, 30 official questions each:
-  - Up to age 8 — 12 min 30 sec.
-  - Ages 9–12 — 15 min.
-  - Ages 13–15 — 20 min.
-  - Ages 16+ — 22 min 30 sec.
-- 120 official questions are stored as `approved`; Karthika's user ID is recorded in `approved_by` based on owner confirmation.
-- 120 practice-pilot questions are stored separately as `retired` archive content, so they cannot enter the official exam selection.
-- 240 answer keys are held in the private `abacus.answer_keys` table. They are not included in participant question payloads.
-- Arithmetic and option/key checks passed for all 240 official and practice items. No missing keys, malformed question IDs, arithmetic mismatches or key/option mismatches remained after validation.
-- Uploaded pilot records were imported as anonymized aggregates for 16 students across all four age bands. Student names were not copied into the production database.
-- Karthika's account is `admin` / `account_creator`. It can submit staff/participant account requests; only `super_admin` can approve or reject them.
+## Implemented workflows
+- Registration and guardian-consent flows use authenticated Edge Functions; browser clients do not write directly to the private `abacus` schema.
+- Admin command centre includes workflow readiness, operational queues, role-aware reports, date filters, CSV export and print/PDF reporting.
+- Payment reconciliation distinguishes ₹399 pre-booking and ₹799 balance payments, including verified/pending/rejected states and mismatch checks.
+- Result moderation supports approval, withholding, correction, revocation and controlled publication with audit events.
+- Hall-ticket issuance requires approved eligibility, confirmed registration, assigned batch, verified ₹399 pre-booking and verified ₹799 balance.
+- Attendance supports ticket-number check-in with idempotent recording and audit events. A camera/QR scanner is not yet part of the check-in flow.
+- Exam control room shows attempt/session metadata and stale-heartbeat alerts without exposing questions or answer keys.
+- Guardian portal includes practice progress, practice history, weak areas, reminders, hall-ticket information and certificate downloads when available.
+- Certificate workflow supports admin issuance of private PDF certificates with QR verification links, public verification and revoked/not-verified states. Public verification exposes only safe certificate details.
+- Service-worker notification clicks are restricted to the same site; individual certificate verification URLs are excluded from search indexing.
 
-## Remaining release gates
-- Competition status is `draft`; age cut-off date, registration window and event start/end times are unset. Do not open registration or exams until the actual event dates and age cut-off are configured.
-- The uploaded pilot sheets show score/time results; no individual per-question response sheets were found in the available uploads. Do not fabricate individual responses.
-- Publish the complete privacy notice and final guardian-consent wording before collecting real student data.
-- Supabase Auth leaked-password protection is currently disabled and must be enabled in the Supabase Dashboard.
-- Four foreign-key indexes are flagged as performance improvements. Thirteen unused-index notices are informational; do not remove indexes without workload evidence.
-- Sixteen RLS-enabled/no-policy notices are intentional for the private server-mediated schema; do not add broad browser-role policies to silence them.
-- Confirm Cloudflare Pages production variables use the new project URL and its publishable key only:
+## Official question data protection
+- The approved R2 official question bank contains 120 questions across four age groups.
+- Answer keys are stored separately in the private schema and must never be included in participant payloads, public pages, logs, analytics or admin operational summaries.
+- The retired practice-pilot bank must not be used as official exam content.
+- Never fabricate exam attempts, participant responses, results, attendance or certificate records.
+
+## Remaining release and operational gates
+- Competition configuration remains in draft until the owner confirms and configures the age cut-off, registration window and event start/end times. Do not open registration or exams prematurely.
+- Publish the final privacy notice and guardian-consent wording before collecting real participant data.
+- Enable Supabase Auth leaked-password protection in the Supabase Dashboard.
+- Complete production-domain checks for sign-in, guardian consent, staff account workflow, timed exam, reconnect, scoring, moderation, result publication, payment reconciliation, hall-ticket issuance and attendance.
+- Complete end-to-end certificate issuance and QR verification after real eligible results have been published. No real published results or issued certificates should be assumed.
+- Push notification delivery sender/backend remains pending. VAPID configuration is intentionally deferred until the owner requests it.
+- Verify Cloudflare Pages production branch, environment variables, deployment SHA, custom domain, SPA routing and rollback. The owner performs the production deployment manually.
+
+## Supabase and client security
+- Active project: `barghfaltgyopknnxmsv`; region: `ap-south-1`.
+- Schema `abacus` is private and accessed through server-mediated functions.
+- Browser variables only:
   - `VITE_ABACUS_SUPABASE_URL=https://barghfaltgyopknnxmsv.supabase.co`
-  - `VITE_ABACUS_SUPABASE_PUBLISHABLE_KEY` = the new project's publishable key.
-- Confirm `ABACUS_ALLOWED_ORIGINS` includes the actual production domain, then test sign-in, guardian consent, account workflow, timed exam, reconnect, scoring, moderation and results on the deployed domain.
-- Confirm Cloudflare Pages production branch, deployment SHA, custom domain, SPA routing and rollback.
+  - `VITE_ABACUS_SUPABASE_PUBLISHABLE_KEY` = the project's publishable key.
+- Never put service-role keys, secret keys, VAPID private keys or Cloudflare API tokens in Vite variables, source code, Git history or chat.
+- Configure server secrets only in the appropriate secure dashboard/secret store.
+- Cloudflare Pages build command: `npm run build`.
+- Cloudflare Pages output directory: `dist`.
 
-## Client configuration and secrets
-- Browser variables: `VITE_ABACUS_SUPABASE_URL` and `VITE_ABACUS_SUPABASE_PUBLISHABLE_KEY` only.
-- Never place Supabase service-role or secret keys in Vite variables, browser bundles, Git history or chat.
-- Never paste Cloudflare API tokens into chat or commit them. Configure deployment credentials in Cloudflare's secure dashboard/secret store.
-- Cloudflare Pages build: `npm run build`; output directory: `dist`.
-- After changing these Cloudflare Pages variables, trigger a fresh production build from the latest `main` branch so Vite embeds the updated values.
-
-## Repository validation commands
+## Validation
+Run these checks before release:
 - `npm run typecheck`
 - `npm run build`
 - `npm run test:question-redaction`
 - `npm run test:abacus-snapshot-contract`
-- `npm run preflight:release` — read-only release preflight; it should remain blocked until all external release gates are verified.
+- `npm run preflight:release`
 
-No real registration, live exam, results publication or certificate issuance is authorized by the database seed alone. No merge to `main` or production deployment is implied by this documentation change.
+A successful CI run validates repository checks; it does not replace production-domain testing, external release gates or the owner's manual Cloudflare Pages deployment.
