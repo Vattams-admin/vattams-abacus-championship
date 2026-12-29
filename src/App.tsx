@@ -1461,7 +1461,7 @@ function AdminConsole() {
   }
 
   async function loadResultCandidates() {
-    if (!supabase || !["super_admin","competition_admin","reviewer"].includes(staffRole)) return;
+    if (!supabase || !["super_admin","competition_admin"].includes(staffRole ?? "")) return;
     setBusy(true); setError(""); setMessage("");
     try {
       const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "list_result_candidates", competition_id: resultsCompetitionId } });
@@ -1658,12 +1658,12 @@ function AdminConsole() {
             <div className="admin-queue-chart-heading"><strong>Results moderation & age-wise ranking</strong><small>Server-scored records only · official answer keys remain private</small></div>
             <div className="admin-results-actions">
               <button type="button" className="secondary" onClick={loadResultCandidates} disabled={busy}>{busy ? "Loading…" : resultCandidatesLoaded ? "Refresh results" : "Load scored results"}</button>
-              {staffRole !== "reviewer" && <button type="button" className="primary" onClick={publishApprovedResults} disabled={busy || !resultCandidatesLoaded || !resultCandidates.some(item => ["approved","corrected"].includes(item.result_status ?? ""))}>Publish approved results & calculate ranks</button>}
+              <button type="button" className="primary" onClick={publishApprovedResults} disabled={busy || !resultCandidatesLoaded || !resultCandidates.some(item => ["approved","corrected"].includes(item.result_status ?? ""))}>Publish approved results & calculate ranks</button>
             </div>
             {resultCandidatesLoaded ? resultCandidates.length ? <div className="admin-results-list">{resultCandidates.map(item => <article key={item.attempt_id}>
               <div className="admin-result-person"><strong>{item.student_display_name}</strong><small>{item.public_registration_id || "Registration pending"} · {item.age_group_label}</small><small>Exam score: {item.score} · Submitted: {item.submitted_at ? new Date(item.submitted_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"}) : "—"}</small></div>
               <div className="admin-result-status"><span>{item.result_status ?? "Awaiting review"}</span>{item.published_at ? <small>Published · Rank {item.rank_position ?? "—"}</small> : <small>Not published</small>}</div>
-              {staffRole !== "reviewer" && <div className="admin-result-controls">
+              <div className="admin-result-controls">
                 <button type="button" className="secondary" disabled={busy || item.result_status === "revoked"} onClick={()=>moderateResult(item,"approve")}>Approve</button>
                 <button type="button" className="secondary" disabled={busy || item.result_status === "revoked"} onClick={()=>moderateResult(item,"withhold")}>Withhold</button>
                 <button type="button" className="secondary" disabled={busy || item.result_status === "revoked"} onClick={()=>moderateResult(item,"correct")}>Correct</button>
