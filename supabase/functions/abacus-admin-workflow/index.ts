@@ -475,5 +475,16 @@ Deno.serve(async req => {
     if (error) return reply({ error: error.message }, 422, origin);
     return reply({ ok: true, result: data }, 200, origin);
   }
+  if (action === "list_audit_events") {
+    if (role !== "super_admin") return reply({ error: "Super Admin access required" }, 403, origin);
+    const requestedLimit = Number(body.limit);
+    const limit = Number.isSafeInteger(requestedLimit) ? Math.max(1, Math.min(requestedLimit, 100)) : 50;
+    const { data, error } = await admin.schema("abacus").from("audit_events")
+      .select("id,actor_user_id,actor_kind,action,entity_type,entity_id,created_at")
+      .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(limit);
+    if (error) return reply({ error: "Unable to load admin activity log" }, 500, origin);
+    return reply({ ok: true, result: data ?? [] }, 200, origin);
+  }
+
   return reply({ error: "Unsupported action" }, 400, origin);
 });
