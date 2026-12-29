@@ -396,3 +396,11 @@ img, video, canvas, svg { max-width: 100%; }
 .daily-answer-progress strong{font-size:.95rem}.daily-answer-progress span{font-size:.85rem;color:var(--muted,#667085)}
 .daily-answer-progress .learning-progress-track{height:10px;margin-top:10px;overflow:hidden}
 .daily-answer-progress .learning-progress-track i{display:block;height:100%;transition:width .2s ease}
+
+.daily-question-nav{position:sticky;top:8px;z-index:5;padding:10px 12px;margin:12px 0 16px;border:1px solid var(--border-color,#d9dee8);border-radius:12px;background:var(--surface,#fff);box-shadow:0 4px 14px rgba(0,0,0,.07)}
+.daily-question-nav>strong{display:block;font-size:.85rem;margin-bottom:8px}
+.daily-question-nav>div{display:flex;gap:8px;flex-wrap:wrap}
+.daily-question-nav-item{min-width:38px;min-height:38px;border:1px solid var(--border-color,#d9dee8);border-radius:10px;background:var(--card,#fff);color:inherit;font-weight:700;cursor:pointer}
+.daily-question-nav-item.answered{border-color:#16834a;background:#e8f7ee;color:#12683c}
+.exam-question[id^="daily-question-"]{scroll-margin-top:90px}
+@media(max-width:520px){.daily-question-nav{top:4px}.daily-question-nav>div{gap:6px}.daily-question-nav-item{min-width:36px;min-height:40px}}
