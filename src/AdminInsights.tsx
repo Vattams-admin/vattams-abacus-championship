@@ -15,17 +15,18 @@ export function AdminInsights(){
  const [data,setData]=useState<DashboardData|null>(null);
  const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[message,setMessage]=useState("");
  const [category,setCategory]=useState("Operations"),[description,setDescription]=useState(""),[amount,setAmount]=useState(""),[date,setDate]=useState(new Date().toISOString().slice(0,10));
- const load=useCallback(async()=>{
-  if(!supabase){setError("Supabase connection unavailable.");setLoading(false);return;}
-  setLoading(true);setError("");
+ const load=useCallback(async(silent=false)=>{
+  if(!supabase){if(!silent){setError("Supabase connection unavailable.");setLoading(false);}return;}
+  if(!silent){setLoading(true);setError("");}
   const {data:result,error:callError}=await supabase.functions.invoke("abacus-admin-insights",{body:{action:"get_dashboard"}});
-  if(callError||result?.error){setError(result?.error||callError?.message||"Unable to load analytics.");setLoading(false);return;}
-  setData(result as DashboardData);setLoading(false);
+  if(callError||result?.error){if(!silent)setError(result?.error||callError?.message||"Unable to load analytics.");if(!silent)setLoading(false);return;}
+  setData(result as DashboardData);
+  if(!silent)setLoading(false);
  },[]);
  useEffect(()=>{
   let active=true;
   const refresh=()=>{if(active&&document.visibilityState==="visible") void load();};
-  void load();
+  void load(true);
   const timer=window.setInterval(refresh,30000);
   const onVisibility=()=>{if(document.visibilityState==="visible") refresh();};
   document.addEventListener("visibilitychange",onVisibility);
@@ -36,7 +37,7 @@ export function AdminInsights(){
   setSaving(true);setError("");setMessage("");
   const {data:result,error:callError}=await supabase.functions.invoke("abacus-admin-insights",{body:{action:"add_expense",category,description,amount_inr:Number(amount),expense_date:date}});
   if(callError||result?.error){setError(result?.error||callError?.message||"Expense could not be saved.");}
-  else{setMessage("Expense saved. Profit & Loss updated.");setDescription("");setAmount("");await load();}
+  else{setMessage("Expense saved. Profit & Loss updated.");setDescription("");setAmount("");await load(true);}
   setSaving(false);
  }
  return <section className="admin-insights auth-form">
