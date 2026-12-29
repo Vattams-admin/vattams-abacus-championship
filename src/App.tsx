@@ -651,6 +651,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
   const [signedIn, setSignedIn] = useState(false);
   const [accountType, setAccountType] = useState<string | null>(null);
   const [guardianDisplayName, setGuardianDisplayName] = useState("");
+  const [participantDisplayName, setParticipantDisplayName] = useState("");
   const [guardianRequests, setGuardianRequests] = useState<GuardianRequest[]>([]);
   const [guardianForms, setGuardianForms] = useState<Record<string, GuardianRequestForm>>({});
   const [guardianRegistrations, setGuardianRegistrations] = useState<GuardianRegistration[]>([]);
@@ -682,6 +683,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
       const resolvedAccountType = typeof data?.account_type === "string" ? data.account_type : "participant";
       setAccountType(resolvedAccountType);
       setGuardianDisplayName(typeof data?.guardian_name === "string" ? data.guardian_name : "");
+      setParticipantDisplayName(typeof data?.participant_name === "string" ? data.participant_name : "");
       if (resolvedAccountType === "guardian") {
         const { data: progressData, error: progressError } = await supabase.functions.invoke("abacus-exam-engine", { body: { action: "get_guardian_practice_progress" } });
         if (progressError || progressData?.error) setGuardianPracticeSummaries([]);
@@ -942,7 +944,10 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
         </> : <>
           <p>{t("accountSigned")}</p>
           {dashboardLoading && <p className="form-note">Loading account…</p>}
-          {(accountType === "participant" || accountType === "student") && <PracticeCenter />}
+          {(accountType === "participant" || accountType === "student") && <>
+            <section className="info-card participant-dashboard-identity"><span className="card-number">PARTICIPANT DASHBOARD</span><h2>{participantDisplayName || "Participant"}</h2><p>Participant / Child Full Name</p></section>
+            <PracticeCenter />
+          </>}
         </>}
         <button className="secondary" onClick={signOut}>{t("signOut")}</button>
       </> : <form className="auth-form" onSubmit={signIn}>
