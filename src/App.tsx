@@ -1725,7 +1725,7 @@ function ExamQuestionCard({ item, answer, waiting, disabled, onAnswer }: {
 
 type PracticeQuestion = { question_id: string; sequence_no: number; question: { question?: string; options?: string[] } };
 type DailyPracticeSession = { attempt_id: string; practice_date: string; status: string; score?: number | null; total_marks?: number; saved_answers?: Record<string, string>; question_seconds?: number; remaining_seconds?: number; questions: PracticeQuestion[] };
-const dailyProgressLabels:Record<Language,{answered:string;remaining:string;of:string;confirmPartial:string}> = {
+const dailyProgressLabels:Record<Language,{answered:string;remaining:string;of:string;confirmPartial:string;firstUnanswered:string;allAnswered:string}> = {
  en:{answered:"Answered",remaining:"Still to answer",of:"of 10 questions",confirmPartial:"Some questions are unanswered. Submit anyway?",firstUnanswered:"Go to first unanswered",allAnswered:"All answered"},
  ta:{answered:"பதிலளித்தவை",remaining:"இன்னும் பதிலளிக்க வேண்டியவை",of:"10 கேள்விகளில்",confirmPartial:"சில கேள்விகளுக்கு பதிலளிக்கவில்லை. இப்போதே சமர்ப்பிக்கவா?",firstUnanswered:"முதல் பதிலளிக்காத கேள்விக்குச் செல்",allAnswered:"அனைத்திற்கும் பதிலளிக்கப்பட்டது"},
  hi:{answered:"उत्तर दिए",remaining:"उत्तर देना बाकी",of:"10 प्रश्नों में से",confirmPartial:"कुछ प्रश्नों के उत्तर नहीं दिए गए हैं। फिर भी जमा करें?",firstUnanswered:"पहले अनुत्तरित प्रश्न पर जाएँ",allAnswered:"सभी के उत्तर दिए गए"},
