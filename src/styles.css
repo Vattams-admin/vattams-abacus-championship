@@ -3074,3 +3074,16 @@ body{
   box-shadow:0 10px 24px #0003!important;
   outline:0!important;
 }
+
+
+/* Super Admin · account panels stacked and centered on every screen */
+.super-admin-suite{
+  grid-template-columns:minmax(0,1fr)!important;
+  justify-items:center!important;
+}
+.super-admin-suite>section.auth-form:nth-of-type(1),
+.super-admin-suite>section.auth-form:nth-of-type(2){
+  width:100%!important;
+  max-width:760px!important;
+  justify-self:center!important;
+}
