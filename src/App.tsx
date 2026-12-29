@@ -355,7 +355,7 @@ function RegisterInfo() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [shareStatus, setShareStatus] = useState("");
+
   const paymentOpensAt = "2026-12-29T00:00:00+05:30";
   const [paymentClock, setPaymentClock] = useState(Date.now());
 
@@ -1755,6 +1755,7 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
   const [timeoutTriggered, setTimeoutTriggered] = useState(false);
   const [error, setError] = useState("");
+  const [shareStatus, setShareStatus] = useState("");
   async function call(action: string, extra: Record<string, unknown> = {}) {
     if (!supabase) throw new Error("Participant sign-in is required.");
     let lastError: Error | null = null;
