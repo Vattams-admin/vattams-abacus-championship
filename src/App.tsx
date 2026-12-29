@@ -1921,7 +1921,7 @@ function AdminConsole() {
         <button className="primary" type="submit" disabled={busy}>{busy ? t("submitting") : t("submitForApproval")}</button>
         <p className="form-note">{t("noLoginUntilApproval")}</p>
       </form>}
-      {staffRole === "super_admin" && <>
+      {staffRole === "super_admin" && <div className="super-admin-suite">
       <section className="auth-form">
         <h3>{t("allAccounts")}</h3>
         <p className="form-note">Only Super Admin can view the complete account directory.</p>
@@ -1994,7 +1994,7 @@ function AdminConsole() {
         <p className="form-note">WhatsApp opens with the complete message. Review it and tap Send. Credentials are shown once; save or send them before leaving this page.</p>
       </section>}
       <hr />
-      </>}
+      </div>}
       {staffRole !== "account_creator" && <>
       <form className="auth-form" onSubmit={saveConfiguration}>
         <h3>{t("configuration")}</h3>
