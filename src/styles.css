@@ -3610,3 +3610,18 @@ body{
 .registration-page .auth-form input:not([type=checkbox]){background:#f7f9fc!important;color:#172b45!important;border:1px solid #9aaec4!important;border-radius:9px!important;min-height:46px!important;max-width:100%!important;box-sizing:border-box!important}
 .registration-page .auth-form button{min-height:46px!important}
 @media(max-width:600px){.registration-page{padding:12px!important;border-radius:12px!important}.registration-page .registration-steps{grid-template-columns:1fr!important;gap:8px!important}.registration-page .registration-overview,.registration-page .auth-form{padding:12px!important}.registration-page .registration-fee{display:flex!important;flex-wrap:wrap!important;gap:8px!important}}
+
+/* Guardian login and account entry */
+.guardian-portal{background:#10243e!important;color:#edf3fc!important;border:1px solid #52617a!important;border-radius:20px!important;padding:clamp(16px,3vw,32px)!important;min-width:0!important;overflow-wrap:anywhere}
+.guardian-portal>h2,.guardian-portal>h3,.guardian-portal .auth-form h3{color:#f2d59b!important}
+.guardian-portal>.eyebrow{color:#dfbd7e!important}
+.guardian-portal>.auth-form{background:#192f4b!important;border:1px solid #52637a!important;border-radius:16px!important;padding:clamp(16px,3vw,26px)!important;max-width:560px!important;box-sizing:border-box!important}
+.guardian-portal>.auth-form label{color:#edf3fc!important;font-weight:600}
+.guardian-portal>.auth-form input:not([type=checkbox]),.guardian-portal>.auth-form form input{background:#f7f9fc!important;color:#172b45!important;border:1px solid #9aaec4!important;border-radius:9px!important;min-height:46px!important;width:100%!important;box-sizing:border-box!important}
+.guardian-portal>.auth-form input:focus-visible,.guardian-portal>.auth-form button:focus-visible{outline:2px solid #e2bf7e!important;outline-offset:2px}
+.guardian-portal>.auth-form .primary{background:#e2bf7e!important;color:#10243e!important;border:1px solid #e2bf7e!important;min-height:46px!important;font-weight:700!important}
+.guardian-portal>.auth-form .primary:disabled{opacity:.65!important}
+.guardian-portal>.auth-form .form-note{color:#c7d5e7!important}
+.guardian-portal>.auth-form a{color:#f2d59b!important;text-decoration:underline}
+.guardian-portal>.form-error,.guardian-portal>.form-success{border-radius:10px;padding:12px}
+@media(max-width:600px){.guardian-portal{padding:12px!important;border-radius:12px!important}.guardian-portal>.auth-form{padding:14px!important;border-radius:12px!important}.guardian-portal>.auth-form button{width:100%!important}}
