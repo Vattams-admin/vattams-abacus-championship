@@ -36,3 +36,5 @@ jobs:
         run: npm run test:question-redaction
       - name: Snapshot contract
         run: npm run test:abacus-snapshot-contract
+      - name: Service worker security contract
+        run: npm run test:service-worker-security
