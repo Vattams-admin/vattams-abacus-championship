@@ -2295,3 +2295,27 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffd36b!important;outline
  .page-overview .home-photo-grid,.page-overview .cards{grid-template-columns:1fr!important}
  .page-overview .home-photo-learning,.page-overview .home-photo-vattams,.page-overview .home-photo-winners,.page-overview .home-photo-practice,.page-overview .home-photo-celebrate{grid-column:1;height:250px!important}
 }
+
+
+/* Full-bleed homepage: remove the centered shell gutters */
+html,body,#root{width:100%;min-height:100%;margin:0}
+body{background:#071a35!important}
+#root{overflow-x:clip}
+.page-overview{
+  width:100%!important;max-width:none!important;min-width:0!important;
+  margin:0!important;padding:0!important;align-self:stretch;
+  background:#f3f6fb!important;
+}
+.page-overview>.page-header,
+.page-overview>.hero.hero-premium,
+.page-overview>.page-navigation,
+.page-overview>.content.route-content-overview,
+.page-overview>.route-footer{
+  width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;
+}
+.page-overview>.page-navigation{padding-left:clamp(16px,4vw,64px)!important;padding-right:clamp(16px,4vw,64px)!important}
+.page-overview>.route-footer{padding-left:clamp(16px,4vw,64px)!important;padding-right:clamp(16px,4vw,64px)!important}
+@media(max-width:620px){
+  .page-overview>.page-header{padding-left:14px!important;padding-right:14px!important}
+  .page-overview>.page-navigation{padding-left:12px!important;padding-right:12px!important}
+}
