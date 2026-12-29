@@ -1484,6 +1484,12 @@ function AdminConsole() {
           <article className="admin-metric"><span>Approved participants</span><strong>{batchListLoaded ? approvedRegistrations.length : "—"}</strong><small>{batchListLoaded ? "Batch allocation list" : "Not loaded yet"}</small></article>
         </div>
         <div className="admin-quick-actions"><strong>Quick actions</strong><div className="hero-actions"><button className="secondary" type="button" disabled={busy} onClick={() => void loadRegistrationLeads()}>Enquiries</button><button className="secondary" type="button" disabled={busy} onClick={() => void loadPendingPayments()}>Payments</button><button className="secondary" type="button" disabled={busy} onClick={() => void loadEligibilityCandidates()}>Eligibility</button><button className="secondary" type="button" disabled={busy} onClick={() => void loadApprovedRegistrations()}>Batch list</button></div></div>
+        <div className="admin-workflow-readiness">
+          <div><strong>Workflow readiness</strong><small>Live status of the four core admin queues</small></div>
+          <div className="admin-readiness-grid">
+            {[{label:"Registration enquiries",loaded:registrationLeadsLoaded,count:registrationLeads.length},{label:"Payment verification",loaded:pendingPaymentsLoaded,count:pendingPayments.length},{label:"Eligibility review",loaded:eligibilityLoaded,count:eligibilityCandidates.length},{label:"Approved participants",loaded:batchListLoaded,count:approvedRegistrations.length}].map(item=><article className={item.loaded?"is-loaded":""} key={item.label}><span>{item.label}</span><strong>{item.loaded?item.count:"Pending load"}</strong><small>{item.loaded?"Data loaded successfully":"Use the quick action to load"}</small></article>)}
+          </div>
+        </div>
       </section>}
 
       {staffRole === "account_creator" && <form className="auth-form" onSubmit={submitPendingAccount}>
