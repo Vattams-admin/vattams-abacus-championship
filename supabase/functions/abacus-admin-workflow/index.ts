@@ -387,6 +387,14 @@ Deno.serve(async req => {
     if (type === "participant") return reply({ error: "Participant accounts are created automatically only after Guardian pre-booking payment is verified." }, 403, origin);
     const contactEmail = typeof body.contact_email === "string" ? body.contact_email.trim().toLowerCase() : null;
     const phone = normalizeWhatsapp(body.whatsapp_phone);
+    const practiceAgeGroupId = typeof body.practice_age_group_id === "string" ? body.practice_age_group_id : "";
+    let practiceAgeGroup: { id: string; label: string } | null = null;
+    if (type === "student") {
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(practiceAgeGroupId)) return reply({ error: "Select a Paid Practice age group." }, 400, origin);
+      const { data: group, error: groupError } = await admin.schema("abacus").from("age_groups").select("id,label").eq("id", practiceAgeGroupId).maybeSingle();
+      if (groupError || !group) return reply({ error: "Selected Paid Practice age group was not found." }, 400, origin);
+      practiceAgeGroup = group;
+    }
     if (displayName.length < 2 || displayName.length > 100 || !validTypes.includes(type) || !phone || (type === "guardian" && (!contactEmail || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contactEmail)))) {
       return reply({ error: "Enter a valid full name and WhatsApp number. Guardian accounts also require a valid contact email." }, 400, origin);
     }
@@ -403,13 +411,18 @@ Deno.serve(async req => {
     const { data: created, error: createError } = await admin.auth.admin.createUser({ email: emailFor(username), password, email_confirm: true, user_metadata: { username, display_name: displayName, account_type: type, must_change_password: true } });
     if (createError || !created.user) return reply({ error: createError?.message ?? "Account creation failed" }, 422, origin);
     const { error: mapError } = await admin.schema("abacus").from("login_accounts").insert({ user_id: created.user.id, username, display_name: displayName, whatsapp_phone: phone, account_type: type, contact_email: type === "guardian" ? contactEmail : null, created_by: user.id, is_active: true });
+    let profileInsertError: { message: string } | null = null;
+    if (!mapError && type === "student" && practiceAgeGroup) {
+      const { error } = await admin.schema("abacus").from("practice_only_profiles").insert({ user_id: created.user.id, age_group_id: practiceAgeGroup.id });
+      profileInsertError = error;
+    }
     let roleInsertError: { message: string } | null = null;
     if (["competition_admin", "reviewer", "support"].includes(type)) {
       const { error } = await admin.schema("abacus").from("staff_roles").insert({ user_id: created.user.id, role: type, granted_by: user.id });
       roleInsertError = error;
     }
-    if (mapError || roleInsertError) { await admin.auth.admin.deleteUser(created.user.id); return reply({ error: "Account setup failed; the partial account was removed." }, 500, origin); }
-    return reply({ ok: true, result: { display_name: displayName, username, temporary_password: password, whatsapp_phone: phone, whatsapp_link: whatsappCredentialLink(phone, displayName, username, password), account_type: type } }, 200, origin);
+    if (mapError || profileInsertError || roleInsertError) { await admin.auth.admin.deleteUser(created.user.id); return reply({ error: "Account setup failed; the partial account was removed." }, 500, origin); }
+    return reply({ ok: true, result: { display_name: displayName, username, temporary_password: password, whatsapp_phone: phone, whatsapp_link: whatsappCredentialLink(phone, displayName, username, password), account_type: type, practice_age_group: practiceAgeGroup?.label ?? null } }, 200, origin);
   }
 
   if (action === "list_accounts") {
