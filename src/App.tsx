@@ -489,7 +489,7 @@ function RegisterInfo() {
 
   async function submitIntent(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (guardianFullName.trim().length < 2) { setError("Enter the Guardian’s full name."); return; }
+    if (guardianFullName.trim().length < 2) { setError(`${t("guardianFullNameLabel")}: ${t("enterName")}`); return; }
     if (!supabase) return;
     setBusy(true); setError(""); setMessage("");
     try {
@@ -530,7 +530,7 @@ function RegisterInfo() {
   async function confirmConsent(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (displayName.trim().length < 2) {
-      setError("Please enter the child’s full name (at least 2 characters).");
+      setError(`${t("childFullNameLabel")}: ${t("enterName")}`);
       return;
     }
     if (!supabase) return;
