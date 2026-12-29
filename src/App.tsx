@@ -436,6 +436,9 @@ function RegisterInfo() {
     }
   }
 
+  const registrationStage = guardianToken ? 2 : guardianCompleted ? 3 : guardianLink ? 2 : 1;
+  const registrationStageLabel = guardianToken ? "Guardian consent form" : guardianCompleted ? "Guardian consent completed" : guardianLink ? "Consent request created" : "Guardian details";
+
   return <div className="panel registration-page">
     <p className="eyebrow">{t("registerEyebrow")}</p>
     <h1>{t("registerTitle")}</h1>
@@ -459,6 +462,16 @@ function RegisterInfo() {
       </div>
       <p className="registration-footnote">Participant account is not created at the first form step. Payments remain subject to admin verification.</p>
     </section>
+    <div className="registration-live-progress" role="status" aria-live="polite">
+      <div className="registration-live-progress-copy">
+        <span>YOUR REGISTRATION PROGRESS</span>
+        <strong>{registrationStageLabel}</strong>
+      </div>
+      <div className="registration-live-track" aria-label={"Registration stage " + registrationStage + " of 5"}>
+        {[1,2,3,4,5].map(step => <span key={step} className={step <= registrationStage ? "is-active" : ""} />)}
+      </div>
+      <small>Stage {registrationStage} of 5 · Your progress updates as each step is completed.</small>
+    </div>
     <div className="notice">
       <strong>{t("registerNoticeTitle")}</strong>
       <p>{t("registerIntro")}</p>
