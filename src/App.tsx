@@ -154,12 +154,12 @@ function HeaderBrand({ t }: { t: (key: string) => string }) {
 }
 
 const portalLoginLabels: Record<Language, Record<string, string>> = {
-  en: { portalParticipantLogin: "Participant Login", portalGuardianLogin: "Guardian Login", portalAdminLogin: "Admin Login" },
-  ta: { portalParticipantLogin: "பங்கேற்பாளர் உள்நுழைவு", portalGuardianLogin: "பெற்றோர் உள்நுழைவு", portalAdminLogin: "நிர்வாகி உள்நுழைவு" },
-  hi: { portalParticipantLogin: "प्रतिभागी लॉगिन", portalGuardianLogin: "अभिभावक लॉगिन", portalAdminLogin: "एडमिन लॉगिन" },
-  te: { portalParticipantLogin: "పాల్గొనేవారి లాగిన్", portalGuardianLogin: "సంరక్షకుల లాగిన్", portalAdminLogin: "అడ్మిన్ లాగిన్" },
-  kn: { portalParticipantLogin: "ಸ್ಪರ್ಧಿ ಲಾಗಿನ್", portalGuardianLogin: "ಪೋಷಕರ ಲಾಗಿನ್", portalAdminLogin: "ಅಡ್ಮಿನ್ ಲಾಗಿನ್" },
-  ml: { portalParticipantLogin: "പങ്കാളി ലോഗിൻ", portalGuardianLogin: "രക്ഷിതാവ് ലോഗിൻ", portalAdminLogin: "അഡ്മിൻ ലോഗിൻ" }
+  en: { portalParticipantLogin: "Participant Login", portalGuardianLogin: "Guardian Login", portalAdminLogin: "Admin Login", portalStaffLogin: "Staff Login" },
+  ta: { portalParticipantLogin: "பங்கேற்பாளர் உள்நுழைவு", portalGuardianLogin: "பெற்றோர் உள்நுழைவு", portalAdminLogin: "நிர்வாகி உள்நுழைவு", portalStaffLogin: "பணியாளர் உள்நுழைவு" },
+  hi: { portalParticipantLogin: "प्रतिभागी लॉगिन", portalGuardianLogin: "अभिभावक लॉगिन", portalAdminLogin: "एडमिन लॉगिन", portalStaffLogin: "स्टाफ लॉगिन" },
+  te: { portalParticipantLogin: "పాల్గొనేవారి లాగిన్", portalGuardianLogin: "సంరక్షకుల లాగిన్", portalAdminLogin: "అడ్మిన్ లాగిన్", portalStaffLogin: "సిబ్బంది లాగిన్" },
+  kn: { portalParticipantLogin: "ಸ್ಪರ್ಧಿ ಲಾಗಿನ್", portalGuardianLogin: "ಪೋಷಕರ ಲಾಗಿನ್", portalAdminLogin: "ಅಡ್ಮಿನ್ ಲಾಗಿನ್", portalStaffLogin: "ಸಿಬ್ಬಂದಿ ಲಾಗಿನ್" },
+  ml: { portalParticipantLogin: "പങ്കാളി ലോഗിൻ", portalGuardianLogin: "രക്ഷിതാവ് ലോഗിൻ", portalAdminLogin: "അഡ്മിൻ ലോഗിൻ", portalStaffLogin: "സ്റ്റാഫ് ലോഗിൻ" }
 };
 
 function HeaderTools({ view, t, language, changeLanguage }: RouteChromeProps & { changeLanguage: (next: Language) => void }) {
@@ -169,8 +169,8 @@ function HeaderTools({ view, t, language, changeLanguage }: RouteChromeProps & {
     </select></label>
     {view !== "exam" && view !== "admin" && <span className="online-pill"><i /> {t("online")}</span>}
     {view !== "exam" && <nav className="login-shortcuts" aria-label="Login portals">
-      {([["account",t("portalParticipantLogin")],["guardian",t("portalGuardianLogin")],["admin",t("portalAdminLogin")]] as const).map(([id,label]) =>
-        <a key={id} href={routePaths[id]} aria-current={view === id ? "page" : undefined} onClick={event => {
+      {([["account",t("portalParticipantLogin")],["guardian",t("portalGuardianLogin")],["admin",t("portalAdminLogin")],["admin",t("portalStaffLogin")]] as const).map(([id,label], index) =>
+        <a key={id + "-" + index} href={routePaths[id]} aria-current={view === id ? "page" : undefined} onClick={event => {
           if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
           event.preventDefault(); window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: id }));
         }}>{label}</a>)}
