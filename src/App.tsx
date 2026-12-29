@@ -1108,6 +1108,25 @@ function AdminConsole() {
   const [pendingPaymentsLoaded, setPendingPaymentsLoaded] = useState(false);
   const [paymentWhatsappLink, setPaymentWhatsappLink] = useState("");
   const [batchListLoaded, setBatchListLoaded] = useState(false);
+  const [reportFrom, setReportFrom] = useState("");
+  const [reportTo, setReportTo] = useState("");
+  const reportDateMatch = (value: string) => {
+    const day = String(value ?? "").slice(0,10);
+    return (!reportFrom || day >= reportFrom) && (!reportTo || day <= reportTo);
+  };
+  const filteredReportLeads = registrationLeads.filter(item => reportDateMatch(item.created_at));
+  const filteredReportPayments = pendingPayments.filter(item => reportDateMatch(item.submitted_at));
+  function exportAdminReport() {
+    const rows: string[][] = [["Module","Record ID","Name","Status","Amount INR","Date","Reference"]];
+    if (registrationLeadsLoaded) filteredReportLeads.forEach(item => rows.push(["Registration enquiry",item.id,item.full_name,item.status,"",item.created_at,item.mobile_number]));
+    if (pendingPaymentsLoaded) filteredReportPayments.forEach(item => rows.push(["Payment review",item.id,item.registrations?.student_display_name ?? "",item.status,String(item.amount_inr),item.submitted_at,item.provider_reference]));
+    if (eligibilityLoaded) eligibilityCandidates.forEach(item => rows.push(["Eligibility review",item.id,item.student_display_name,item.eligibility_status,"",item.date_of_birth,item.public_registration_id]));
+    if (batchListLoaded) approvedRegistrations.forEach(item => rows.push(["Approved participant",item.id,item.student_display_name,item.batch_no == null ? "Unassigned" : "Batch " + item.batch_no,"",item.date_of_birth,item.age_group?.label ?? ""]));
+    const csv = rows.map(row => row.map(value => '"' + String(value ?? "").replace(/"/g,'""') + '"').join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob(["\uFEFF" + csv],{type:"text/csv;charset=utf-8;"}));
+    const link = document.createElement("a"); link.href = url; link.download = "vattams-abacus-admin-report.csv"; link.click(); URL.revokeObjectURL(url);
+  }
+
   const [selectedRegistrationId, setSelectedRegistrationId] = useState("");
   const [batchNo, setBatchNo] = useState("1");
   const [busy, setBusy] = useState(false);
@@ -1503,10 +1522,17 @@ function AdminConsole() {
             </div>;
           })()}
           <div className="admin-report-panel">
+            <div className="admin-report-tools">
+              <label>From date<input type="date" value={reportFrom} onChange={e=>setReportFrom(e.target.value)} /></label>
+              <label>To date<input type="date" min={reportFrom || undefined} value={reportTo} onChange={e=>setReportTo(e.target.value)} /></label>
+              <button type="button" className="secondary" onClick={()=>{setReportFrom("");setReportTo("");}}>Clear dates</button>
+              <button type="button" className="primary" onClick={exportAdminReport} disabled={!registrationLeadsLoaded&&!pendingPaymentsLoaded&&!eligibilityLoaded&&!batchListLoaded}>Export CSV</button>
+            </div>
+            <small className="admin-queue-footnote">Date filters apply to enquiries and payment reviews. Eligibility and approved-participant records are included as currently loaded.</small>
             <div className="admin-queue-chart-heading"><strong>{staffRole === "super_admin" ? "Super Admin · Management report" : "Competition Admin · Operations report"}</strong><small>Calculated from modules loaded in this session</small></div>
             {staffRole === "super_admin" ? <div className="admin-report-grid">
-              <article><span>Submitted payment amount</span><strong>{pendingPaymentsLoaded ? "₹" + pendingPayments.reduce((sum,p)=>sum+(Number(p.amount_inr)||0),0).toLocaleString("en-IN") : "—"}</strong><small>{pendingPaymentsLoaded ? "Amount in the payment review queue" : "Load payment reviews first"}</small></article>
-              <article><span>Registration enquiry statuses</span><strong>{registrationLeadsLoaded ? new Set(registrationLeads.map(x=>x.status)).size : "—"}</strong><small>{registrationLeadsLoaded ? "Distinct statuses in loaded enquiries" : "Load enquiries first"}</small></article>
+              <article><span>Submitted payment amount</span><strong>{pendingPaymentsLoaded ? "₹" + filteredReportPayments.reduce((sum,p)=>sum+(Number(p.amount_inr)||0),0).toLocaleString("en-IN") : "—"}</strong><small>{pendingPaymentsLoaded ? "Amount in the payment review queue" : "Load payment reviews first"}</small></article>
+              <article><span>Registration enquiry statuses</span><strong>{registrationLeadsLoaded ? new Set(filteredReportLeads.map(x=>x.status)).size : "—"}</strong><small>{registrationLeadsLoaded ? "Distinct statuses in loaded enquiries" : "Load enquiries first"}</small></article>
               <article><span>Queues with data</span><strong>{[registrationLeadsLoaded,pendingPaymentsLoaded,eligibilityLoaded,batchListLoaded].filter(Boolean).length}/4</strong><small>Session data readiness</small></article>
             </div> : <div className="admin-report-grid">
               <article><span>Eligible review outcomes</span><strong>{eligibilityLoaded ? new Set(eligibilityCandidates.map(x=>x.eligibility_status)).size : "—"}</strong><small>{eligibilityLoaded ? "Distinct eligibility statuses in queue" : "Load eligibility review first"}</small></article>
