@@ -1736,7 +1736,7 @@ function AdminConsole() {
     });
   }
 
-  return <div className="panel">
+  return <div className="panel admin-console-root">
     <p className="eyebrow">{t("adminWorkspace")}</p>
     <h2>{t("adminTitle")}</h2>
     <p>{t("adminIntro")} Access is never granted by a browser role setting.</p>
