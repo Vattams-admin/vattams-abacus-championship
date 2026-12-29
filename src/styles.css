@@ -404,3 +404,8 @@ img, video, canvas, svg { max-width: 100%; }
 .daily-question-nav-item.answered{border-color:#16834a;background:#e8f7ee;color:#12683c}
 .exam-question[id^="daily-question-"]{scroll-margin-top:90px}
 @media(max-width:520px){.daily-question-nav{top:4px}.daily-question-nav>div{gap:6px}.daily-question-nav-item{min-width:36px;min-height:40px}}
+
+.daily-question-nav-item.flagged{border:2px solid #c58a16;background:#fff4d6;color:#795000}
+.question-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.daily-review-toggle{min-height:36px;padding:6px 10px;font-size:.82rem}
+.daily-review-toggle[aria-pressed="true"]{border-color:#c58a16;background:#fff4d6;color:#795000}
