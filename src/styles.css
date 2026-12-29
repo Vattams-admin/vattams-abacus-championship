@@ -1521,3 +1521,62 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffd36b!important;outline
   .admin-console-root .admin-metric{padding:12px}
   .account-portal .info-card{padding:14px}
 }
+
+
+/* Multi-column dashboard composition — keep cards side-by-side on mobile too */
+.admin-console-root .admin-metric-grid{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:14px!important;
+}
+.admin-console-root .admin-readiness-grid{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:12px!important;
+}
+.admin-console-root .admin-report-grid{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:12px!important;
+}
+.admin-console-root .admin-quick-actions .hero-actions{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:10px!important;
+}
+.super-admin-suite{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:16px!important;
+}
+.super-admin-suite>*{min-width:0}
+.account-portal .guardian-learning-section .learning-stats{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:12px!important;
+}
+.account-portal .guardian-learning-section .info-card{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;
+}
+.account-portal .guardian-learning-section .info-card>*{min-width:0}
+.account-portal .guardian-learning-section .practice-calendar{
+  grid-column:1/-1;
+}
+@media(max-width:900px){
+  .admin-console-root .admin-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .admin-console-root .admin-quick-actions .hero-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:600px){
+  .super-admin-suite{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  .super-admin-suite>.auth-form,.super-admin-suite>form.auth-form{padding:12px!important}
+  .admin-console-root .admin-readiness-grid,
+  .admin-console-root .admin-report-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .account-portal .guardian-learning-section .learning-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .account-portal .guardian-learning-section .info-card{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:360px){
+  .super-admin-suite{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .super-admin-suite>.auth-form,.super-admin-suite>form.auth-form{padding:9px!important}
+  .admin-console-root .admin-metric{padding:10px!important}
+}
