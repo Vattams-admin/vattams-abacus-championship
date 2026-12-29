@@ -1093,6 +1093,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
                 const balanceReady = registration.eligibility_status === "approved" && registration.registration_status === "confirmed" && prebooking?.status === "verified";
                 const stage: "prebooking" | "balance" = balanceReady ? "balance" : "prebooking";
                 const activePayment = balanceReady ? balance : prebooking;
+                const certificate = registration.certificate;
                 const amount = balanceReady ? registration.competition_fee_inr - registration.prebooking_fee_inr : registration.prebooking_fee_inr;
                 const paymentOpen = !registration.prebooking_payment_opens_at || Date.now() >= Date.parse(registration.prebooking_payment_opens_at);
                 const key = registration.id + ":" + stage;
@@ -1105,11 +1106,11 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
                   <p><strong>Balance:</strong> ₹{registration.competition_fee_inr - registration.prebooking_fee_inr} · {balance?.status ?? (balanceReady ? "Due" : "Locked until pre-booking verification and eligibility approval")}</p>
                   {activePayment?.status === "pending" && <p className="form-note">Payment reference submitted: {activePayment.provider_reference}. Waiting for Admin verification.</p>}
                   {activePayment?.status === "verified" && stage === "prebooking" && <p className="form-success">Pre-booking verified. Balance payment will unlock after eligibility approval.</p>}
-                  {registration.certificate?.download_url && <div className="guardian-hall-ticket guardian-certificate">
+                  {certificate?.download_url && <div className="guardian-hall-ticket guardian-certificate">
                     <strong>Official Competition Certificate · சான்றிதழ்</strong>
-                    <p>{registration.certificate.certificate_number}</p>
-                    <small>Issued {new Date(registration.certificate.issued_at).toLocaleDateString("en-IN",{dateStyle:"medium",timeZone:"Asia/Kolkata"})} · QR verification included</small>
-                    <button type="button" className="primary" onClick={()=>window.open(registration.certificate.download_url,"_blank","noopener,noreferrer")}>Download PDF certificate</button>
+                    <p>{certificate.certificate_number}</p>
+                    <small>Issued {new Date(certificate.issued_at).toLocaleDateString("en-IN",{dateStyle:"medium",timeZone:"Asia/Kolkata"})} · QR verification included</small>
+                    <button type="button" className="primary" onClick={()=>window.open(certificate.download_url,"_blank","noopener,noreferrer")}>Download PDF certificate</button>
                   </div>}
                   {registration.hall_ticket && !registration.hall_ticket.revoked_at && <div className="guardian-hall-ticket">
                     <strong>Official Hall Ticket · அனுமதிச் சீட்டு</strong>
