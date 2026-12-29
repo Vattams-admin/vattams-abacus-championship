@@ -666,3 +666,27 @@ img, video, canvas, svg { max-width: 100%; }
  .page-header .language-picker select{max-width:104px}
  .page-navigation a{padding:8px 9px;font-size:10px}
 }
+
+
+/* Independent content compositions: public pages */
+.route-content{min-width:0}
+.route-content-overview .cards{align-items:stretch}
+.route-content-overview .info-card{height:100%;border-top:2px solid #d7b66c66}
+.route-content-overview .section-heading{align-items:flex-end}
+.route-content-register .registration-overview{border-top:3px solid #d7b66c}
+.route-content-register .registration-live-progress{position:relative}
+.route-content-schedule .competition-hero{border-left:3px solid #7aa9d9}
+.route-content-help .panel{border-top:3px solid #7ed8b1}
+.route-content-account .panel{border-top:2px solid #7da9df}
+.route-content-guardian .panel{border-top:2px solid #b79be9}
+.route-content-admin .panel{border-top:2px solid #d7b66c}
+.route-content-exam .panel{border-top:2px solid #70c9b7}
+@media(max-width:600px){
+ .route-content{overflow-wrap:anywhere}
+ .route-content-overview .section-heading{align-items:flex-start;gap:8px}
+ .route-content-register .registration-overview{padding:14px}
+ .route-content-register .registration-steps li{min-width:0}
+ .route-content-register .registration-fee{flex-wrap:wrap;gap:8px}
+ .route-content-schedule .competition-date-strip{gap:8px}
+ .route-content .panel{min-width:0}
+}
