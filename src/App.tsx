@@ -1112,6 +1112,12 @@ function AdminConsole() {
   const [auditEventsLoaded, setAuditEventsLoaded] = useState(false);
   const [resultCandidates, setResultCandidates] = useState<Array<{attempt_id:string;registration_id:string;public_registration_id:string|null;student_display_name:string;age_group_id:string;age_group_label:string;attempt_status:string;score:number;submitted_at:string|null;publication_id:string|null;result_status:string|null;published_score:number|null;rank_position:number|null;published_at:string|null}>>([]);
   const [resultCandidatesLoaded, setResultCandidatesLoaded] = useState(false);
+  const [hallTicketCandidates, setHallTicketCandidates] = useState<Array<{registration_id:string;public_registration_id:string|null;student_display_name:string;age_group_label:string;batch_no:number;ticket_id:string|null;ticket_number:string|null;ticket_issued_at:string|null;ticket_revoked_at:string|null;attendance_status:string|null;checked_in_at:string|null}>>([]);
+  const [hallTicketsLoaded, setHallTicketsLoaded] = useState(false);
+  const [attendanceRecords, setAttendanceRecords] = useState<Array<{student_display_name:string;public_registration_id:string|null;age_group_label:string;batch_no:number;attendance_status:string;checkin_method:string;checked_in_at:string}>>([]);
+  const [attendanceLoaded, setAttendanceLoaded] = useState(false);
+  const [ticketNumberInput, setTicketNumberInput] = useState("");
+  const [checkInResult, setCheckInResult] = useState<{student_display_name:string;public_registration_id:string|null;age_group_label:string;batch_no:number;attendance_status:string;checked_in_at:string;already_checked_in:boolean}|null>(null);
   const [paymentReconciliation, setPaymentReconciliation] = useState<{
     paymentRecordCount:number;prebooking:{verifiedCount:number;verifiedAmount:number;pendingCount:number;rejectedCount:number};
     balance:{verifiedCount:number;verifiedAmount:number;pendingCount:number;rejectedCount:number};
@@ -1467,6 +1473,50 @@ function AdminConsole() {
     finally { setBusy(false); }
   }
 
+  async function loadHallTicketCandidates() {
+    if (!supabase) return;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "list_hall_ticket_candidates" } });
+      if (invokeError || data?.error) setError(invokeError?.message ?? data?.error ?? "Unable to load hall tickets.");
+      else { setHallTicketCandidates(Array.isArray(data?.result) ? data.result : []); setHallTicketsLoaded(true); setMessage("Eligible hall ticket records loaded."); }
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to load hall tickets."); }
+    finally { setBusy(false); }
+  }
+
+  async function issueHallTickets() {
+    if (!supabase || !window.confirm("Issue hall tickets only to fully paid, approved and batch-assigned participants?")) return;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "issue_hall_tickets" } });
+      if (invokeError || data?.error) setError(invokeError?.message ?? data?.error ?? "Hall ticket issue failed.");
+      else { setMessage((data?.result?.issued_count ?? 0) + " hall tickets issued."); await loadHallTicketCandidates(); }
+    } catch (e) { setError(e instanceof Error ? e.message : "Hall ticket issue failed."); }
+    finally { setBusy(false); }
+  }
+
+  async function checkInHallTicket() {
+    if (!supabase || !ticketNumberInput.trim()) { setError("Enter or scan the hall ticket number."); return; }
+    setBusy(true); setError(""); setMessage(""); setCheckInResult(null);
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "check_in_hall_ticket", ticket_number: ticketNumberInput.trim(), method: "manual" } });
+      if (invokeError || data?.error) setError(invokeError?.message ?? data?.error ?? "Ticket check-in failed.");
+      else { setCheckInResult(data?.result ?? null); setMessage(data?.result?.already_checked_in ? "This participant was already checked in." : "Attendance marked present."); setTicketNumberInput(""); await loadAttendanceRecords(); }
+    } catch (e) { setError(e instanceof Error ? e.message : "Ticket check-in failed."); }
+    finally { setBusy(false); }
+  }
+
+  async function loadAttendanceRecords() {
+    if (!supabase) return;
+    setBusy(true); setError("");
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "list_attendance" } });
+      if (invokeError || data?.error) setError(invokeError?.message ?? data?.error ?? "Unable to load attendance.");
+      else { setAttendanceRecords(Array.isArray(data?.result) ? data.result : []); setAttendanceLoaded(true); }
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to load attendance."); }
+    finally { setBusy(false); }
+  }
+
   async function loadPaymentReconciliation() {
     if (!supabase || !["super_admin","competition_admin"].includes(staffRole ?? "")) return;
     setBusy(true); setError(""); setMessage("");
@@ -1690,6 +1740,25 @@ function AdminConsole() {
               <small className="form-note">Checked {new Date(paymentReconciliation.reconciledAt).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})} IST · {paymentReconciliation.paymentRecordCount} payment records · {paymentReconciliation.scope}</small>
             </> : <p className="form-note">Run reconciliation to compare verified payments, outstanding balances and duplicate/mismatched references. Only aggregate figures are shown here.</p>}
           </section>
+          <section className="admin-hall-ticket-panel">
+            <div className="admin-queue-chart-heading"><strong>Hall tickets & attendance control</strong><small>Ticket release requires approved eligibility, confirmed registration, assigned batch and both verified payments</small></div>
+            <div className="admin-hall-actions">
+              <button type="button" className="secondary" onClick={loadHallTicketCandidates} disabled={busy}>{busy ? "Loading…" : hallTicketsLoaded ? "Refresh ticket list" : "Load eligible participants"}</button>
+              <button type="button" className="primary" onClick={issueHallTickets} disabled={busy || !hallTicketsLoaded || !hallTicketCandidates.some(item => !item.ticket_number)}>Issue all eligible hall tickets</button>
+              <button type="button" className="secondary" onClick={loadAttendanceRecords} disabled={busy}>Refresh attendance</button>
+            </div>
+            {hallTicketsLoaded ? hallTicketCandidates.length ? <div className="admin-hall-list">{hallTicketCandidates.map(item=><article key={item.registration_id}>
+              <div><strong>{item.student_display_name}</strong><small>{item.public_registration_id || "Registration"} · {item.age_group_label} · Batch {item.batch_no}</small></div>
+              <div><strong>{item.ticket_number || "Not issued"}</strong><small>{item.attendance_status ? "Present · " + new Date(item.checked_in_at || "").toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"}) : item.ticket_number ? "Not checked in" : "Awaiting issue"}</small></div>
+            </article>)}</div> : <p className="form-note">No fully paid, approved, batch-assigned participants are ready for hall ticket issue.</p> : <p className="form-note">Load the eligible participant list first.</p>}
+            <div className="admin-checkin-box">
+              <strong>Ticket check-in</strong>
+              <input value={ticketNumberInput} onChange={e=>setTicketNumberInput(e.target.value.toUpperCase())} placeholder="Scan or enter VATTAMS-R2 ticket number" autoComplete="off" />
+              <button type="button" className="primary" onClick={checkInHallTicket} disabled={busy || !ticketNumberInput.trim()}>Verify & mark present</button>
+              {checkInResult && <p className="form-success">{checkInResult.student_display_name} · {checkInResult.age_group_label} · Batch {checkInResult.batch_no} · {checkInResult.already_checked_in ? "Already present" : "Present"}</p>}
+            </div>
+            {attendanceLoaded && <div className="admin-hall-attendance"><strong>Attendance records · {attendanceRecords.length}</strong>{attendanceRecords.slice(0,100).map((item,index)=><div key={item.public_registration_id || index}><span>{item.student_display_name} · {item.age_group_label} · Batch {item.batch_no}</span><small>{new Date(item.checked_in_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})} · {item.checkin_method}</small></div>)}</div>}
+          </section>
           <section className="admin-results-panel">
             <div className="admin-queue-chart-heading"><strong>Results moderation & age-wise ranking</strong><small>Server-scored records only · official answer keys remain private</small></div>
             <div className="admin-results-actions">
@@ -1711,6 +1780,12 @@ function AdminConsole() {
         </div>
       </section>}
 
+      {staffRole === "support" && <section className="admin-command-center admin-support-checkin">
+        <div className="admin-command-heading"><div><p className="eyebrow">VATTAMS · EVENT OPERATIONS</p><h3>Attendance check-in desk</h3><p className="form-note">Support staff can validate hall ticket numbers and record attendance only.</p></div><span className="admin-role-pill">Support</span></div>
+        <div className="admin-checkin-box"><strong>Ticket check-in</strong><input value={ticketNumberInput} onChange={e=>setTicketNumberInput(e.target.value.toUpperCase())} placeholder="Scan or enter ticket number" autoComplete="off"/><button type="button" className="primary" onClick={checkInHallTicket} disabled={busy || !ticketNumberInput.trim()}>Verify & mark present</button>{checkInResult && <p className="form-success">{checkInResult.student_display_name} · {checkInResult.age_group_label} · Batch {checkInResult.batch_no} · {checkInResult.already_checked_in ? "Already present" : "Present"}</p>}</div>
+        <button type="button" className="secondary" onClick={loadAttendanceRecords} disabled={busy}>Load attendance list</button>
+        {attendanceLoaded && <div className="admin-hall-attendance"><strong>Attendance records · {attendanceRecords.length}</strong>{attendanceRecords.slice(0,100).map((item,index)=><div key={item.public_registration_id || index}><span>{item.student_display_name} · {item.age_group_label} · Batch {item.batch_no}</span><small>{new Date(item.checked_in_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})}</small></div>)}</div>}
+      </section>}
       {staffRole === "account_creator" && <form className="auth-form" onSubmit={submitPendingAccount}>
         <h3>{t("accountCreator")}</h3>
         <label htmlFor="pending-username">{t("username")}</label>
