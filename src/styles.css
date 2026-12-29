@@ -610,3 +610,37 @@ img, video, canvas, svg { max-width: 100%; }
  .page-header .topbar-tools{gap:5px}
  .page-header .online-pill{display:none}
 }
+
+
+/* Route-specific header and footer compositions */
+.page-overview .page-header{grid-template-columns:auto minmax(220px,1fr) auto;padding:0 4px}
+.page-overview .page-header-context{border-left-color:#d7b66c66}
+.page-overview .page-footer{padding:20px 4px;border-top:1px solid #d7b66c35;color:#bcae91}
+.page-register .page-header{padding:0 18px;border:1px solid #d7b66c2b;border-radius:0 0 14px 14px;background:linear-gradient(105deg,#d7b66c12,#101722 55%)}
+.page-register .page-header-context{border-left:0;padding-left:0}
+.page-register .page-footer{padding:18px 20px;border:1px solid #d7b66c2b;border-radius:12px;background:#d7b66c08;color:#c7b88f}
+.page-schedule .page-header{grid-template-columns:auto 1fr auto;padding:0 22px;border-bottom:2px solid #7aa9d955;background:linear-gradient(90deg,#14243a,#101722 72%)}
+.page-schedule .page-header-context{text-align:center;border:0;padding:0}
+.page-schedule .page-footer{padding:18px 22px;border-top:2px solid #7aa9d933;color:#9eb5ce}
+.page-help .page-header{padding:0 20px;border-bottom:1px solid #7ed8b155;background:linear-gradient(100deg,#102a28,#101722 65%)}
+.page-help .page-header-context{border-left-color:#7ed8b177}
+.page-help .page-footer{padding:18px 20px;border-top:1px solid #7ed8b144;color:#9bc8b3}
+.page-account .page-header{padding:0 18px;border:1px solid #7da9df55;border-radius:0 0 16px 16px;background:#14243a99}
+.page-account .page-header-context{border-left-color:#7da9df77}
+.page-account .page-footer{padding:18px;border:1px solid #7da9df33;border-radius:12px;background:#14243a66;color:#a9c0dc}
+.page-guardian .page-header{padding:0 18px;border:1px solid #b79be966;border-radius:0 0 16px 16px;background:#281d3b99}
+.page-guardian .page-header-context{border-left-color:#c8a9f277}
+.page-guardian .page-footer{padding:18px;border:1px solid #b79be944;border-radius:12px;background:#281d3b66;color:#c5b2df}
+.page-admin .page-header{padding:0 18px;border-bottom:2px solid #d7b66c77;background:linear-gradient(100deg,#332a18,#171717 72%)}
+.page-admin .page-header-context{border-left-color:#d7b66c88}
+.page-admin .page-footer{padding:16px 18px;border-top:2px solid #d7b66c55;color:#c4b48e;font-size:11px}
+.page-exam .page-header{padding:0 18px;border-bottom:2px solid #70c9b777;background:#102b2c}
+.page-exam .page-header-context{border-left-color:#70c9b788}
+.page-exam .page-footer{padding:14px 18px;border-top:1px solid #70c9b755;background:#102b2c66;color:#9bd9ca;font-size:11px}
+@media(max-width:760px){
+ .page-overview .page-header,.page-register .page-header,.page-schedule .page-header,.page-help .page-header,
+ .page-account .page-header,.page-guardian .page-header,.page-admin .page-header,.page-exam .page-header{padding:9px 12px}
+ .page-schedule .page-header-context{text-align:left}
+ .page-register .page-footer,.page-account .page-footer,.page-guardian .page-footer{gap:8px;align-items:flex-start}
+ .page-shell .page-footer{min-height:unset;flex-direction:column;align-items:flex-start;gap:7px;padding:14px 12px;font-size:10px;line-height:1.5}
+}
