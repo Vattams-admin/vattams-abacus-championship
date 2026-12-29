@@ -1185,7 +1185,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
           {dashboardLoading && <p className="form-note">Loading account…</p>}
           {(accountType === "participant" || accountType === "student") && <>
             <section className="info-card participant-dashboard-identity"><span className="card-number">PARTICIPANT DASHBOARD</span><h2>{participantDisplayName || "Participant"}</h2><p>Participant / Child Full Name</p></section>
-            <PracticeCenter />
+            <PaidPracticeEnrollment /><PracticeCenter />
           </>}
         </>}
         <button className="secondary" onClick={signOut}>{t("signOut")}</button>
@@ -2173,7 +2173,7 @@ function AdminConsole() {
           </form>
         </details>
       </section>
-      {(staffRole === "super_admin" || staffRole === "competition_admin") && <><AdminInsights /><PracticeVideoAdmin /></>}
+      {(staffRole === "super_admin" || staffRole === "competition_admin") && <><AdminInsights /><PaidPracticePaymentAdmin /><PracticeVideoAdmin /></>}
       </>}
 
     </>}
@@ -2182,6 +2182,93 @@ function AdminConsole() {
   </div>;
 }
 
+
+
+function PaidPracticeEnrollment() {
+  const [status, setStatus] = useState<{active:boolean;expires_at?:string|null;pending:boolean;latest_request?:{status:string;admin_note?:string|null}|null}>({active:false,pending:false});
+  const [utr, setUtr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const upiId = "venkatesan04051985-5@oksbi";
+  async function load() {
+    if (!supabase) return;
+    const {data,error:invokeError}=await supabase.functions.invoke("abacus-exam-engine",{body:{action:"get_practice_only_status"}});
+    if(invokeError||data?.error) throw new Error(data?.error??invokeError?.message??"Unable to load membership status");
+    setStatus(data?.result??{active:false,pending:false});
+  }
+  useEffect(()=>{void load().catch(e=>setError(e instanceof Error?e.message:"Unable to load membership status"));},[]);
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if(!supabase||!utr.trim()) return;
+    setBusy(true);setError("");setMessage("");
+    try {
+      const {data,error:invokeError}=await supabase.functions.invoke("abacus-exam-engine",{body:{action:"submit_practice_only_payment",utr_reference:utr.trim()}});
+      if(invokeError||data?.error) throw new Error(data?.error??invokeError?.message??"Payment request failed");
+      setMessage("Payment reference submitted. Membership will activate after admin approval.");
+      setUtr("");
+      await load();
+    } catch(e){setError(e instanceof Error?e.message:"Unable to submit payment reference");}
+    finally{setBusy(false);}
+  }
+  return <section className="info-card" style={{marginTop:16}}>
+    <span className="card-number">PAID PRACTICE ONLY</span>
+    <h3>All Levels · ₹299 / 30 days</h3>
+    <p>Daily Practice + Single Practice · 160 questions per session · 30 minutes · maximum 5 sessions per day.</p>
+    <p><strong>UPI ID:</strong> <code>{upiId}</code> <button className="secondary" type="button" onClick={()=>void navigator.clipboard?.writeText(upiId)}>Copy UPI ID</button></p>
+    {status.active ? <p className="form-success">Payment approved. Membership active until {status.expires_at ? new Date(status.expires_at).toLocaleDateString() : "expiry date unavailable"}. Practice access will appear when the session system is enabled.</p>
+      : status.pending ? <p className="form-note">Payment reference submitted · Waiting for admin approval.</p>
+      : <form className="auth-form" onSubmit={submit}>
+        <label htmlFor="practice-only-utr">UPI transaction ID / UTR</label>
+        <input id="practice-only-utr" value={utr} onChange={e=>setUtr(e.target.value)} minLength={6} maxLength={80} required placeholder="Enter payment reference" />
+        <button className="primary" type="submit" disabled={busy||utr.trim().length<6}>{busy?"Submitting…":"Submit ₹299 payment reference"}</button>
+      </form>}
+    {message&&<p role="status" className="form-success">{message}</p>}
+    {error&&<p role="alert" className="form-error">{error}</p>}
+  </section>;
+}
+
+function PaidPracticePaymentAdmin() {
+  const [items,setItems]=useState<Array<{id:string;user_id:string;account_email?:string;amount_inr:number;upi_id:string;utr_reference:string;submitted_at:string}>>([]);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const [message,setMessage]=useState("");
+  async function load(){
+    if(!supabase)return;
+    setBusy(true);setError("");
+    try{
+      const {data,error:invokeError}=await supabase.functions.invoke("abacus-exam-engine",{body:{action:"admin_list_practice_only_payments"}});
+      if(invokeError||data?.error)throw new Error(data?.error??invokeError?.message??"Unable to load payment requests");
+      setItems(Array.isArray(data?.result)?data.result:[]);
+    }catch(e){setError(e instanceof Error?e.message:"Unable to load payment requests");}
+    finally{setBusy(false);}
+  }
+  useEffect(()=>{void load();},[]);
+  async function review(id:string,decision:"approved"|"rejected"){
+    if(!supabase)return;
+    setBusy(true);setError("");setMessage("");
+    try{
+      const {data,error:invokeError}=await supabase.functions.invoke("abacus-exam-engine",{body:{action:"admin_review_practice_only_payment",request_id:id,decision}});
+      if(invokeError||data?.error)throw new Error(data?.error??invokeError?.message??"Review failed");
+      setMessage("Payment request "+decision+".");
+      await load();
+    }catch(e){setError(e instanceof Error?e.message:"Review failed");}
+    finally{setBusy(false);}
+  }
+  return <section className="admin-insights">
+    <div className="admin-insights-head"><div><p className="eyebrow">PAID PRACTICE</p><h3>Payment approvals</h3></div><button className="secondary" type="button" onClick={()=>void load()} disabled={busy}>Refresh</button></div>
+    {busy&&<p className="form-note">Loading…</p>}
+    {!busy&&items.length===0&&<p className="form-note">No pending paid-practice payments.</p>}
+    {items.map(item=><article className="question-bank-item" key={item.id}>
+      <strong>{item.account_email??item.user_id}</strong>
+      <p>₹{item.amount_inr} · UTR: <strong>{item.utr_reference}</strong></p>
+      <small>{new Date(item.submitted_at).toLocaleString()} · {item.upi_id}</small>
+      <div className="hero-actions"><button className="primary" type="button" disabled={busy} onClick={()=>void review(item.id,"approved")}>Approve · 30 days</button><button className="secondary" type="button" disabled={busy} onClick={()=>void review(item.id,"rejected")}>Reject</button></div>
+    </article>)}
+    {message&&<p role="status" className="form-success">{message}</p>}
+    {error&&<p role="alert" className="form-error">{error}</p>}
+  </section>;
+}
 
 type PracticeVideo = { id: string; title: string; description: string; signed_url: string; is_published: boolean; file_size_bytes: number };
 type PracticeProblem = { expression: string; answer: number };
