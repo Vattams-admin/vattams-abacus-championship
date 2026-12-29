@@ -342,6 +342,7 @@ function Overview({ onRegister }: { onRegister: () => void }) {
 function RegisterInfo() {
   const { t } = useLanguage();
   const [competitionSlug, setCompetitionSlug] = useState("vattams-abacus-championship-r2");
+  const [guardianFullName, setGuardianFullName] = useState("");
   const [guardianEmail, setGuardianEmail] = useState("");
   const [guardianWhatsappPhone, setGuardianWhatsappPhone] = useState("");
   const [intentId, setIntentId] = useState("");
@@ -370,12 +371,14 @@ function RegisterInfo() {
 
   async function submitIntent(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (guardianFullName.trim().length < 2) { setError("Enter the Guardian’s full name."); return; }
     if (!supabase) return;
     setBusy(true); setError(""); setMessage("");
     try {
       const { data, error: invokeError } = await supabase.functions.invoke("abacus-registration-intent", {
         body: {
           competition_slug: competitionSlug.trim(),
+          guardian_full_name: guardianFullName.trim(),
           guardian_email: guardianEmail.trim().toLowerCase(),
           guardian_whatsapp_phone: guardianWhatsappPhone.replace(/\D/g, "")
         }
@@ -529,6 +532,8 @@ function RegisterInfo() {
         <p className="form-note">முதலில் பாதுகாவலரின் விவரங்களை வழங்குங்கள். Guardian consent form-ஐ WhatsApp மூலம் பெற்று ஒப்புதல் அளிப்பார். அதன் பிறகே ₹399 payment செய்ய முடியும்.</p>
         <label htmlFor="competition-slug">{t("competitionCode")}</label>
         <input id="competition-slug" required maxLength={80} value={competitionSlug} onChange={e => setCompetitionSlug(e.target.value)} />
+        <label htmlFor="guardian-full-name">Guardian Full Name · பாதுகாவலர் முழுப் பெயர்</label>
+        <input id="guardian-full-name" type="text" autoComplete="name" autoCapitalize="words" required minLength={2} maxLength={120} value={guardianFullName} onChange={e => setGuardianFullName(e.target.value)} placeholder="Enter Guardian full name" />
         <label htmlFor="guardian-email">{t("guardianEmail")}</label>
         <input id="guardian-email" type="email" inputMode="email" autoComplete="email" required maxLength={254} value={guardianEmail} onChange={e => setGuardianEmail(e.target.value)} placeholder="parent@example.com" />
         <label htmlFor="guardian-whatsapp">Parent / Guardian WhatsApp Number · பெற்றோர் WhatsApp எண்</label>
@@ -645,6 +650,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
   const [error, setError] = useState("");
   const [signedIn, setSignedIn] = useState(false);
   const [accountType, setAccountType] = useState<string | null>(null);
+  const [guardianDisplayName, setGuardianDisplayName] = useState("");
   const [guardianRequests, setGuardianRequests] = useState<GuardianRequest[]>([]);
   const [guardianForms, setGuardianForms] = useState<Record<string, GuardianRequestForm>>({});
   const [guardianRegistrations, setGuardianRegistrations] = useState<GuardianRegistration[]>([]);
@@ -675,6 +681,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
       if (data?.error) throw new Error(data.error);
       const resolvedAccountType = typeof data?.account_type === "string" ? data.account_type : "participant";
       setAccountType(resolvedAccountType);
+      setGuardianDisplayName(typeof data?.guardian_name === "string" ? data.guardian_name : "");
       if (resolvedAccountType === "guardian") {
         const { data: progressData, error: progressError } = await supabase.functions.invoke("abacus-exam-engine", { body: { action: "get_guardian_practice_progress" } });
         if (progressError || progressData?.error) setGuardianPracticeSummaries([]);
@@ -840,7 +847,10 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
           <p className="form-note">புதிய Guardian account உருவாக்க Registration பக்கத்தில் Guardian email மற்றும் WhatsApp number கொடுத்து தொடரவும்.</p>
           <p><a href="/registration" onClick={event => { event.preventDefault(); void signOut(); window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: "register" })); }}>Start Guardian registration →</a></p>
         </> : accountType === "guardian" ? <>
-          <h3>Guardian consent dashboard · பாதுகாவலர் ஒப்புதல்</h3>
+          <h3>Guardian Dashboard · {guardianDisplayName || "Guardian"}</h3>
+          <p className="form-note">Guardian Full Name · பாதுகாவலர் பெயர்</p>
+          <h2>{guardianDisplayName || "Guardian"}</h2>
+          <h3>Consent &amp; registration management</h3>
           <p>உங்கள் Guardian account-க்கு ஒதுக்கப்பட்டுள்ள மாணவர் பதிவு கோரிக்கைகள் இங்கே தெரியும்.</p>
           <button className="secondary" type="button" disabled={dashboardLoading} onClick={() => void loadDashboard()}>{dashboardLoading ? "Loading…" : "Refresh consent requests"}</button>
           {guardianRequests.length === 0 ? <p className="form-note">{dashboardLoading ? "Loading Guardian requests…" : "இப்போது ஒப்புதல் வழங்க வேண்டிய பதிவு கோரிக்கைகள் இல்லை."}</p> :
