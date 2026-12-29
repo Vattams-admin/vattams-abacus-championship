@@ -1125,3 +1125,63 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   .account-portal .info-card{padding:15px}
   .account-portal .guardian-hall-ticket button,.account-portal .auth-form button{width:100%}
 }
+
+
+/* VATTAMS Admin · premium operations workspace */
+.admin-console-root{
+  width:100%;max-width:1320px!important;margin:0 auto!important;
+  padding:clamp(16px,2.8vw,34px)!important;
+  border:1px solid rgba(215,182,108,.24)!important;
+  border-radius:24px!important;
+  background:linear-gradient(150deg,rgba(18,33,53,.98),rgba(8,17,30,.99))!important;
+  box-shadow:0 26px 76px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.04);
+}
+.admin-console-root>.eyebrow{color:#e4c477;letter-spacing:.16em;font-weight:800}
+.admin-console-root>h2{margin:8px 0;font-size:clamp(27px,3.2vw,38px);letter-spacing:-.045em}
+.admin-console-root>p{color:#aebdd0;line-height:1.7}
+.admin-console-root>.admin-command-center{margin-top:24px}
+.admin-console-root>.auth-form{
+  margin:18px 0;padding:clamp(16px,2.3vw,24px);
+  border:1px solid rgba(184,199,220,.16);border-radius:18px;
+  background:linear-gradient(145deg,rgba(22,39,62,.82),rgba(10,20,35,.9));
+  box-shadow:0 12px 34px rgba(0,0,0,.14);
+}
+.admin-console-root>.auth-form>h3{
+  margin:0 0 8px;color:#f0d28a;
+  font:750 clamp(16px,2vw,19px)/1.35 Manrope,sans-serif;
+  letter-spacing:-.02em;
+}
+.admin-console-root>.auth-form>.form-note{color:#a8b6ca;line-height:1.7}
+.admin-console-root>.auth-form input:not([type=checkbox]),
+.admin-console-root>.auth-form select,
+.admin-console-root>.auth-form textarea{
+  min-height:46px;background:#081321;color:#f5f7fb;
+  border:1px solid rgba(184,199,220,.22);border-radius:11px;
+}
+.admin-console-root>.auth-form input:focus,
+.admin-console-root>.auth-form select:focus,
+.admin-console-root>.auth-form textarea:focus{
+  border-color:#d7b66c;outline:0;box-shadow:0 0 0 3px rgba(215,182,108,.14);
+}
+.admin-console-root>.auth-form .info-card{
+  border:1px solid rgba(184,199,220,.14);border-radius:14px;
+  background:linear-gradient(145deg,rgba(26,44,67,.78),rgba(12,24,40,.92));
+}
+.admin-console-root>hr{margin:24px 0;border:0;border-top:1px solid rgba(184,199,220,.14)}
+.admin-console-root>.admin-command-center,
+.admin-console-root>.admin-insights,
+.admin-console-root>.admin-support-checkin{scroll-margin-top:18px}
+.admin-console-root .admin-metric,
+.admin-console-root .admin-readiness-grid article,
+.admin-console-root .admin-queue-chart{backdrop-filter:blur(10px)}
+.admin-console-root button{min-height:42px;border-radius:11px}
+.admin-console-root button:focus-visible,
+.admin-console-root a:focus-visible{outline:2px solid #f0d28a;outline-offset:3px}
+.admin-console-root .status-tag{border:1px solid rgba(215,182,108,.22);padding:7px 11px}
+@media(max-width:640px){
+  .admin-console-root{padding:15px!important;border-radius:18px!important}
+  .admin-console-root>.auth-form{padding:15px;border-radius:15px}
+  .admin-console-root>.auth-form button{max-width:100%}
+  .admin-console-root .admin-command-center{padding:14px;border-radius:16px}
+  .admin-console-root .admin-quick-actions .hero-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
