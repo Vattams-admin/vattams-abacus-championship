@@ -1840,3 +1840,208 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffd36b!important;outline
     padding:7px 4px;font-size:9px;line-height:1.25;
   }
 }
+
+
+/* VATTAMS 2027 — complete public homepage art direction */
+.page-overview{
+  --home-ink:#102344;--home-blue:#123c79;--home-gold:#e6b94f;
+  background:
+    radial-gradient(ellipse at 8% 22%,rgba(231,190,91,.12),transparent 32%),
+    linear-gradient(180deg,#07172d 0,#0a1b35 520px,#f4f7fc 520px,#f4f7fc 100%);
+}
+.page-overview .page-header{
+  min-height:104px;grid-template-columns:minmax(190px,auto) minmax(210px,1fr) auto;
+  align-items:center;padding:16px clamp(14px,3vw,42px);
+  border-bottom:1px solid rgba(230,185,79,.35);background:transparent;
+  box-shadow:none;
+}
+.page-overview .page-header .brand{align-self:center}
+.page-overview .page-header .brand-mark{
+  width:62px;height:62px;border-radius:19px;
+  background:linear-gradient(145deg,#f2d27e,#b98227);
+  color:#102344;border:1px solid #ffedb2;
+  box-shadow:0 10px 24px #0004;font-family:Georgia,serif;font-size:34px;
+}
+.page-overview .page-header-context{border:0;padding:0 0 0 26px}
+.page-overview .page-header-context>strong{font-size:clamp(13px,1.35vw,18px)}
+.page-overview .page-header .language-picker select{
+  background:#102747;border:1px solid #d8b45e;color:#fff;border-radius:999px;
+}
+.page-overview .page-header .login-shortcuts{
+  justify-content:center;gap:8px;padding-top:13px;border-top:1px solid #ffffff20;
+}
+.page-overview .page-header .login-shortcuts a{
+  border:1px solid #d8b45e55;border-radius:999px;padding:9px 16px;
+  color:#fff;background:#ffffff09;font-weight:700;transition:all .2s ease;
+}
+.page-overview .page-header .login-shortcuts a:hover,
+.page-overview .page-header .login-shortcuts a[aria-current="page"]{
+  color:#102344;background:linear-gradient(120deg,#f5d98e,#d9a93f);
+  border-color:#f5d98e;
+}
+.page-overview .page-navigation{
+  display:flex;justify-content:center;gap:8px;min-height:58px;
+  padding:8px 14px 14px;background:transparent;border:0;
+}
+.page-overview .page-navigation a{
+  border-radius:999px;padding:10px 20px;color:#e8edf6;
+  border:1px solid #ffffff22;background:#ffffff08;font-weight:700;
+}
+.page-overview .page-navigation a.active,
+.page-overview .page-navigation a:hover{
+  background:#f0c86d;color:#142746;border-color:#f0c86d;
+}
+.page-overview .hero.hero-premium{
+  display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);
+  align-items:center;gap:clamp(24px,4vw,64px);
+  margin:0;padding:clamp(30px,5vw,72px) clamp(16px,4vw,64px) 54px;
+  min-height:540px;background:transparent;border:0;border-radius:0;box-shadow:none;
+}
+.page-overview .hero-copy{max-width:620px}
+.page-overview .hero-copy .hero-kicker{color:#f1cf7b;letter-spacing:.16em}
+.page-overview .hero-copy .eyebrow{color:#e9c56e}
+.page-overview .hero-copy h1{
+  color:#fff;font-size:clamp(42px,5.4vw,76px);line-height:.99;
+  letter-spacing:-.055em;max-width:660px;
+}
+.page-overview .hero-copy h1 em{color:#f0c86d;font-style:normal}
+.page-overview .hero-copy .intro{color:#d6e0ef;font-size:clamp(15px,1.25vw,18px);line-height:1.75;max-width:560px}
+.page-overview .hero-actions .primary{
+  background:linear-gradient(120deg,#f4d98d,#d6a43b);color:#142746;
+  border:0;border-radius:999px;padding:15px 24px;font-weight:900;
+  box-shadow:0 12px 28px #d9ad4a30;
+}
+.page-overview .hero-actions .secondary{
+  color:#fff;border:1px solid #f1d48a77;background:#ffffff0b;border-radius:999px;padding:14px 22px;
+}
+.page-overview .hero-proof{display:flex;gap:24px;margin-top:34px}
+.page-overview .hero-proof span{border-left:2px solid #e7bd62;padding-left:12px}
+.page-overview .hero-proof b{color:#f3d17e;font-size:17px}
+.page-overview .hero-proof small{color:#d6e0ef}
+.page-overview .championship-visual{
+  position:relative;min-width:0;padding:12px;border-radius:30px;
+  background:linear-gradient(145deg,#ffffff28,#ffffff08);
+  border:1px solid #e9c56c66;box-shadow:0 30px 80px #0005;
+}
+.page-overview .visual-topline{color:#f4d889;padding:4px 8px 12px;font-size:11px;letter-spacing:.12em}
+.page-overview .hero-art.championship-photo-wrap{
+  width:100%;height:clamp(330px,39vw,520px);min-height:330px;
+  overflow:hidden;border-radius:22px;background:#102344;
+}
+.page-overview .championship-photo{
+  display:block;width:100%;height:100%;min-height:0;max-height:none;
+  object-fit:cover;object-position:center 38%;
+}
+.page-overview .content.route-content-overview{
+  max-width:1440px;margin:0 auto;padding:clamp(28px,5vw,68px) clamp(14px,3vw,38px);
+  border-radius:34px 34px 0 0;background:#f4f7fc;color:var(--home-ink);
+}
+.page-overview .home-showcase{margin:0 0 64px}
+.page-overview .home-showcase-heading{
+  display:flex;align-items:end;justify-content:space-between;gap:28px;margin-bottom:24px;
+}
+.page-overview .home-showcase-heading .eyebrow{color:#a47723;font-weight:900;letter-spacing:.17em}
+.page-overview .home-showcase-heading h2{
+  margin:6px 0 0;color:#102344;font-size:clamp(27px,3.5vw,44px);
+  letter-spacing:-.04em;line-height:1.1;
+}
+.page-overview .home-showcase-heading>p{max-width:360px;color:#64748b;line-height:1.7;margin:0}
+.page-overview .home-photo-grid{
+  display:grid;grid-template-columns:1.05fr .9fr 1.05fr;gap:18px;align-items:stretch;
+}
+.page-overview .home-photo-card{
+  position:relative;isolation:isolate;min-height:330px;height:clamp(330px,34vw,440px);
+  overflow:hidden;border-radius:24px;background:#102344;box-shadow:0 16px 36px #10234418;
+}
+.page-overview .home-photo-card:after{
+  content:"";position:absolute;inset:35% 0 0;z-index:1;
+  background:linear-gradient(180deg,transparent,rgba(5,18,39,.88));
+}
+.page-overview .home-photo-card img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  object-position:center;transition:transform .55s cubic-bezier(.2,.7,.2,1);
+}
+.page-overview .home-photo-card:hover img{transform:scale(1.055)}
+.page-overview .home-photo-card>div{
+  position:absolute;z-index:2;left:22px;right:22px;bottom:22px;color:#fff;
+}
+.page-overview .home-photo-card span{font-size:10px;letter-spacing:.17em;color:#f4d47e;font-weight:900}
+.page-overview .home-photo-card h3{margin:8px 0 0;font-size:clamp(19px,2vw,26px);line-height:1.16}
+.page-overview .home-photo-learning img{object-position:center 42%}
+.page-overview .home-photo-winners img{object-position:center 38%}
+.page-overview .home-photo-vattams img{object-position:center 36%}
+.page-overview .section-heading{margin:0 0 22px;align-items:end}
+.page-overview .section-heading h2{color:#102344;font-size:clamp(27px,3vw,38px)}
+.page-overview .section-heading .eyebrow{color:#a47723}
+.page-overview .cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.page-overview .info-card{
+  border:1px solid #dfe6f0;border-radius:20px;background:#fff;
+  box-shadow:0 12px 30px #1023440b;padding:24px;min-height:210px;
+}
+.page-overview .info-card .card-number{color:#b1842e;font-size:13px;font-weight:900}
+.page-overview .info-card h3{color:#13294b;font-size:19px}
+.page-overview .info-card p{color:#64748b;line-height:1.65}
+.page-overview .notice{border:1px solid #e7d5a8;border-radius:22px;background:#fffaf0;color:#253b5b;padding:24px}
+.page-overview .seo-content{margin-top:54px}
+.page-overview .seo-content-heading h2{color:#102344}
+.page-overview .seo-content-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.page-overview .seo-content-grid article{background:#fff;border:1px solid #e0e7f0;border-radius:20px;padding:22px}
+.page-overview .seo-content-grid h3{color:#17345d}
+.page-overview .seo-content-grid p,.page-overview .seo-content-heading p{color:#64748b;line-height:1.75}
+.page-overview .seo-faq{background:#fff;border:1px solid #e0e7f0;border-radius:22px;padding:24px}
+.page-overview .seo-faq h3{color:#102344}
+.page-overview .seo-faq details{border-color:#e0e7f0}
+.page-overview .seo-faq summary{color:#1d3558}
+.page-overview .seo-content-footer{border-top:1px solid #dbe3ed}
+.page-overview .route-footer{background:#081a34;color:#dbe6f5}
+@media(max-width:900px){
+  .page-overview .page-header{grid-template-columns:minmax(0,1fr) auto;gap:10px}
+  .page-overview .page-header-context{display:none}
+  .page-overview .hero.hero-premium{grid-template-columns:1fr 1fr;gap:22px;min-height:0}
+  .page-overview .hero-art.championship-photo-wrap{height:390px}
+  .page-overview .home-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .page-overview .home-photo-vattams{grid-column:1/-1;height:300px;min-height:300px}
+  .page-overview .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+  .page-overview{background:linear-gradient(180deg,#07172d 0,#0a1b35 660px,#f4f7fc 660px)}
+  .page-overview .page-header{padding:12px 10px 10px;grid-template-columns:minmax(0,1fr) auto;row-gap:12px}
+  .page-overview .page-header .brand-mark{width:48px;height:48px;font-size:25px;border-radius:15px}
+  .page-overview .page-header .brand strong{font-size:18px}
+  .page-overview .page-header .brand small{font-size:7px;letter-spacing:.1em}
+  .page-overview .page-header .login-shortcuts{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding-top:10px}
+  .page-overview .page-header .login-shortcuts a{padding:8px 5px;font-size:10px;text-align:center}
+  .page-overview .page-header .language-picker{grid-column:2;grid-row:1}
+  .page-overview .page-navigation{justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding:8px 12px 14px}
+  .page-overview .page-navigation a{white-space:nowrap;padding:9px 15px;font-size:11px}
+  .page-overview .hero.hero-premium{grid-template-columns:1fr;padding:28px 14px 38px;gap:24px}
+  .page-overview .hero-copy h1{font-size:clamp(40px,12vw,58px)}
+  .page-overview .hero-copy .intro{font-size:14px}
+  .page-overview .hero-proof{gap:12px;justify-content:space-between}
+  .page-overview .hero-proof span{padding-left:8px}
+  .page-overview .hero-proof b{font-size:14px}
+  .page-overview .hero-proof small{font-size:9px}
+  .page-overview .championship-visual{padding:8px;border-radius:22px}
+  .page-overview .hero-art.championship-photo-wrap{height:clamp(310px,95vw,430px);min-height:310px;border-radius:16px}
+  .page-overview .content.route-content-overview{padding:32px 14px;border-radius:24px 24px 0 0}
+  .page-overview .home-showcase{margin-bottom:44px}
+  .page-overview .home-showcase-heading{display:block;margin-bottom:18px}
+  .page-overview .home-showcase-heading>p{margin-top:10px;font-size:13px}
+  .page-overview .home-photo-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .page-overview .home-photo-card{height:250px;min-height:250px;border-radius:17px}
+  .page-overview .home-photo-card>div{left:13px;right:12px;bottom:14px}
+  .page-overview .home-photo-card h3{font-size:16px}
+  .page-overview .home-photo-card span{font-size:8px}
+  .page-overview .home-photo-vattams{grid-column:1/-1;height:260px;min-height:260px}
+  .page-overview .cards{grid-template-columns:1fr 1fr;gap:10px}
+  .page-overview .info-card{padding:15px;min-height:190px;border-radius:16px}
+  .page-overview .info-card h3{font-size:15px}
+  .page-overview .info-card p{font-size:12px}
+  .page-overview .seo-content-grid{grid-template-columns:1fr}
+  .page-overview .seo-content-grid article{padding:17px}
+}
+@media(max-width:370px){
+  .page-overview .home-photo-grid{grid-template-columns:1fr}
+  .page-overview .home-photo-card,.page-overview .home-photo-vattams{height:260px;min-height:260px;grid-column:auto}
+  .page-overview .cards{grid-template-columns:1fr}
+}
