@@ -903,10 +903,22 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
     // contend for the same Auth storage lock during first-login password update.
     const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
       if (!alive) return;
+      const accountType = typeof session?.user?.user_metadata?.account_type === "string"
+        ? session.user.user_metadata.account_type : null;
       setSignedIn(Boolean(session?.user));
+      setAccountType(accountType);
       setMustChangePassword(Boolean(session?.user?.user_metadata?.must_change_password));
-      if (session?.user) window.setTimeout(() => { if (alive) void loadDashboard(); }, 0);
-      else { setAccountType(null); setGuardianRequests([]); setGuardianRegistrations([]); }
+      // The Guardian endpoint is intentionally restricted to Guardian accounts.
+      // Avoid sending Participant and Staff sessions to it just to discover their role.
+      if (session?.user && (!accountType || accountType === "guardian")) {
+        window.setTimeout(() => { if (alive) void loadDashboard(); }, 0);
+      } else {
+        setGuardianRequests([]);
+        setGuardianRegistrations([]);
+        setGuardianPracticeSummaries([]);
+        setGuardianWeakAreas([]);
+        setDashboardLoading(false);
+      }
     });
     return () => { alive = false; listener.subscription.unsubscribe(); };
   }, []);
@@ -922,13 +934,21 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
         const code = authMessage.includes("not confirmed") ? "AUTH-02" : authMessage.includes("rate") ? "AUTH-03" : "AUTH-01";
         setError(t("invalidLogin") + " (" + code + ")");
       } else {
+        const accountType = typeof authData.user?.user_metadata?.account_type === "string"
+          ? authData.user.user_metadata.account_type : null;
         setSignedIn(true); setPassword("");
+        setAccountType(accountType);
         setMustChangePassword(Boolean(authData.user?.user_metadata?.must_change_password));
-        // The password form becomes visible as soon as signedIn is set. Release
-        // the login spinner before loading dashboard data so it never shows
-        // "Updating password…" before the user enters a new password.
+        // Release the login spinner before loading the role-specific dashboard.
         setBusy(false);
-        await loadDashboard();
+        if (!accountType || accountType === "guardian") await loadDashboard();
+        else {
+          setGuardianRequests([]);
+          setGuardianRegistrations([]);
+          setGuardianPracticeSummaries([]);
+          setGuardianWeakAreas([]);
+          setDashboardLoading(false);
+        }
         setMessage(authData.user?.user_metadata?.must_change_password ? "First login: create your own password to continue." : "Login successful.");
       }
     } catch { setError(t("invalidLogin") + " (AUTH-04)"); }
@@ -1265,7 +1285,7 @@ function AdminConsole() {
   const [authBusy, setAuthBusy] = useState(false);
   const [newDisplayName, setNewDisplayName] = useState("");
   const [newWhatsappPhone, setNewWhatsappPhone] = useState("");
-  const [newAccountType, setNewAccountType] = useState("participant");
+  const [newAccountType, setNewAccountType] = useState("staff");
   const [createdCredential, setCreatedCredential] = useState<{name:string;username:string;password:string;whatsappLink:string|null}|null>(null);
   const [newContactEmail, setNewContactEmail] = useState("");
   const [bootstrapSecret, setBootstrapSecret] = useState("");
@@ -1998,8 +2018,9 @@ function AdminConsole() {
         <input id="new-account-phone" required inputMode="tel" value={newWhatsappPhone} onChange={e => setNewWhatsappPhone(e.target.value)} placeholder="+91 9XXXXXXXXX" />
         {newAccountType === "guardian" && <><label htmlFor="new-account-contact-email">Guardian contact email (for consent matching)</label><input id="new-account-contact-email" type="email" required value={newContactEmail} onChange={e => setNewContactEmail(e.target.value)} placeholder="guardian@example.com" /></>}
         <label htmlFor="new-account-type">{t("accountType")}</label>
+        <p className="form-note">Participant accounts are created automatically only when the Guardian’s ₹399 pre-booking payment is verified. Do not create them manually here.</p>
         <select id="new-account-type" value={newAccountType} onChange={e => setNewAccountType(e.target.value)}>
-          <option value="participant">{t("participant")}</option><option value="student">{t("adminStudent")}</option><option value="guardian">{t("adminGuardian")}</option><option value="staff">{t("staff")}</option><option value="competition_admin">{t("adminCompetitionAdmin")}</option><option value="reviewer">{t("adminReviewer")}</option><option value="support">{t("adminSupport")}</option>
+          <option value="guardian">{t("adminGuardian")}</option><option value="staff">{t("staff")}</option><option value="competition_admin">{t("adminCompetitionAdmin")}</option><option value="reviewer">{t("adminReviewer")}</option><option value="support">{t("adminSupport")}</option>
         </select>
         <button className="primary" type="submit" disabled={busy}>{busy ? t("creating") : t("generateCredentials")}</button>
         <p className="form-note">Username is derived from the full name. A secure temporary password is generated on the server.</p>
