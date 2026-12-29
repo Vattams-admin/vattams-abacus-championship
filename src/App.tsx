@@ -1114,6 +1114,7 @@ function AdminConsole() {
   const [resultCandidatesLoaded, setResultCandidatesLoaded] = useState(false);
   const [hallTicketCandidates, setHallTicketCandidates] = useState<Array<{registration_id:string;public_registration_id:string|null;student_display_name:string;age_group_label:string;batch_no:number;ticket_id:string|null;ticket_number:string|null;ticket_issued_at:string|null;ticket_revoked_at:string|null;attendance_status:string|null;checked_in_at:string|null}>>([]);
   const [hallTicketsLoaded, setHallTicketsLoaded] = useState(false);
+  const [examControlRoom, setExamControlRoom] = useState<{sessions:Array<{attempt_id:string;student_display_name:string;public_registration_id:string|null;batch_no:number|null;age_group_label:string;status:string;started_at:string|null;deadline_at:string|null;heartbeat_age_seconds:number|null;seconds_until_deadline:number|null;stale_heartbeat:boolean}>;active_count:number;stale_heartbeat_count:number;loaded_at:string;scope:string}|null>(null);
   const [attendanceRecords, setAttendanceRecords] = useState<Array<{student_display_name:string;public_registration_id:string|null;age_group_label:string;batch_no:number;attendance_status:string;checkin_method:string;checked_in_at:string}>>([]);
   const [attendanceLoaded, setAttendanceLoaded] = useState(false);
   const [ticketNumberInput, setTicketNumberInput] = useState("");
@@ -1473,6 +1474,17 @@ function AdminConsole() {
     finally { setBusy(false); }
   }
 
+  async function loadExamControlRoom() {
+    if (!supabase || !["super_admin","competition_admin"].includes(staffRole ?? "")) return;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "get_exam_control_room" } });
+      if (invokeError || data?.error) setError(invokeError?.message ?? data?.error ?? "Unable to load live exam sessions.");
+      else { setExamControlRoom(data?.result ?? null); setMessage("Live exam control room refreshed."); }
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to load live exam sessions."); }
+    finally { setBusy(false); }
+  }
+
   async function loadHallTicketCandidates() {
     if (!supabase) return;
     setBusy(true); setError(""); setMessage("");
@@ -1758,6 +1770,23 @@ function AdminConsole() {
               {checkInResult && <p className="form-success">{checkInResult.student_display_name} · {checkInResult.age_group_label} · Batch {checkInResult.batch_no} · {checkInResult.already_checked_in ? "Already present" : "Present"}</p>}
             </div>
             {attendanceLoaded && <div className="admin-hall-attendance"><strong>Attendance records · {attendanceRecords.length}</strong>{attendanceRecords.slice(0,100).map((item,index)=><div key={item.public_registration_id || index}><span>{item.student_display_name} · {item.age_group_label} · Batch {item.batch_no}</span><small>{new Date(item.checked_in_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})} · {item.checkin_method}</small></div>)}</div>}
+          </section>
+          <section className="admin-exam-control-panel">
+            <div className="admin-queue-chart-heading"><strong>Live exam control room</strong><small>Server heartbeat and deadline monitoring · no question or answer data</small></div>
+            <button type="button" className="secondary" onClick={loadExamControlRoom} disabled={busy}>{busy ? "Refreshing…" : examControlRoom ? "Refresh live sessions" : "Load live sessions"}</button>
+            {examControlRoom ? <>
+              <div className="admin-exam-control-metrics">
+                <article><span>Active attempts</span><strong>{examControlRoom.active_count}</strong></article>
+                <article><span>Stale heartbeat alerts</span><strong>{examControlRoom.stale_heartbeat_count}</strong></article>
+                <article><span>Loaded sessions</span><strong>{examControlRoom.sessions.length}</strong></article>
+              </div>
+              {examControlRoom.sessions.length ? <div className="admin-exam-session-list">{examControlRoom.sessions.map(item=><article key={item.attempt_id}>
+                <div><strong>{item.student_display_name}</strong><small>{item.public_registration_id || "Registration"} · {item.age_group_label} · Batch {item.batch_no ?? "—"}</small></div>
+                <div><span className={item.stale_heartbeat ? "session-stale" : ""}>{item.status.replaceAll("_"," ")}</span><small>{item.status === "in_progress" ? item.heartbeat_age_seconds === null ? "Heartbeat unavailable" : "Last heartbeat " + item.heartbeat_age_seconds + "s ago" : "Started " + (item.started_at ? new Date(item.started_at).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kolkata"}) : "—")}</small></div>
+                <small>{item.seconds_until_deadline === null ? "Deadline unavailable" : item.seconds_until_deadline > 0 ? Math.floor(item.seconds_until_deadline/60) + "m remaining" : "Deadline reached"}</small>
+              </article>)}</div> : <p className="form-note">No exam sessions have been started yet.</p>}
+              <small className="form-note">Updated {new Date(examControlRoom.loaded_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"})} IST · {examControlRoom.scope}</small>
+            </> : <p className="form-note">Load to monitor active sessions, last heartbeat and server deadline status.</p>}
           </section>
           <section className="admin-results-panel">
             <div className="admin-queue-chart-heading"><strong>Results moderation & age-wise ranking</strong><small>Server-scored records only · official answer keys remain private</small></div>
