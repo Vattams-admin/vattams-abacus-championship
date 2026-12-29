@@ -1185,7 +1185,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
           <p>{t("accountSigned")}</p>
           {dashboardLoading && <p className="form-note">Loading account…</p>}
           {(accountType === "participant" || accountType === "student") && <>
-            <section className="info-card participant-dashboard-identity"><span className="card-number">PARTICIPANT DASHBOARD</span><h2>{participantDisplayName || "Participant"}</h2><p>Participant / Child Full Name</p></section>
+            <section className="info-card participant-dashboard-identity"><span className="card-number">{accountType === "student" ? "PAID PRACTICE STUDENT" : "PARTICIPANT DASHBOARD"}</span><h2>{participantDisplayName || (accountType === "student" ? "Paid Practice Student" : "Participant")}</h2><p>{accountType === "student" ? "Paid Practice account" : "Participant / Child Full Name"}</p></section>
             {accountType === "student" ? <><PaidPracticeEnrollment /><PaidPracticeSessionCenter /></> : <><PaidPracticeEnrollment /><PracticeCenter /></>}
           </>}
         </>}
@@ -2185,7 +2185,7 @@ function AdminConsole() {
           </form>
         </details>
       </section>
-      {(staffRole === "super_admin" || staffRole === "competition_admin") && <><AdminInsights /><PaidPracticePaymentAdmin /><PracticeVideoAdmin /></>}
+      {(staffRole === "super_admin" || staffRole === "competition_admin") && <><AdminInsights />{staffRole === "super_admin" && <PaidPracticePaymentAdmin />}<PracticeVideoAdmin /></>}
       </>}
 
     </>}
