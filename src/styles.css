@@ -3064,3 +3064,13 @@ body{
     word-break:normal!important;
   }
 }
+
+
+/* Super Admin account panels · single clean surface */
+.super-admin-suite>section.auth-form:nth-of-type(1),
+.super-admin-suite>section.auth-form:nth-of-type(2){
+  border:1px solid #8ab7ff44!important;
+  background:linear-gradient(145deg,#12366c,#091d3e)!important;
+  box-shadow:0 10px 24px #0003!important;
+  outline:0!important;
+}
