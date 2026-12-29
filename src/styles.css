@@ -3590,3 +3590,23 @@ body{
 .account-portal .guardian-learning-section button,.account-portal .guardian-payment-section button{min-height:42px;max-width:100%;white-space:normal}
 .account-portal .guardian-learning-section .learning-progress-track i{background:#d8b779!important}
 @media(max-width:600px){.account-portal .guardian-learning-section,.account-portal .guardian-payment-section{padding:12px!important;border-radius:12px!important}.account-portal .guardian-learning-section .info-card,.account-portal .guardian-payment-section .info-card{padding:11px!important}.account-portal .guardian-learning-section .history-range-controls{flex-wrap:wrap!important}.account-portal .guardian-learning-section .learning-history>article{flex-wrap:wrap!important}.account-portal .guardian-learning-section button,.account-portal .guardian-payment-section button{min-height:44px}}
+
+/* Registration page: responsive championship styling */
+.registration-page{background:#10243e!important;color:#edf3fc!important;border:1px solid #52617a!important;border-radius:20px!important;padding:clamp(14px,3vw,32px)!important;min-width:0!important;overflow-wrap:anywhere}
+.registration-page>h1{color:#f2d59b!important}
+.registration-page .registration-overview{background:#192f4b!important;border:1px solid #52637a!important;border-radius:16px!important;padding:clamp(14px,2.5vw,24px)!important}
+.registration-page .registration-overview h2,.registration-page .registration-fee strong,.registration-page .registration-live-progress strong{color:#f2d59b!important}
+.registration-page .registration-overview-head,.registration-page .registration-live-progress-copy{color:#e4c58a!important}
+.registration-page .registration-lead,.registration-page .registration-footnote,.registration-page .registration-field-help{color:#c7d5e7!important}
+.registration-page .registration-steps{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))!important;gap:12px!important;padding:0!important;list-style:none!important}
+.registration-page .registration-steps li{background:#203953!important;border:1px solid #4a6078!important;border-radius:12px!important;padding:12px!important;min-width:0!important}
+.registration-page .registration-steps li>span{background:#e2bf7e!important;color:#10243e!important}
+.registration-page .registration-steps small{color:#c7d5e7!important}
+.registration-page .registration-fee,.registration-page .registration-live-progress,.registration-page .consent-summary{background:#203953!important;border:1px solid #52637a!important;border-radius:12px!important;padding:14px!important;color:#edf3fc!important}
+.registration-page .registration-live-track .is-active{background:#e2bf7e!important}
+.registration-page .auth-form{background:#192f4b!important;border:1px solid #52637a!important;border-radius:16px!important;padding:clamp(14px,2.5vw,24px)!important;color:#edf3fc!important}
+.registration-page .auth-form h3,.registration-page .notice strong{color:#f2d59b!important}
+.registration-page .notice{background:#192f4b!important;border:1px solid #52637a!important;color:#edf3fc!important;border-radius:12px!important}
+.registration-page .auth-form input:not([type=checkbox]){background:#f7f9fc!important;color:#172b45!important;border:1px solid #9aaec4!important;border-radius:9px!important;min-height:46px!important;max-width:100%!important;box-sizing:border-box!important}
+.registration-page .auth-form button{min-height:46px!important}
+@media(max-width:600px){.registration-page{padding:12px!important;border-radius:12px!important}.registration-page .registration-steps{grid-template-columns:1fr!important;gap:8px!important}.registration-page .registration-overview,.registration-page .auth-form{padding:12px!important}.registration-page .registration-fee{display:flex!important;flex-wrap:wrap!important;gap:8px!important}}
