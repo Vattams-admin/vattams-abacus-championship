@@ -67,13 +67,18 @@ self.addEventListener("push", event => {
   let payload = {};
   try { payload = event.data ? event.data.json() : {}; }
   catch { payload = { body: event.data ? event.data.text() : "You have a new VATTAMS update." }; }
-  event.waitUntil(self.registration.showNotification(payload.title || "VATTAMS Abacus", {
-    body: payload.body || "You have a new update.",
+  const title = typeof payload.title === "string" ? payload.title.slice(0, 100) : "VATTAMS Abacus";
+  const body = typeof payload.body === "string" ? payload.body.slice(0, 300) : "You have a new update.";
+  const requestedTag = typeof payload.tag === "string" ? payload.tag.slice(0, 80) : "";
+  const tag = /^[a-zA-Z0-9._:-]+$/.test(requestedTag) ? requestedTag : "vattams-abacus-update";
+  const url = safeNotificationTarget(payload.url);
+  event.waitUntil(self.registration.showNotification(title || "VATTAMS Abacus", {
+    body,
     icon: "/icons/icon.svg",
     badge: "/icons/icon.svg",
-    tag: payload.tag || "vattams-abacus-update",
+    tag,
     renotify: true,
-    data: { url: payload.url || "/" }
+    data: { url }
   }));
 });
 
