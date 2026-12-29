@@ -1124,7 +1124,7 @@ function AdminConsole() {
     if (batchListLoaded) approvedRegistrations.forEach(item => rows.push(["Approved participant",item.id,item.student_display_name,item.batch_no == null ? "Unassigned" : "Batch " + item.batch_no,"",item.date_of_birth,item.age_group?.label ?? ""]));
     const csv = rows.map(row => row.map(value => '"' + String(value ?? "").replace(/"/g,'""') + '"').join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob(["\uFEFF" + csv],{type:"text/csv;charset=utf-8;"}));
-    const link = document.createElement("a"); link.href = url; link.download = "vattams-abacus-admin-report.csv"; link.click(); URL.revokeObjectURL(url);
+    const link = document.createElement("a"); link.href = url; const range = reportFrom || reportTo ? "-" + (reportFrom || "start") + "-to-" + (reportTo || "end") : "-all-dates"; link.download = "vattams-abacus-admin-report" + range + ".csv"; document.body.appendChild(link); link.click(); link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
 
   const [selectedRegistrationId, setSelectedRegistrationId] = useState("");
