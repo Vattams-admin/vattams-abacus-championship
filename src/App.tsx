@@ -170,7 +170,7 @@ function HeaderTools({ view, t, language, changeLanguage, adminVisible = false }
     </select></label>
     {view !== "exam" && view !== "admin" && <span className="online-pill"><i /> {t("online")}</span>}
     {view !== "exam" && <nav className="login-shortcuts" aria-label="Login portals">
-      {([["account",t("portalParticipantLogin")],["guardian",t("portalGuardianLogin")],["admin",t("portalAdminLogin")]] as const).filter(([id]) => id !== "admin" || adminVisible).map(([id,label]) =>
+      {([["account",t("portalParticipantLogin")],["guardian",t("portalGuardianLogin")],["admin",t("portalAdminLogin")]] as const).map(([id,label]) =>
         <a key={id} href={routePaths[id]} aria-current={view === id ? "page" : undefined} onClick={event => {
           if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
           event.preventDefault(); window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: id }));
