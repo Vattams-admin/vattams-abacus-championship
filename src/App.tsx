@@ -2252,7 +2252,9 @@ function FilterablePracticeHistory({records,language,heading}:{records:Array<{da
  const rangeBest=filtered.length?Math.max(...filtered.map(item=>item.percent)):0;
  const bestRecord=filtered.find(item=>item.percent===rangeBest);
  const activePracticeDays=new Set(filtered.map(item=>item.date)).size;
- const consistencyDays=range==="7"?7:range==="30"?30:Math.max(1,Math.floor((cutoff.getTime()-new Date((filtered[filtered.length-1]?.date??new Date().toISOString().slice(0,10))+"T00:00:00").getTime())/86400000)+1);
+ const earliestPracticeDate=filtered.length?Math.min(...filtered.map(item=>new Date(item.date+"T00:00:00").getTime())):cutoff.getTime();
+ const todayStart=new Date();todayStart.setHours(0,0,0,0);
+ const consistencyDays=range==="7"?7:range==="30"?30:Math.max(1,Math.floor((todayStart.getTime()-earliestPracticeDate)/86400000)+1);
  const consistencyPercent=Math.min(100,Math.round(activePracticeDays/consistencyDays*100));
  const progressChange=filtered.length>1?Math.round(filtered[0].percent-filtered[filtered.length-1].percent):null;
  const distribution=[{label:labels.excellent,count:filtered.filter(item=>item.percent>=90).length},{label:labels.good,count:filtered.filter(item=>item.percent>=70&&item.percent<90).length},{label:labels.developing,count:filtered.filter(item=>item.percent>=50&&item.percent<70).length},{label:labels.support,count:filtered.filter(item=>item.percent<50).length}];
