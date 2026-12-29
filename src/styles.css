@@ -543,3 +543,10 @@ img, video, canvas, svg { max-width: 100%; }
 }
 .registration-phone-field:focus-within{border-color:#e4c273;box-shadow:0 0 0 3px #d7b66c20}
 .registration-page .registration-field-help{color:#8fa0b6;font-size:10px;line-height:1.55}
+
+
+/* Live feedback for guardian contact details */
+.registration-page .registration-phone-feedback{
+  min-height:16px;color:#c5a96d;font-size:10px;font-weight:650;line-height:1.5;
+}
+.registration-page .registration-phone-feedback.is-valid{color:#80d6a8}
