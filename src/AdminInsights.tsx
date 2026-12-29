@@ -22,7 +22,15 @@ export function AdminInsights(){
   if(callError||result?.error){setError(result?.error||callError?.message||"Unable to load analytics.");setLoading(false);return;}
   setData(result as DashboardData);setLoading(false);
  },[]);
- useEffect(()=>{void load();},[load]);
+ useEffect(()=>{
+  let active=true;
+  const refresh=()=>{if(active&&document.visibilityState==="visible") void load();};
+  void load();
+  const timer=window.setInterval(refresh,30000);
+  const onVisibility=()=>{if(document.visibilityState==="visible") refresh();};
+  document.addEventListener("visibilitychange",onVisibility);
+  return ()=>{active=false;window.clearInterval(timer);document.removeEventListener("visibilitychange",onVisibility);};
+ },[load]);
  async function saveExpense(e:React.FormEvent<HTMLFormElement>){
   e.preventDefault();if(!supabase)return;
   setSaving(true);setError("");setMessage("");
