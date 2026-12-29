@@ -841,7 +841,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
               </section>
               <section className="practice-calendar">
                 <h4>{monthlyReportLabels[language].title}</h4>
-                <button className="secondary" type="button" onClick={() => downloadGuardianMonthlyPdf(student,language)}>{language==="ta"?"மாதாந்திர PDF பதிவிறக்கு":language==="hi"?"मासिक PDF डाउनलोड करें":language==="te"?"నెలవారీ PDF డౌన్‌లోడ్":language==="kn"?"ಮಾಸಿಕ PDF ಡೌನ್‌ಲೋಡ್":"Monthly PDF report"}</button>
+                <button className="secondary" type="button" onClick={() => downloadGuardianMonthlyPdf(student,language)}>{language==="ta"?"மாதாந்திர PDF பதிவிறக்கு":language==="hi"?"मासिक PDF डाउनलोड करें":language==="te"?"నెలవారీ PDF డౌన్‌లోడ్":language==="kn"?"ಮಾಸಿಕ PDF ಡೌನ್‌ಲೋಡ್":"Monthly PDF report"}</button><button className="secondary" type="button" onClick={() => downloadGuardianPracticeCsv(student,language)}>{language==="ta"?"CSV பதிவிறக்கு":language==="hi"?"CSV डाउनलोड करें":language==="te"?"CSV డౌన్‌లోడ్":language==="kn"?"CSV ಡೌನ್‌ಲೋಡ್":language==="ml"?"CSV ഡൗൺലോഡ് ചെയ്യുക":"Export CSV"}</button>
                 {(() => {const report=getMonthlyPracticeSummary(student.recent),L=monthlyReportLabels[language];return <><p className="form-note">{L.range}</p><div className="learning-stats"><article><small>{L.practices}</small><strong>{report.count}</strong></article><article><small>{L.activeDays}</small><strong>{report.activeDays}/30</strong></article><article><small>{L.average}</small><strong>{report.average===null?"—":report.average+"%"}</strong></article><article><small>{L.best}</small><strong>{report.best===null?"—":report.best+"%"}</strong></article></div></>;})()}
               </section>
               <div className="learning-stats">
@@ -2065,6 +2065,23 @@ function downloadGuardianMonthlyPdf(student:{student_name:string;public_registra
  const rows=report.items.map(item=>"<tr><td>"+esc(item.date)+"</td><td>"+esc(item.score)+" / "+esc(item.total)+"</td><td>"+esc(item.percent)+"%</td></tr>").join("");
  const html="<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>"+esc(L.title)+"</title><style>body{font-family:Arial,'Noto Sans Tamil',sans-serif;color:#172033;padding:28px;max-width:760px;margin:auto}h1{font-size:22px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.metric{border:1px solid #d8dee8;border-radius:10px;padding:12px}.metric b{display:block;font-size:22px;margin-top:6px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{text-align:left;padding:8px;border-bottom:1px solid #d8dee8}.muted{color:#596579}@media print{body{padding:0}@page{margin:16mm}}</style></head><body><h1>VATTAMS International Abacus Competition</h1><h2>"+esc(L.title)+"</h2><p><b>"+esc(student.student_name)+"</b><br><span class='muted'>Registration: "+esc(student.public_registration_id)+"</span><br>"+esc(L.range)+"</p><div class='grid'><div class='metric'>"+esc(L.practices)+"<b>"+report.count+"</b></div><div class='metric'>"+esc(L.activeDays)+"<b>"+report.activeDays+"/30</b></div><div class='metric'>"+esc(L.streak)+"<b>"+getPracticeStreak(student.recent).streak+"</b></div><div class='metric'>"+esc(L.average)+"<b>"+(report.average===null?"—":report.average+"%")+"</b></div><div class='metric'>"+esc(L.best)+"<b>"+(report.best===null?"—":report.best+"%")+"</b></div></div><h2>"+esc(L.history)+"</h2><table><thead><tr><th>Date</th><th>Score</th><th>Accuracy</th></tr></thead><tbody>"+(rows||"<tr><td colspan='3'>"+esc(L.empty)+"</td></tr>")+"</tbody></table><p class='muted'>Learning progress only; not an official competition result or certificate.</p><script>window.onload=()=>setTimeout(()=>window.print(),250);</script></body></html>";
  const w=window.open("","_blank");if(!w){window.alert("Please allow pop-ups to create the PDF report.");return;}w.document.open();w.document.write(html);w.document.close();
+}
+
+function downloadGuardianPracticeCsv(student:{student_name:string;public_registration_id:string;recent:Array<{date:string;score:number;total:number;percent:number}>},language:Language) {
+  const labels:Record<Language,{date:string;score:string;accuracy:string;name:string;registration:string}> = {
+    en:{date:"Practice date",score:"Score",accuracy:"Accuracy",name:"Student",registration:"Registration ID"},
+    ta:{date:"பயிற்சி தேதி",score:"மதிப்பெண்",accuracy:"துல்லியம்",name:"மாணவர்",registration:"பதிவு எண்"},
+    hi:{date:"अभ्यास की तारीख",score:"स्कोर",accuracy:"सटीकता",name:"विद्यार्थी",registration:"पंजीकरण आईडी"},
+    te:{date:"అభ్యాస తేదీ",score:"స్కోరు",accuracy:"ఖచ్చితత్వం",name:"విద్యార్థి",registration:"రిజిస్ట్రేషన్ ఐడి"},
+    kn:{date:"ಅಭ್ಯಾಸದ ದಿನಾಂಕ",score:"ಅಂಕ",accuracy:"ನಿಖರತೆ",name:"ವಿದ್ಯಾರ್ಥಿ",registration:"ನೋಂದಣಿ ಐಡಿ"},
+    ml:{date:"പരിശീലന തീയതി",score:"സ്കോർ",accuracy:"കൃത്യത",name:"വിദ്യാർത്ഥി",registration:"രജിസ്ട്രേഷൻ ഐഡി"}
+  };
+  const L=labels[language],cell=(value:unknown)=>'"'+String(value??"").replace(/"/g,'""')+'"';
+  const rows=[[L.name,student.student_name],[L.registration,student.public_registration_id],[],[L.date,L.score,L.accuracy],...student.recent.map(item=>[item.date,String(item.score)+"/"+String(item.total),String(item.percent)+"%"])];
+  const csv="\\uFEFF"+rows.map(row=>row.map(cell).join(",")).join("\\r\\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download="vattams-guardian-practice-"+student.public_registration_id+".csv";document.body.appendChild(link);link.click();link.remove();
+  window.setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
 function downloadGuardianWeeklyPdf(student: {student_name:string;public_registration_id:string;recent:Array<{date:string;score:number;total:number;percent:number}>}, language: Language) {
