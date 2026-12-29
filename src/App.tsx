@@ -1121,6 +1121,7 @@ function AdminConsole() {
   };
   const filteredReportLeads = registrationLeads.filter(item => reportDateMatch(item.created_at));
   const filteredReportPayments = pendingPayments.filter(item => reportDateMatch(item.submitted_at));
+  const reportRecordCount = (registrationLeadsLoaded ? filteredReportLeads.length : 0) + (pendingPaymentsLoaded ? filteredReportPayments.length : 0) + (eligibilityLoaded ? eligibilityCandidates.length : 0) + (batchListLoaded ? approvedRegistrations.length : 0);
   function exportAdminReport() {
     const period = reportFrom || reportTo ? (reportFrom || "Start") + " to " + (reportTo || "Present") : "All available dates";
     const rows: string[][] = [
@@ -1546,6 +1547,7 @@ function AdminConsole() {
             <div className="admin-queue-chart-heading"><strong>{staffRole === "super_admin" ? "Super Admin · Management report" : "Competition Admin · Operations report"}</strong><small>Calculated from modules loaded in this session</small></div>
             {reportGeneratedAt && <small className="admin-report-generated">Generated: {reportGeneratedAt}</small>}
             <small className="admin-report-period">Report period: {reportFrom || reportTo ? (reportFrom || "Start") + " to " + (reportTo || "Present") : "All available dates"} · Loaded records only</small>
+            <small className="admin-report-count">Records included: {reportRecordCount}</small>
             {staffRole === "super_admin" ? <div className="admin-report-grid">
               <article><span>Submitted payment amount</span><strong>{pendingPaymentsLoaded ? "₹" + filteredReportPayments.reduce((sum,p)=>sum+(Number(p.amount_inr)||0),0).toLocaleString("en-IN") : "—"}</strong><small>{pendingPaymentsLoaded ? "Amount in the payment review queue" : "Load payment reviews first"}</small></article>
               <article><span>Registration enquiry statuses</span><strong>{registrationLeadsLoaded ? new Set(filteredReportLeads.map(x=>x.status)).size : "—"}</strong><small>{registrationLeadsLoaded ? "Distinct statuses in loaded enquiries" : "Load enquiries first"}</small></article>
