@@ -2355,6 +2355,15 @@ const dailyResultLabels: Record<Language,{excellent:string;good:string;practice:
   ml:{excellent:"മികച്ചത്! വളരെ നല്ല കൃത്യത.",good:"നല്ല ശ്രമം! കൂടുതൽ മെച്ചപ്പെടാൻ പരിശീലനം തുടരുക.",practice:"നല്ല തുടക്കം. രീതികൾ പരിശോധിച്ച് വീണ്ടും പരിശീലിക്കുക.",keepGoing:"തുടരുക. ഓരോ പരിശീലനവും നിങ്ങളെ മെച്ചപ്പെടുത്തും.",accuracy:"കൃത്യത",answered:"ഉത്തരം നൽകിയവ",unanswered:"ഉത്തരം നൽകാത്തവ",reviewed:"പരിശോധനയ്ക്ക് അടയാളപ്പെടുത്തിയവ",reviewNote:"നിങ്ങൾ തിരഞ്ഞെടുത്ത ഉത്തരങ്ങൾ താഴെ കാണാം. ശരിയുത്തരങ്ങൾ ഇവിടെ കാണിക്കില്ല.",answerReview:"നിങ്ങളുടെ ഉത്തരങ്ങളുടെ അവലോകനം",notAnswered:"ഉത്തരം നൽകിയില്ല",downloadPdf:"ഫലം PDF ആയി സംരക്ഷിക്കുക",reportTitle:"ദൈനംദിന പരിശീലന ഫലം",practiceDate:"പരിശീലന തീയതി",scoreLabel:"അന്തിമ സ്കോർ",shareResult:"ഫലം പങ്കിടുക",shareDone:"ഫലം പങ്കിട്ടു അല്ലെങ്കിൽ പകർത്തി.",shareFailed:"ഈ ഉപകരണത്തിൽ ഫലം പങ്കിടാനായില്ല."}
 };
 
+function getVerticalArithmeticRows(value: string): Array<{ operator: string; value: string }> | null {
+  const normalized = value.replace(/,/g, "");
+  if (!/^\s*\d+(?:\.\d+)?(?:\s*[+\-−×x÷]\s*\d+(?:\.\d+)?)+\s*(?:=\s*\??)?\s*$/i.test(normalized)) return null;
+  const rows: Array<{ operator: string; value: string }> = [];
+  const tokens = normalized.matchAll(/([+\-−×x÷])?\s*(\d+(?:\.\d+)?)/g);
+  for (const token of tokens) rows.push({ operator: token[1] ?? "", value: token[2] });
+  return rows.length >= 2 ? rows : null;
+}
+
 function StudentDailyPractice({ competitionId }: { competitionId: string }) {
   const [practice, setPractice] = useState<DailyPracticeSession | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -2374,7 +2383,18 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         const { data, error: invokeError } = await supabase.functions.invoke("abacus-exam-engine", { body: { action, ...extra } });
-        if (invokeError) throw new Error(invokeError.message);
+        if (invokeError) {
+          let detail = invokeError.message || "Practice service request failed.";
+          const response = (invokeError as { context?: unknown }).context;
+          if (response instanceof Response) {
+            try {
+              const payload = await response.clone().json() as { error?: string; message?: string; details?: string };
+              detail = payload.error || payload.message || payload.details || detail;
+            } catch { /* Keep the SDK message when the response is not JSON. */ }
+            if (response.status) detail += " (HTTP " + response.status + ")";
+          }
+          throw new Error(detail);
+        }
         if (data?.error) throw new Error(data.error);
         return data?.result;
       } catch (cause) {
@@ -2527,7 +2547,16 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
       </nav>}
       {practice.questions.filter(q => (!showReviewOnly || reviewFlags[q.question_id]) && (!showUnansweredOnly || !answers[q.question_id])).map(q => <article id={"daily-question-"+q.question_id} className="exam-question" key={q.question_id}>
         <div className="question-heading"><span>QUESTION {q.sequence_no}</span>{!result && <button type="button" className="secondary daily-review-toggle" aria-pressed={Boolean(reviewFlags[q.question_id])} onClick={() => setReviewFlags(current => ({...current,[q.question_id]:!current[q.question_id]}))}>{reviewFlags[q.question_id] ? dailyProgressLabels[language].reviewed : dailyProgressLabels[language].review}</button>}</div>
-        <p className="question-prompt">{q.question?.question ?? "Question unavailable"}</p>
+        {(() => {
+          const prompt = q.question?.question ?? "Question unavailable";
+          const verticalRows = getVerticalArithmeticRows(prompt);
+          return verticalRows ? <div className="vertical-arithmetic-question" aria-label={prompt}>
+            {verticalRows.map((row, index) => <div className="vertical-arithmetic-row" key={index}>
+              <span className="vertical-arithmetic-operator">{row.operator}</span><span>{row.value}</span>
+            </div>)}
+            <div className="vertical-arithmetic-answer-line" aria-hidden="true" />
+          </div> : <p className="question-prompt">{prompt}</p>;
+        })()}
         <fieldset className="exam-options" disabled={busy || Boolean(result) || remainingSeconds === 0}>
           <legend>Choose your answer</legend>
           {(q.question?.options ?? []).map((option, index) => <button key={index} type="button"
