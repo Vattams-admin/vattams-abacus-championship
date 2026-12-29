@@ -36,6 +36,11 @@ Deno.serve(async (req: Request) => {
     rpcName = "guardian_practice_progress"; rpcArgs = { p_guardian_user_id: userId };
   } else if (action === "get_guardian_practice_weak_areas") {
     rpcName = "guardian_practice_weak_areas"; rpcArgs = { p_guardian_user_id: userId };
+  } else if (action === "get_practice_history") {
+    rpcName = "participant_full_practice_history"; rpcArgs = { p_user_id: userId };
+  } else if (action === "get_guardian_practice_history") {
+    if (typeof body.registration_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.registration_id)) return reply({ error: "Valid registration ID is required" }, 400, origin);
+    rpcName = "guardian_full_practice_history"; rpcArgs = { p_guardian_user_id: userId, p_registration_id: body.registration_id };
   } else if (action === "get_practice_progress") {
     rpcName = "participant_practice_progress"; rpcArgs = { p_user_id: userId };
   } else if (action === "get_practice_weak_areas") {
