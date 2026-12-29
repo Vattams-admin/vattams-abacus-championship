@@ -408,6 +408,10 @@ function RegisterInfo() {
 
   async function confirmConsent(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (displayName.trim().length < 2) {
+      setError("Please enter the child’s full name (at least 2 characters).");
+      return;
+    }
     if (!supabase) return;
     setBusy(true); setError(""); setMessage("");
     try {
@@ -497,6 +501,7 @@ function RegisterInfo() {
         <p className="form-note">இந்த தனிப்பட்ட இணைப்பை Guardian மட்டுமே திறந்து விவரங்களைச் சரிபார்த்து ஒப்புதல் அளிக்க வேண்டும். இதற்குப் Participant login தேவையில்லை.</p>
         <label htmlFor="guardian-student-name">Child / Participant Full Name · குழந்தையின் முழுப் பெயர்</label>
         <input id="guardian-student-name" type="text" autoComplete="name" autoCapitalize="words" spellCheck={false} required minLength={2} maxLength={120} value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="Enter child’s full name" />
+        <small className="registration-field-help">Enter the child’s full name clearly. Do not enter the guardian’s name.</small>
         <label htmlFor="guardian-student-dob">Child / Participant Date of Birth · குழந்தையின் பிறந்த தேதி</label>
         <input id="guardian-student-dob" type="date" required max={todayIndia} aria-describedby="guardian-child-dob-help" autoComplete="bday" value={dob} onChange={e => setDob(e.target.value)} />
         <small id="guardian-child-dob-help" className="registration-field-help">Enter the child’s actual date of birth (day, month and year). Future dates are not accepted.</small>
