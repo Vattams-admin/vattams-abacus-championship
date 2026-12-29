@@ -2748,7 +2748,7 @@ function StudentExamRoom() {
             onAnswer={value => updateAnswer(item.question_id, value)} />)}
         </div>
         <div className="exam-actions">
-          <button className="secondary" onClick={() => void flushPending().then(() => setMessage("All current answers are saved on the competition server.")).catch(e => setError(e.message))} disabled={busy || !online || Object.keys(pending).length === 0}>{t("examSave")}</button>
+          <button className="secondary" onClick={() => void flushPending().then(() => setMessage(t("examSavedServer"))).catch(e => setError(e.message))} disabled={busy || !online || Object.keys(pending).length === 0}>{t("examSave")}</button>
           <button className="primary" onClick={() => void submitExam()} disabled={busy || !online || submitted || remaining === 0}>{busy ? t("examSubmitting") : submitted ? t("examSubmitted") : t("examSubmit")}</button>
         </div>
         <p className="form-note">{t("examLocalPending")}</p>
