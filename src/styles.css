@@ -3722,3 +3722,46 @@ body{
 .daily-practice-card button.secondary{min-height:42px!important}
 .daily-practice-card .practice-timer{font-size:1.3rem!important;font-weight:700!important;font-variant-numeric:tabular-nums!important}
 @media(max-width:700px){.daily-practice-card{padding:10px!important;border-radius:12px!important}.daily-practice-card .exam-question{padding:10px!important}.daily-practice-card .exam-options{grid-template-columns:1fr!important}.daily-practice-card .daily-question-nav{padding:10px!important}}
+
+/* Practice results and learner performance dashboard */
+.daily-practice-card .daily-practice-result{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;align-items:start!important}
+.daily-practice-card .daily-practice-result>.form-success,.daily-practice-card .daily-practice-result>.form-hint,.daily-practice-card .daily-practice-result>h4,.daily-practice-card .daily-practice-result>.daily-answer-review,.daily-practice-card .daily-practice-result>.daily-result-breakdown,.daily-practice-card .daily-practice-result>.learning-progress-track,.daily-practice-card .daily-practice-result>p:last-child{grid-column:1/-1!important}
+.daily-practice-card .daily-result-score{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;min-height:110px!important;background:linear-gradient(145deg,#243d59,#192f4b)!important;border:1px solid #a58b60!important;border-radius:14px!important;padding:14px!important}
+.daily-practice-card .daily-result-score strong{font-size:2.4rem!important;color:#f2d59b!important;line-height:1.1!important}
+.daily-practice-card .daily-result-score span{color:#dce7f5!important;font-size:.85rem!important}
+.daily-practice-card .daily-result-breakdown{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+.daily-practice-card .daily-result-breakdown span{background:#243d59!important;border:1px solid #52637a!important;border-radius:9px!important;padding:8px 10px!important;color:#edf3fc!important;font-size:.82rem!important}
+.daily-practice-card .daily-answer-review{padding-left:28px!important;color:#dce7f5!important}
+.daily-practice-card .daily-answer-review li{padding:9px 4px!important;border-bottom:1px solid #52637a!important}
+.daily-practice-card .daily-answer-review li strong{color:#f2d59b!important;margin-left:8px!important}
+.learning-dashboard{background:#10243e!important;color:#edf3fc!important;border:1px solid #52617a!important;border-radius:18px!important;padding:clamp(14px,3vw,28px)!important;min-width:0!important;box-sizing:border-box!important}
+.learning-dashboard h3,.learning-dashboard h4{color:#f2d59b!important}
+.learning-dashboard p,.learning-dashboard small,.learning-dashboard span{color:#dce7f5}
+.learning-dashboard .eyebrow{color:#dfbd7e!important}
+.learning-dashboard .learning-dashboard-head{display:flex!important;justify-content:space-between!important;align-items:flex-start!important;gap:16px!important;flex-wrap:wrap!important}
+.learning-dashboard .learning-dashboard-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+.learning-dashboard .learning-stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;margin:16px 0!important}
+.learning-dashboard .learning-stats article,.learning-dashboard .practice-calendar,.learning-dashboard .weekly-goal,.learning-dashboard .weak-area-panel,.learning-dashboard .learning-badges,.learning-dashboard .learning-insight{background:#192f4b!important;color:#edf3fc!important;border:1px solid #52637a!important;border-radius:14px!important;padding:15px!important;min-width:0!important}
+.learning-dashboard .learning-stats article{display:flex!important;flex-direction:column!important;gap:8px!important}
+.learning-dashboard .learning-stats article small{font-size:.78rem!important;line-height:1.4!important}
+.learning-dashboard .learning-stats article strong{font-size:1.65rem!important;color:#f2d59b!important;font-variant-numeric:tabular-nums!important}
+.learning-dashboard .weekly-visual-grid,.learning-dashboard .four-week-trend-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.learning-dashboard .four-week-trend-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.learning-dashboard .weekly-visual-grid>div,.learning-dashboard .four-week-trend-grid>article,.learning-dashboard .weak-area-grid>article{background:#243d59!important;border:1px solid #52637a!important;border-radius:10px!important;padding:12px!important;min-width:0!important}
+.learning-dashboard .weekly-visual-grid strong,.learning-dashboard .four-week-trend-grid strong{display:block!important;color:#f2d59b!important;font-size:1.5rem!important;margin:6px 0!important}
+.learning-dashboard .learning-progress-track{background:#344b64!important;border-radius:20px!important;overflow:hidden!important;min-height:9px!important}
+.learning-dashboard .learning-progress-track i{background:linear-gradient(90deg,#c69c54,#f2d59b)!important;border-radius:20px!important}
+.learning-dashboard .weak-area-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.learning-dashboard .weak-area-head{display:flex!important;justify-content:space-between!important;gap:8px!important;color:#f2d59b!important;margin-bottom:8px!important}
+.learning-dashboard .learning-badge-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+.learning-dashboard .learning-badge-grid article{background:#243d59!important;border:1px solid #52637a!important;border-radius:10px!important;padding:12px!important;color:#dce7f5!important;min-width:0!important}
+.learning-dashboard .learning-badge-grid article.earned{border-color:#c69c54!important;background:#2c4055!important}
+.learning-dashboard .learning-badge-grid article.earned>span{color:#f2d59b!important}
+.learning-dashboard .practice-streak-stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.learning-dashboard .practice-streak-stats>div{background:#243d59!important;border:1px solid #52637a!important;border-radius:10px!important;padding:12px!important}
+.learning-dashboard .practice-streak-stats strong{display:block!important;color:#f2d59b!important;font-size:1.5rem!important}
+.learning-dashboard .practice-day{background:#243d59!important;border:1px solid #52637a!important;color:#dce7f5!important;border-radius:5px!important}
+.learning-dashboard .practice-day.completed{background:#b58c4d!important;color:#10243e!important;border-color:#e2bf7e!important}
+.learning-dashboard .learning-history{background:#192f4b!important;border:1px solid #52637a!important;border-radius:14px!important;padding:14px!important;margin-top:14px!important}
+.learning-dashboard button.secondary{min-height:40px!important}
+@media(max-width:700px){.daily-practice-card .daily-practice-result{grid-template-columns:1fr!important}.daily-practice-card .daily-practice-result>*{grid-column:1/-1!important}.learning-dashboard{padding:10px!important;border-radius:12px!important}.learning-dashboard .learning-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.learning-dashboard .learning-stats article{padding:10px!important}.learning-dashboard .learning-stats article strong{font-size:1.4rem!important}.learning-dashboard .four-week-trend-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.learning-dashboard .weekly-visual-grid,.learning-dashboard .weak-area-grid,.learning-dashboard .learning-badge-grid{grid-template-columns:1fr!important}.learning-dashboard .learning-dashboard-actions button{flex:1 1 100%!important}.learning-dashboard .practice-calendar,.learning-dashboard .weekly-goal,.learning-dashboard .weak-area-panel,.learning-dashboard .learning-badges,.learning-dashboard .learning-insight{padding:11px!important}}
