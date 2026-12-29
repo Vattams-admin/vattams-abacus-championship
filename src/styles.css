@@ -3702,3 +3702,23 @@ body{
 .exam-room .exam-actions button{min-height:44px!important}
 .exam-room .exam-question input{background:#f7f9fc!important;color:#172b45!important;border:1px solid #9aaec4!important;border-radius:8px!important;min-height:44px!important;max-width:100%!important}
 @media(max-width:700px){.exam-room{padding:10px!important;border-radius:12px!important}.exam-room .exam-question-list{grid-template-columns:1fr!important;gap:10px!important}.exam-room .exam-question{padding:12px!important}.exam-room .exam-actions button{flex:1 1 100%!important}}
+
+/* Practice room: responsive navy and gold */
+.daily-practice-card{background:#10243e!important;color:#edf3fc!important;border:1px solid #52617a!important;border-radius:18px!important;padding:clamp(12px,3vw,26px)!important;min-width:0!important;box-sizing:border-box!important}
+.daily-practice-card h3,.daily-practice-card .question-heading,.daily-practice-card .practice-timer{color:#f2d59b!important}
+.daily-practice-card p,.daily-practice-card legend{color:#dce7f5!important}
+.daily-practice-card .card-number{color:#dfbd7e!important}
+.daily-practice-card .daily-answer-progress,.daily-practice-card .daily-question-nav,.daily-practice-card .daily-practice-result{background:#192f4b!important;border:1px solid #52637a!important;border-radius:12px!important;padding:14px!important;margin:12px 0!important}
+.daily-practice-card .daily-question-nav>div{display:flex!important;flex-wrap:wrap!important;gap:6px!important;margin-top:10px!important}
+.daily-practice-card .daily-question-nav-item{min-width:40px!important;min-height:40px!important;background:#243d59!important;color:#edf3fc!important;border:1px solid #63788f!important;border-radius:8px!important}
+.daily-practice-card .daily-question-nav-item.answered{background:#215c52!important;color:#fff!important}
+.daily-practice-card .daily-question-nav-item.flagged{border:2px solid #e2bf7e!important}
+.daily-practice-card .exam-question{background:#192f4b!important;border:1px solid #52637a!important;border-radius:14px!important;padding:16px!important;margin:12px 0!important;min-width:0!important}
+.daily-practice-card .question-heading{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important;border-bottom:1px solid #52637a!important;padding-bottom:8px!important}
+.daily-practice-card .vertical-arithmetic-question{background:#f7f9fc!important;color:#172b45!important;border-radius:12px!important;padding:14px!important;margin:12px auto!important;max-width:300px!important;font-variant-numeric:tabular-nums!important}
+.daily-practice-card .exam-options{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;border:0!important;padding:0!important;margin:12px 0!important;min-width:0!important}
+.daily-practice-card .exam-option{background:#243d59!important;color:#edf3fc!important;border:1px solid #63788f!important;border-radius:10px!important;min-height:44px!important;text-align:left!important;display:flex!important;align-items:center!important;gap:10px!important;padding:10px!important}
+.daily-practice-card .exam-option.selected,.daily-practice-card button.primary{background:#e2bf7e!important;color:#10243e!important;border-color:#e2bf7e!important;font-weight:700!important}
+.daily-practice-card button.secondary{min-height:42px!important}
+.daily-practice-card .practice-timer{font-size:1.3rem!important;font-weight:700!important;font-variant-numeric:tabular-nums!important}
+@media(max-width:700px){.daily-practice-card{padding:10px!important;border-radius:12px!important}.daily-practice-card .exam-question{padding:10px!important}.daily-practice-card .exam-options{grid-template-columns:1fr!important}.daily-practice-card .daily-question-nav{padding:10px!important}}
