@@ -2808,3 +2808,204 @@ body{
     padding-top:0!important;text-align:left!important;font-size:10px!important;
   }
 }
+
+
+/* VATTAMS admin command centre — premium operations workspace */
+.admin-console-root .admin-command-center{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  margin-top:22px!important;padding:clamp(16px,2.5vw,28px)!important;
+  border:1px solid rgba(222,190,120,.38)!important;border-radius:24px!important;
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(220,183,105,.16),transparent 34%),
+    linear-gradient(145deg,#102d55 0%,#091c38 58%,#07152c 100%)!important;
+  box-shadow:0 22px 55px rgba(5,18,38,.2)!important;
+}
+.admin-console-root .admin-command-center:before{
+  content:"";position:absolute;z-index:-1;right:-95px;top:110px;
+  width:230px;height:230px;border:1px solid rgba(231,201,139,.12);
+  border-radius:50%;box-shadow:0 0 0 28px rgba(231,201,139,.025),0 0 0 58px rgba(231,201,139,.018);
+  pointer-events:none;
+}
+.admin-console-root .admin-command-heading{
+  align-items:center!important;flex-direction:row!important;gap:16px!important;
+  margin-bottom:22px!important;
+}
+.admin-console-root .admin-command-heading h3{
+  margin:5px 0 7px!important;color:#fff2d2!important;
+  font-size:clamp(22px,3vw,30px)!important;letter-spacing:-.035em!important;
+}
+.admin-console-root .admin-command-heading .form-note{color:#bdcbe0!important;font-size:12px!important}
+.admin-console-root .admin-role-pill{
+  flex:0 0 auto!important;padding:9px 13px!important;border:1px solid rgba(231,201,139,.38)!important;
+  border-radius:999px!important;background:rgba(231,201,139,.1)!important;
+  color:#f2d99e!important;font-size:10px!important;font-weight:850!important;
+  letter-spacing:.09em!important;text-transform:uppercase!important;
+}
+.admin-console-root .admin-metric-grid{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;
+}
+.admin-console-root .admin-metric{
+  min-width:0!important;min-height:128px!important;padding:17px!important;
+  border:1px solid rgba(223,198,151,.2)!important;border-radius:17px!important;
+  background:linear-gradient(150deg,rgba(255,255,255,.105),rgba(255,255,255,.045))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+.admin-console-root .admin-metric span{
+  display:block!important;color:#c3d0e1!important;font-size:11px!important;
+  font-weight:700!important;line-height:1.45!important;
+}
+.admin-console-root .admin-metric strong{
+  display:block!important;margin:12px 0 5px!important;color:#f4d994!important;
+  font-size:clamp(25px,3vw,34px)!important;font-weight:900!important;line-height:1!important;
+  font-variant-numeric:tabular-nums!important;
+}
+.admin-console-root .admin-metric small{color:#9fb2cb!important;font-size:10px!important;line-height:1.4!important}
+.admin-console-root .admin-quick-actions{
+  display:grid!important;grid-template-columns:1fr!important;gap:12px!important;
+  margin-top:18px!important;padding:16px!important;border:1px solid rgba(223,198,151,.18)!important;
+  border-radius:17px!important;background:rgba(3,13,29,.34)!important;
+}
+.admin-console-root .admin-quick-actions>strong{color:#f4e5c2!important;font-size:13px!important}
+.admin-console-root .admin-quick-actions .hero-actions{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:9px!important;width:100%!important;
+}
+.admin-console-root .admin-quick-actions button{
+  min-width:0!important;min-height:43px!important;padding:10px 12px!important;
+  border:1px solid rgba(226,198,143,.28)!important;border-radius:12px!important;
+  background:rgba(255,255,255,.075)!important;color:#f5e8c9!important;
+  font-size:12px!important;font-weight:800!important;
+}
+.admin-console-root .admin-quick-actions button:hover{
+  border-color:#e4c47f!important;background:rgba(228,196,127,.16)!important;
+}
+.admin-console-root .admin-workflow-readiness,
+.admin-console-root .admin-report-panel,
+.admin-console-root .admin-audit-panel,
+.admin-console-root .admin-payment-reconciliation,
+.admin-console-root .admin-hall-ticket-panel,
+.admin-console-root .admin-exam-control-panel,
+.admin-console-root .admin-results-panel{
+  border:1px solid rgba(217,192,143,.2)!important;border-radius:18px!important;
+  background:rgba(4,16,34,.62)!important;box-shadow:0 10px 26px rgba(0,0,0,.12)!important;
+}
+.admin-console-root .admin-workflow-readiness{padding:18px!important}
+.admin-console-root .admin-workflow-readiness>div:first-child strong,
+.admin-console-root .admin-queue-chart-heading strong{color:#f1dfb8!important}
+.admin-console-root .admin-workflow-readiness>div:first-child small,
+.admin-console-root .admin-queue-chart-heading small,
+.admin-console-root .admin-queue-footnote{color:#aebed2!important}
+.admin-console-root .admin-readiness-grid{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;
+}
+.admin-console-root .admin-readiness-grid article{
+  min-width:0!important;padding:13px!important;border:1px solid rgba(255,255,255,.1)!important;
+  border-radius:13px!important;background:rgba(255,255,255,.045)!important;
+}
+.admin-console-root .admin-readiness-grid article.is-loaded{
+  border-color:rgba(126,195,157,.35)!important;background:rgba(68,145,105,.1)!important;
+}
+.admin-console-root .admin-readiness-grid article span{color:#c4d0df!important;font-size:11px!important}
+.admin-console-root .admin-readiness-grid article strong{color:#f3d997!important;font-size:17px!important}
+.admin-console-root .admin-readiness-grid article small{color:#9eafc4!important;font-size:10px!important}
+.admin-console-root .admin-queue-chart{
+  margin-top:14px!important;padding:16px!important;border:1px solid rgba(255,255,255,.1)!important;
+  border-radius:15px!important;background:rgba(255,255,255,.035)!important;
+}
+.admin-console-root .admin-queue-row>div:first-child span{color:#c3d0e1!important}
+.admin-console-root .admin-queue-row>div:first-child strong{color:#f2d995!important}
+.admin-console-root .admin-queue-track{background:rgba(255,255,255,.1)!important}
+.admin-console-root .admin-queue-track i{background:linear-gradient(90deg,#b88a42,#f1d58e)!important}
+.admin-console-root .admin-report-panel,
+.admin-console-root .admin-audit-panel,
+.admin-console-root .admin-payment-reconciliation,
+.admin-console-root .admin-hall-ticket-panel,
+.admin-console-root .admin-exam-control-panel,
+.admin-console-root .admin-results-panel{padding:17px!important;margin-top:16px!important}
+.admin-console-root .admin-report-tools{
+  display:flex!important;flex-wrap:wrap!important;align-items:end!important;gap:10px!important;
+}
+.admin-console-root .admin-report-tools label{color:#d4dfed!important;font-size:11px!important}
+.admin-console-root .admin-report-tools input{
+  min-height:40px!important;border:1px solid rgba(255,255,255,.16)!important;
+  border-radius:10px!important;background:#102746!important;color:#fff!important;
+}
+.admin-console-root .admin-report-panel .admin-report-period,
+.admin-console-root .admin-report-panel .admin-report-count,
+.admin-console-root .admin-report-panel .admin-queue-footnote,
+.admin-console-root .admin-payment-reconciliation .form-note{color:#aebed2!important}
+.admin-console-root .admin-report-grid,
+.admin-console-root .admin-payment-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+.admin-console-root .admin-report-grid article,
+.admin-console-root .admin-payment-grid article{
+  min-width:0!important;padding:13px!important;border:1px solid rgba(225,197,143,.18)!important;
+  border-radius:13px!important;background:rgba(255,255,255,.055)!important;
+}
+.admin-console-root .admin-report-grid article span,
+.admin-console-root .admin-payment-grid article span{color:#c4d0df!important;font-size:11px!important}
+.admin-console-root .admin-report-grid article strong,
+.admin-console-root .admin-payment-grid article strong{color:#f2d995!important;font-size:18px!important;overflow-wrap:anywhere!important}
+.admin-console-root .admin-report-grid article small,
+.admin-console-root .admin-payment-grid article small{color:#9fb1c7!important;font-size:10px!important}
+.admin-console-root .admin-audit-list article,
+.admin-console-root .admin-hall-list article,
+.admin-console-root .admin-exam-session-list article{
+  border-color:rgba(255,255,255,.1)!important;background:rgba(255,255,255,.035)!important;
+}
+.admin-console-root .admin-audit-list strong,
+.admin-console-root .admin-hall-list strong,
+.admin-console-root .admin-exam-session-list strong{color:#f1e2c3!important}
+.admin-console-root .admin-audit-list small,
+.admin-console-root .admin-hall-list small,
+.admin-console-root .admin-exam-session-list small{color:#aebed2!important}
+.admin-console-root .admin-checkin-box{
+  border:1px solid rgba(223,198,151,.2)!important;border-radius:14px!important;
+  background:rgba(255,255,255,.045)!important;padding:14px!important;
+}
+.admin-console-root .admin-checkin-box>strong{color:#f3dfb5!important}
+.admin-console-root .admin-command-center button:focus-visible,
+.admin-console-root .admin-command-center input:focus-visible{
+  outline:3px solid rgba(244,211,139,.65)!important;outline-offset:2px!important;
+}
+@media(max-width:900px){
+  .admin-console-root .admin-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .admin-console-root .admin-readiness-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .admin-console-root .admin-report-grid,
+  .admin-console-root .admin-payment-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:620px){
+  .admin-console-root .admin-command-center{padding:14px!important;border-radius:19px!important}
+  .admin-console-root .admin-command-heading{align-items:flex-start!important;flex-direction:column!important;gap:10px!important}
+  .admin-console-root .admin-command-heading h3{font-size:23px!important}
+  .admin-console-root .admin-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .admin-console-root .admin-metric{min-height:112px!important;padding:12px!important;border-radius:14px!important}
+  .admin-console-root .admin-metric strong{font-size:27px!important;margin:10px 0 5px!important}
+  .admin-console-root .admin-metric span{font-size:10px!important}
+  .admin-console-root .admin-quick-actions{padding:12px!important}
+  .admin-console-root .admin-quick-actions .hero-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .admin-console-root .admin-quick-actions button{min-height:42px!important;font-size:11px!important}
+  .admin-console-root .admin-workflow-readiness,
+  .admin-console-root .admin-report-panel,
+  .admin-console-root .admin-audit-panel,
+  .admin-console-root .admin-payment-reconciliation,
+  .admin-console-root .admin-hall-ticket-panel,
+  .admin-console-root .admin-exam-control-panel,
+  .admin-console-root .admin-results-panel{padding:13px!important;border-radius:15px!important}
+  .admin-console-root .admin-readiness-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .admin-console-root .admin-readiness-grid article{padding:10px!important}
+  .admin-console-root .admin-report-grid,
+  .admin-console-root .admin-payment-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .admin-console-root .admin-report-tools{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .admin-console-root .admin-report-tools>*{min-width:0!important;width:100%!important}
+  .admin-console-root .admin-report-tools button{font-size:11px!important;padding:10px 8px!important}
+  .admin-console-root .admin-audit-list article,
+  .admin-console-root .admin-hall-list article{grid-template-columns:1fr!important;gap:7px!important}
+}
+@media(max-width:360px){
+  .admin-console-root .admin-metric-grid,
+  .admin-console-root .admin-readiness-grid,
+  .admin-console-root .admin-report-grid,
+  .admin-console-root .admin-payment-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .admin-console-root .admin-metric{padding:10px!important}
+  .admin-console-root .admin-metric strong{font-size:24px!important}
+}
