@@ -409,3 +409,99 @@ img, video, canvas, svg { max-width: 100%; }
 .question-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .daily-review-toggle{min-height:36px;padding:6px 10px;font-size:.82rem}
 .daily-review-toggle[aria-pressed="true"]{border-color:#c58a16;background:#fff4d6;color:#795000}
+
+
+/* Registration — international championship enrolment experience */
+.registration-page{
+  width:min(100%,1040px);
+  margin-inline:auto;
+  padding:clamp(18px,3.8vw,38px);
+  border:1px solid #d7b66c38;
+  border-radius:24px;
+  background:radial-gradient(ellipse at 92% 0%,#d7b66c12,transparent 32%),linear-gradient(155deg,#101d30 0%,#091321 68%);
+  box-shadow:0 24px 70px #0005,inset 0 1px #ffffff0b;
+}
+.registration-page>h1{
+  margin:8px 0 18px;
+  font:800 clamp(30px,4.8vw,46px)/1.08 Manrope,sans-serif;
+  letter-spacing:-.045em;
+  color:#f7f8fb;
+}
+.registration-page>.eyebrow{color:#e8c77e;font-weight:800;letter-spacing:.17em}
+.registration-page .registration-overview{
+  position:relative;
+  overflow:hidden;
+  margin:0 0 18px;
+  padding:clamp(20px,3.5vw,32px);
+  border:1px solid #e2c47a55;
+  border-radius:19px;
+  background:radial-gradient(circle at 88% 8%,#e5c16b25,transparent 30%),linear-gradient(135deg,#1c3452 0%,#101d31 58%,#0b1423 100%);
+  box-shadow:0 18px 48px #0005,inset 0 1px #ffffff16;
+}
+.registration-page .registration-overview:after{
+  content:"";
+  position:absolute;
+  width:220px;height:220px;right:-100px;bottom:-130px;
+  border:1px solid #e5c16b22;border-radius:50%;
+  box-shadow:0 0 0 22px #e5c16b08,0 0 0 48px #e5c16b06;
+  pointer-events:none;
+}
+.registration-page .registration-overview h2{font-size:clamp(23px,3.4vw,32px);line-height:1.15}
+.registration-page .registration-lead{font-size:13px;line-height:1.65;max-width:620px}
+.registration-page .registration-steps{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+.registration-page .registration-steps li{align-items:start;padding:15px 0}
+.registration-page .registration-steps li+li{border-top:1px solid #ffffff15}
+.registration-page .registration-steps li:nth-child(2){border-top:0}
+.registration-page .registration-steps li>span{width:34px;height:34px;border-radius:11px;background:#e3bd6810;font-size:11px}
+.registration-page .registration-steps strong{font-size:13px}
+.registration-page .registration-steps small{font-size:12px;line-height:1.6}
+.registration-page .registration-fee{position:relative;z-index:1;margin-top:20px;padding:18px 20px;background:linear-gradient(100deg,#d7b66c18,#d7b66c08);border-color:#e0c27466}
+.registration-page .registration-fee strong{font-size:clamp(30px,4vw,38px)}
+.registration-page .registration-footnote{font-size:11px!important}
+.registration-page>.notice{
+  margin:18px 0;
+  padding:18px 20px;
+  border:1px solid #ffffff20;
+  border-left:3px solid #d7b66c;
+  border-radius:13px;
+  background:linear-gradient(110deg,#ffffff0a,#ffffff03);
+}
+.registration-page>.notice p{line-height:1.7}
+.registration-page>.auth-form{
+  width:100%;max-width:none;
+  margin:20px 0 0;
+  padding:clamp(18px,3vw,28px);
+  gap:13px;
+  border:1px solid #d7b66c40;
+  border-radius:18px;
+  background:linear-gradient(145deg,#172943aa,#0b1525dd);
+  box-shadow:0 16px 42px #0003;
+}
+.registration-page>.auth-form h3{margin:0 0 3px;color:#f5d98e;font:750 20px Manrope,sans-serif}
+.registration-page>.auth-form .form-note{font-size:12px!important;line-height:1.7;color:#aebdd0}
+.registration-page>.auth-form label{font-size:12px;color:#e8c77e}
+.registration-page>.auth-form input:not([type=checkbox]){
+  min-height:48px;padding:13px 15px;border:1px solid #ffffff2b;border-radius:11px;
+  background:#07111f;color:#f7f8fb;font-size:15px;
+  transition:border-color .18s,box-shadow .18s;
+}
+.registration-page>.auth-form input:not([type=checkbox]):focus{
+  border-color:#e4c273;outline:0;box-shadow:0 0 0 3px #d7b66c20;
+}
+.registration-page>.auth-form button.primary{
+  min-height:50px;border-radius:11px;font-weight:800;letter-spacing:.01em;
+  box-shadow:0 8px 24px #d7b66c20;
+}
+.registration-page .consent-summary{padding:15px;border:1px solid #d7b66c35;border-radius:12px;background:#d7b66c0b}
+.registration-page .consent-check{display:flex;align-items:flex-start;gap:10px;line-height:1.65}
+.registration-page .consent-check input{margin-top:3px;accent-color:#d7b66c}
+@media(max-width:640px){
+  .registration-page{padding:15px;border-radius:17px}
+  .registration-page .registration-steps{grid-template-columns:1fr}
+  .registration-page .registration-steps li:nth-child(2){border-top:1px solid #ffffff15}
+  .registration-page .registration-fee{gap:10px}
+  .registration-page>.auth-form{padding:17px}
+}
+@media(prefers-reduced-motion:reduce){
+  .registration-page>.auth-form input:not([type=checkbox]){transition:none}
+}
