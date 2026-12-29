@@ -436,6 +436,7 @@ function RegisterInfo() {
     }
   }
 
+  const todayIndia = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
   const registrationStage = guardianToken ? 2 : guardianCompleted ? 3 : guardianLink ? 2 : 1;
   const guardianPhoneValid = /^[6-9][0-9]{9}$/.test(guardianWhatsappPhone);
   const guardianPhoneFeedback = guardianWhatsappPhone.length === 0
@@ -497,7 +498,8 @@ function RegisterInfo() {
         <label htmlFor="guardian-student-name">{t("participantNameLabel")}</label>
         <input id="guardian-student-name" required minLength={2} maxLength={120} value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder={t("entryName")} />
         <label htmlFor="guardian-student-dob">{t("dob")}</label>
-        <input id="guardian-student-dob" type="date" required value={dob} onChange={e => setDob(e.target.value)} />
+        <input id="guardian-student-dob" type="date" required max={todayIndia} value={dob} onChange={e => setDob(e.target.value)} />
+        <small className="registration-field-help">Use the participant’s actual date of birth. Future dates are not accepted.</small>
         <div className="consent-summary"><strong>{t("consentSummary")}</strong><p>{t("consentSummaryText")}</p></div>
         <label className="consent-check"><input type="checkbox" checked={consentAccepted} onChange={e => setConsentAccepted(e.target.checked)} required /> {t("guardianDeclaration")}</label>
         <button className="primary" type="submit" disabled={busy || !consentAccepted}>{busy ? t("confirmingConsent") : "Confirm Guardian consent"}</button>
