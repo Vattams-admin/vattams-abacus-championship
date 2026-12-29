@@ -3625,3 +3625,17 @@ body{
 .guardian-portal>.auth-form a{color:#f2d59b!important;text-decoration:underline}
 .guardian-portal>.form-error,.guardian-portal>.form-success{border-radius:10px;padding:12px}
 @media(max-width:600px){.guardian-portal{padding:12px!important;border-radius:12px!important}.guardian-portal>.auth-form{padding:14px!important;border-radius:12px!important}.guardian-portal>.auth-form button{width:100%!important}}
+
+/* Participant login entry */
+.participant-portal{background:#10243e!important;color:#edf3fc!important;border:1px solid #52617a!important;border-radius:20px!important;padding:clamp(16px,3vw,32px)!important;min-width:0!important;overflow-wrap:anywhere}
+.participant-portal>h2{color:#f2d59b!important}
+.participant-portal>.eyebrow{color:#dfbd7e!important}
+.participant-portal>.auth-form{background:#192f4b!important;border:1px solid #52637a!important;border-radius:16px!important;padding:clamp(16px,3vw,26px)!important;max-width:560px!important;box-sizing:border-box!important}
+.participant-portal>.auth-form label{color:#edf3fc!important;font-weight:600}
+.participant-portal>.auth-form input:not([type=checkbox]){background:#f7f9fc!important;color:#172b45!important;border:1px solid #9aaec4!important;border-radius:9px!important;min-height:46px!important;width:100%!important;box-sizing:border-box!important}
+.participant-portal>.auth-form input:focus-visible,.participant-portal>.auth-form button:focus-visible{outline:2px solid #e2bf7e!important;outline-offset:2px}
+.participant-portal>.auth-form .primary{background:#e2bf7e!important;color:#10243e!important;border:1px solid #e2bf7e!important;min-height:46px!important;font-weight:700!important}
+.participant-portal>.auth-form .primary:disabled{opacity:.65!important}
+.participant-portal>.auth-form .form-note{color:#c7d5e7!important}
+.participant-portal>.form-error,.participant-portal>.form-success{border-radius:10px;padding:12px}
+@media(max-width:600px){.participant-portal{padding:12px!important;border-radius:12px!important}.participant-portal>.auth-form{padding:14px!important;border-radius:12px!important}.participant-portal>.auth-form button{width:100%!important}}
