@@ -3084,7 +3084,18 @@ function StudentExamRoom() {
   async function invokeExam(payload: Record<string, unknown>) {
     if (!supabase) throw new Error("Participant authentication is not configured.");
     const { data, error: invokeError } = await supabase.functions.invoke("abacus-exam-engine", { body: payload });
-    if (invokeError) throw new Error(invokeError.message);
+    if (invokeError) {
+      let detail = invokeError.message || "Exam service request failed.";
+      const response = (invokeError as unknown as { context?: unknown }).context;
+      if (response instanceof Response) {
+        try {
+          const body = await response.clone().json() as { error?: string; message?: string; details?: string };
+          detail = body.error || body.message || body.details || detail;
+        } catch { /* Keep the SDK message when the response is not JSON. */ }
+        if (response.status) detail += " (HTTP " + response.status + ")";
+      }
+      throw new Error(detail);
+    }
     if (data?.error) throw new Error(data.error);
     return data?.result;
   }
