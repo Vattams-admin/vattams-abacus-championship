@@ -1605,3 +1605,51 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffd36b!important;outline
  .page-overview .hero-proof{grid-template-columns:repeat(3,minmax(0,1fr))}
  .page-overview .seo-content-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* VATTAMS championship photography hero */
+.page-overview .hero-premium{
+  display:grid!important;
+  grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)!important;
+  align-items:stretch;
+}
+.page-overview .championship-visual{
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+  min-height:390px;
+  padding:14px;
+  border:1px solid #e9b94d70;
+  background:linear-gradient(145deg,#0b2b60,#07152d 75%);
+  box-shadow:0 22px 60px #0007,0 0 34px #eab84a18;
+}
+.page-overview .championship-photo-wrap{
+  flex:1;
+  min-height:0;
+  width:100%;
+  margin:10px 0 0;
+  overflow:hidden;
+  border-radius:14px;
+  filter:none;
+}
+.page-overview .championship-photo{
+  display:block;
+  width:100%;
+  height:100%;
+  min-height:340px;
+  object-fit:cover;
+  object-position:center;
+  border-radius:14px;
+}
+@media(max-width:850px){
+  .page-overview .hero-premium{
+    grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;
+  }
+  .page-overview .championship-visual{min-height:310px;padding:10px}
+  .page-overview .championship-photo{min-height:260px}
+}
+@media(max-width:560px){
+  .page-overview .hero-premium{grid-template-columns:minmax(0,1fr)!important}
+  .page-overview .championship-visual{min-height:0}
+  .page-overview .championship-photo{height:auto;min-height:0;aspect-ratio:4/3}
+}
