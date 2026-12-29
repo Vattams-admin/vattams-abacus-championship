@@ -1302,6 +1302,7 @@ function AdminConsole() {
   const [newDisplayName, setNewDisplayName] = useState("");
   const [newWhatsappPhone, setNewWhatsappPhone] = useState("");
   const [newAccountType, setNewAccountType] = useState("staff");
+  const [newPracticeAgeGroupId, setNewPracticeAgeGroupId] = useState("56fac3dd-ed53-46cf-b3cb-551902476d0b");
   const [createdCredential, setCreatedCredential] = useState<{name:string;username:string;password:string;whatsappLink:string|null}|null>(null);
   const [newContactEmail, setNewContactEmail] = useState("");
   const [bootstrapSecret, setBootstrapSecret] = useState("");
@@ -2032,7 +2033,7 @@ function AdminConsole() {
         e.preventDefault();
         if (!supabase) return;
         setBusy(true); setError(""); setMessage(""); setWhatsappLink(""); setCreatedCredential(null);
-        const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "create_account", display_name: newDisplayName.trim(), whatsapp_phone: newWhatsappPhone.trim(), account_type: newAccountType, contact_email: newContactEmail.trim().toLowerCase() } });
+        const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "create_account", display_name: newDisplayName.trim(), whatsapp_phone: newWhatsappPhone.trim(), account_type: newAccountType, contact_email: newContactEmail.trim().toLowerCase(), practice_age_group_id: newAccountType === "student" ? newPracticeAgeGroupId : null } });
         setBusy(false);
         if (invokeError) setError(invokeError.message);
         else if (data?.error) setError(data.error);
@@ -2052,10 +2053,11 @@ function AdminConsole() {
         <input id="new-account-phone" required inputMode="tel" value={newWhatsappPhone} onChange={e => setNewWhatsappPhone(e.target.value)} placeholder="+91 9XXXXXXXXX" />
         {newAccountType === "guardian" && <><label htmlFor="new-account-contact-email">Guardian contact email (for consent matching)</label><input id="new-account-contact-email" type="email" required value={newContactEmail} onChange={e => setNewContactEmail(e.target.value)} placeholder="guardian@example.com" /></>}
         <label htmlFor="new-account-type">{t("accountType")}</label>
-        <p className="form-note">Participant accounts are created automatically only when the Guardian’s ₹399 pre-booking payment is verified. Do not create them manually here.</p>
+        <p className="form-note">Competition Participant accounts are created automatically after Guardian pre-booking approval. Paid Practice students use a separate account and age group.</p>
         <select id="new-account-type" value={newAccountType} onChange={e => setNewAccountType(e.target.value)}>
-          <option value="guardian">{t("adminGuardian")}</option><option value="staff">{t("staff")}</option><option value="competition_admin">{t("adminCompetitionAdmin")}</option><option value="reviewer">{t("adminReviewer")}</option><option value="support">{t("adminSupport")}</option>
+          <option value="guardian">{t("adminGuardian")}</option><option value="student">Paid Practice Student</option><option value="staff">{t("staff")}</option><option value="competition_admin">{t("adminCompetitionAdmin")}</option><option value="reviewer">{t("adminReviewer")}</option><option value="support">{t("adminSupport")}</option>
         </select>
+        {newAccountType === "student" && <><label htmlFor="new-practice-age-group">Paid Practice age group</label><select id="new-practice-age-group" value={newPracticeAgeGroupId} onChange={e => setNewPracticeAgeGroupId(e.target.value)}><option value="56fac3dd-ed53-46cf-b3cb-551902476d0b">Up to age 8</option><option value="7b1794e5-0219-491f-ab3f-735622285cd3">Ages 9–12</option><option value="1173070f-8d56-417f-8350-110787c30f5c">Ages 13–15</option><option value="ca8e88c0-c459-4316-894a-e7b03fe6fb85">Ages 16+</option></select></>}
         <button className="primary" type="submit" disabled={busy}>{busy ? t("creating") : t("generateCredentials")}</button>
         <p className="form-note">Username is derived from the full name. A secure temporary password is generated on the server.</p>
       </form>
