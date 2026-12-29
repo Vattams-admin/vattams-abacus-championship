@@ -1129,6 +1129,8 @@ function AdminConsole() {
       ["Report classification","CONFIDENTIAL - FOR AUTHORISED ADMIN USE ONLY","","","","",""],
       ["Generated at",formatReportTimestamp() + " IST","","","","",""],
       ["Report period",period,"","","","",""],
+      ["Admin role",staffRole === "super_admin" ? "Super Admin" : "Competition Admin","","","","",""],
+      ["Competition","VATTAMS International Abacus Championship 2027 · 14 February 2027 · India","","","","",""],
       ["Data scope","Loaded records only","","","","",""],
       ["Module","Record ID","Name","Status","Amount INR","Date","Reference"]
     ];
@@ -1548,6 +1550,7 @@ function AdminConsole() {
             <div className="admin-queue-chart-heading"><strong>{staffRole === "super_admin" ? "Super Admin · Management report" : "Competition Admin · Operations report"}</strong><small>Calculated from modules loaded in this session</small></div>
             {reportGeneratedAt && <small className="admin-report-generated">Generated: {reportGeneratedAt}</small>}
             <small className="admin-report-period">Report period: {reportFrom || reportTo ? (reportFrom || "Start") + " to " + (reportTo || "Present") : "All available dates"} · Loaded records only</small>
+            <small className="admin-report-period">Admin role: {staffRole === "super_admin" ? "Super Admin" : "Competition Admin"} · VATTAMS International Abacus Championship 2027 · 14 February 2027 · India</small>
             <small className="admin-report-count">Records included: {reportRecordCount}</small>
             {staffRole === "super_admin" ? <div className="admin-report-grid">
               <article><span>Submitted payment amount</span><strong>{pendingPaymentsLoaded ? "₹" + filteredReportPayments.reduce((sum,p)=>sum+(Number(p.amount_inr)||0),0).toLocaleString("en-IN") : "—"}</strong><small>{pendingPaymentsLoaded ? "Amount in the payment review queue" : "Load payment reviews first"}</small></article>
