@@ -702,6 +702,7 @@ type GuardianRegistration = {
   prebooking_fee_inr: number;
   prebooking_payment_opens_at: string | null;
   payments: GuardianPayment[];
+  hall_ticket?: { ticket_number: string; issued_at: string; revoked_at: string | null } | null;
 };
 
 function CompetitionInfo() {
@@ -1044,6 +1045,11 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
                   <p><strong>Balance:</strong> ₹{registration.competition_fee_inr - registration.prebooking_fee_inr} · {balance?.status ?? (balanceReady ? "Due" : "Locked until pre-booking verification and eligibility approval")}</p>
                   {activePayment?.status === "pending" && <p className="form-note">Payment reference submitted: {activePayment.provider_reference}. Waiting for Admin verification.</p>}
                   {activePayment?.status === "verified" && stage === "prebooking" && <p className="form-success">Pre-booking verified. Balance payment will unlock after eligibility approval.</p>}
+                  {registration.hall_ticket && !registration.hall_ticket.revoked_at && <div className="guardian-hall-ticket">
+                    <strong>Official Hall Ticket · அனுமதிச் சீட்டு</strong>
+                    <p>{registration.hall_ticket.ticket_number}</p>
+                    <small>Issued {new Date(registration.hall_ticket.issued_at).toLocaleDateString("en-IN",{dateStyle:"medium",timeZone:"Asia/Kolkata"})} · Batch {registration.batch_no ?? "—"}</small>
+                  </div>}
                   {activePayment?.status === "rejected" && <p className="form-error">Previous payment was rejected. Check the UPI details and submit the correct reference again.</p>}
                   {stage === "balance" && activePayment?.status === "verified" ? <p className="form-success">All registration payments verified.</p> :
                     !paymentOpen && stage === "prebooking" ? <p className="form-note">Pre-booking payment link will open on {new Date(registration.prebooking_payment_opens_at as string).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}.</p> :
