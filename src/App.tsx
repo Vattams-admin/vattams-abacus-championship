@@ -1502,6 +1502,18 @@ function AdminConsole() {
               <small className="admin-queue-footnote">{loadedItems.length} of 4 queues loaded · {loadedItems.reduce((sum,item)=>sum+item.count,0)} records across loaded queues</small>
             </div>;
           })()}
+          <div className="admin-report-panel">
+            <div className="admin-queue-chart-heading"><strong>{staffRole === "super_admin" ? "Super Admin · Management report" : "Competition Admin · Operations report"}</strong><small>Calculated from modules loaded in this session</small></div>
+            {staffRole === "super_admin" ? <div className="admin-report-grid">
+              <article><span>Submitted payment amount</span><strong>{pendingPaymentsLoaded ? "₹" + pendingPayments.reduce((sum,p)=>sum+(Number(p.amount_inr)||0),0).toLocaleString("en-IN") : "—"}</strong><small>{pendingPaymentsLoaded ? "Amount in the payment review queue" : "Load payment reviews first"}</small></article>
+              <article><span>Registration enquiry statuses</span><strong>{registrationLeadsLoaded ? new Set(registrationLeads.map(x=>x.status)).size : "—"}</strong><small>{registrationLeadsLoaded ? "Distinct statuses in loaded enquiries" : "Load enquiries first"}</small></article>
+              <article><span>Queues with data</span><strong>{[registrationLeadsLoaded,pendingPaymentsLoaded,eligibilityLoaded,batchListLoaded].filter(Boolean).length}/4</strong><small>Session data readiness</small></article>
+            </div> : <div className="admin-report-grid">
+              <article><span>Eligible review outcomes</span><strong>{eligibilityLoaded ? new Set(eligibilityCandidates.map(x=>x.eligibility_status)).size : "—"}</strong><small>{eligibilityLoaded ? "Distinct eligibility statuses in queue" : "Load eligibility review first"}</small></article>
+              <article><span>Participants assigned to batches</span><strong>{batchListLoaded ? approvedRegistrations.filter(x=>x.batch_no !== null && x.batch_no !== undefined).length : "—"}</strong><small>{batchListLoaded ? "From approved participant list" : "Load approved participants first"}</small></article>
+              <article><span>Unassigned approved participants</span><strong>{batchListLoaded ? approvedRegistrations.filter(x=>x.batch_no === null || x.batch_no === undefined).length : "—"}</strong><small>{batchListLoaded ? "Awaiting batch allocation" : "Load approved participants first"}</small></article>
+            </div>}
+          </div>
         </div>
       </section>}
 
