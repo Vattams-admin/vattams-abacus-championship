@@ -377,7 +377,7 @@ function App() {
       {view === "admin" && <div className="page-navigation admin-navigation"><span>RESTRICTED WORKSPACE</span><span>Authorised staff only</span></div>}
       {view === "exam" && <div className="page-navigation exam-navigation"><span>FOCUS MODE · SECURE SESSION</span><button type="button" onClick={()=>navigateTo("account")}>Participant portal</button></div>}
 
-      <section className="content">
+      <section className={`content route-content route-content-${view}`} aria-label={`${view} page content`}>
         {view === "overview" && <Overview onRegister={() => navigateTo("register")} />}
         {view === "register" && <RegisterInfo />}
         {view === "schedule" && <CompetitionInfo />}
