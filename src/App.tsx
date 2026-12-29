@@ -1496,34 +1496,6 @@ function AdminConsole() {
       await loadUserAccounts();
     }
   }
-  async function createKarthika(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!supabase) return;
-    setBusy(true); setError(""); setMessage(""); setWhatsappLink("");
-    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
-    const bytes = new Uint8Array(22); crypto.getRandomValues(bytes);
-    const password = Array.from(bytes, b => alphabet[b % alphabet.length]).join("");
-    const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", {
-      body: { action: "create_account_creator", username: "karthika", password }
-    });
-    setBusy(false);
-    if (invokeError) setError(invokeError.message);
-    else if (data?.error) setError(data.error);
-    else {
-      const messageText = "VATTAMS Abacus Staff Account\nUsername: karthika\nPassword: " + password + "\nLogin: https://abacus.vattams.net/account\nPermission: Create Staff and Participant accounts only. All new accounts require main Admin approval.";
-      setWhatsappLink("https://wa.me/919786211982?text=" + encodeURIComponent(messageText));
-      setMessage("Karthika account created. Send her login credentials using WhatsApp.");
-    }
-  }
-  async function recreateKarthikaAccount() {
-    if (!supabase || !window.confirm("Permanently replace the existing Karthika account with a new Admin Account Creator login?")) return;
-    setBusy(true); setError(""); setMessage(""); setWhatsappLink("");
-    const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "recreate_karthika_account" } });
-    setBusy(false);
-    if (invokeError) setError(invokeError.message);
-    else if (data?.error) setError(data.error);
-    else { setMessage(data?.result?.message ?? "New Karthika account created."); setWhatsappLink(data?.result?.whatsapp_link ?? ""); }
-  }
   async function submitPendingAccount(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     await callAdmin("create_pending_account", { username: pendingUsername.trim().toLowerCase(), account_type: pendingType, whatsapp_phone: pendingPhone });
@@ -1950,19 +1922,6 @@ function AdminConsole() {
         <p className="form-note">{t("noLoginUntilApproval")}</p>
       </form>}
       {staffRole === "super_admin" && <>
-      <form className="auth-form" onSubmit={createKarthika}>
-        <h3>{t("createKarthika")}</h3>
-        <label htmlFor="karthika-username">{t("username")}</label><input id="karthika-username" value="karthika" readOnly />
-        <p className="form-note">A strong temporary password will be generated automatically and shared through WhatsApp after account creation.</p>
-        <button className="primary" type="submit" disabled={busy}>{busy ? t("creating") : t("createKarthikaAccount")}</button>
-        <p className="form-note">Only Staff and Participant account requests. No approval, configuration, or answer-key permissions.</p>
-      </form>
-      <section className="auth-form">
-        <h3>{t("replaceKarthika")}</h3>
-        <p className="form-note">Replaces the existing Karthika login with a fresh Admin · Account Creator account. The new password is generated securely and prepared for her WhatsApp number.</p>
-        <button className="primary" type="button" disabled={busy} onClick={recreateKarthikaAccount}>{busy ? t("creating") : t("replaceKarthikaAction")}</button>
-        {whatsappLink && <p><a href={whatsappLink} target="_blank" rel="noreferrer">Open WhatsApp credential message →</a></p>}
-      </section>
       <section className="auth-form">
         <h3>{t("allAccounts")}</h3>
         <p className="form-note">Only Super Admin can view the complete account directory.</p>
