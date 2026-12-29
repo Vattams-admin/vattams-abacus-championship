@@ -525,3 +525,21 @@ img, video, canvas, svg { max-width: 100%; }
   .registration-live-progress-copy{align-items:flex-start;flex-direction:column;gap:5px}
   .registration-live-progress-copy strong{text-align:left}
 }
+
+
+/* Guardian contact field — explicit India country code */
+.registration-phone-field{
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;
+  overflow:hidden;border:1px solid #ffffff2b;border-radius:11px;background:#07111f;
+}
+.registration-phone-field>span{
+  display:flex;align-items:center;padding:0 14px;
+  border-right:1px solid #ffffff20;background:#ffffff08;
+  color:#e8c77e;font:800 13px Manrope,sans-serif;white-space:nowrap;
+}
+.registration-page>.auth-form .registration-phone-field input{
+  min-width:0;border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;
+}
+.registration-phone-field:focus-within{border-color:#e4c273;box-shadow:0 0 0 3px #d7b66c20}
+.registration-page .registration-field-help{color:#8fa0b6;font-size:10px;line-height:1.55}
