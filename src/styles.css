@@ -690,3 +690,10 @@ img, video, canvas, svg { max-width: 100%; }
  .route-content-schedule .competition-date-strip{gap:8px}
  .route-content .panel{min-width:0}
 }
+
+/* Visible portal entry points on public and account pages */
+.login-shortcuts{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0}
+.login-shortcuts a{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 12px;border:1px solid #d7b66c77;border-radius:9px;background:#292418;color:#f6dfa7;text-decoration:none;font-size:12px;font-weight:600}
+.login-shortcuts a[aria-current="page"]{background:#d7b66c;color:#17130b}
+.login-shortcuts a:focus-visible{outline:2px solid #f6dfa7;outline-offset:2px}
+@media(max-width:600px){.login-shortcuts{grid-column:1/-1;grid-row:3;gap:6px}.login-shortcuts a{flex:1 1 auto;padding:7px 8px;font-size:11px}}
