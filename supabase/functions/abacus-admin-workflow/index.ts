@@ -213,6 +213,46 @@ Deno.serve(async req => {
     } }, 200, origin);
   }
 
+  if (action === "get_exam_control_room") {
+    if (!["super_admin","competition_admin"].includes(role)) return reply({ error: "Competition administrator permission required" }, 403, origin);
+    const competitionId = "0e9bd1aa-9380-41e7-81fb-94b094448a72";
+    const { data: attempts, error } = await admin.schema("abacus").from("exam_attempts")
+      .select("id,registration_id,age_group_id,status,started_at,deadline_at,last_heartbeat_at,submitted_at,final_score")
+      .eq("competition_id", competitionId)
+      .in("status", ["in_progress","submitted","expired","under_review","scored","approved"])
+      .order("started_at", { ascending: false }).limit(500);
+    if (error) return reply({ error: "Unable to load exam control room" }, 500, origin);
+    const registrationIds = [...new Set((attempts ?? []).map((item: any) => item.registration_id))];
+    const groupIds = [...new Set((attempts ?? []).map((item: any) => item.age_group_id))];
+    const [registrationsResult, groupsResult] = await Promise.all([
+      registrationIds.length ? admin.schema("abacus").from("registrations").select("id,student_display_name,public_registration_id,batch_no,age_group_id").in("id", registrationIds) : Promise.resolve({ data: [], error: null }),
+      groupIds.length ? admin.schema("abacus").from("age_groups").select("id,label").in("id", groupIds) : Promise.resolve({ data: [], error: null })
+    ]);
+    if (registrationsResult.error || groupsResult.error) return reply({ error: "Unable to load exam session participant details" }, 500, origin);
+    const registrationMap = new Map((registrationsResult.data ?? []).map((item: any) => [item.id, item]));
+    const groupMap = new Map((groupsResult.data ?? []).map((item: any) => [item.id, item.label]));
+    const now = Date.now();
+    const sessions = (attempts ?? []).map((item: any) => {
+      const registration = registrationMap.get(item.registration_id) as any;
+      const heartbeatAgeSeconds = item.last_heartbeat_at ? Math.max(0, Math.floor((now - new Date(item.last_heartbeat_at).getTime()) / 1000)) : null;
+      const secondsUntilDeadline = item.deadline_at ? Math.floor((new Date(item.deadline_at).getTime() - now) / 1000) : null;
+      return {
+        attempt_id: item.id, student_display_name: registration?.student_display_name ?? "Participant",
+        public_registration_id: registration?.public_registration_id ?? null, batch_no: registration?.batch_no ?? null,
+        age_group_label: groupMap.get(item.age_group_id) ?? "Age group",
+        status: item.status, started_at: item.started_at, deadline_at: item.deadline_at,
+        last_heartbeat_at: item.last_heartbeat_at, heartbeat_age_seconds: heartbeatAgeSeconds,
+        seconds_until_deadline: secondsUntilDeadline,
+        stale_heartbeat: item.status === "in_progress" && (heartbeatAgeSeconds === null || heartbeatAgeSeconds > 120)
+      };
+    });
+    return reply({ ok: true, result: {
+      sessions, active_count: sessions.filter((item: any) => item.status === "in_progress").length,
+      stale_heartbeat_count: sessions.filter((item: any) => item.stale_heartbeat).length,
+      loaded_at: new Date(now).toISOString(), scope: "Server session metadata only; question and answer content excluded"
+    } }, 200, origin);
+  }
+
   if (action === "list_hall_ticket_candidates") {
     if (!["super_admin","competition_admin","support"].includes(role)) return reply({ error: "Hall ticket access denied" }, 403, origin);
     const competitionId = "0e9bd1aa-9380-41e7-81fb-94b094448a72";
