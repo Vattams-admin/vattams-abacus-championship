@@ -3326,3 +3326,89 @@ body{
 @media(max-width:360px){
   .admin-console-root .admin-report-tools{grid-template-columns:1fr!important}
 }
+
+
+/* Admin overview header, KPI cards and module navigation final pass */
+.admin-console-root .admin-command-heading{
+  display:flex!important;align-items:flex-start!important;justify-content:space-between!important;
+  gap:16px!important;padding:20px!important;margin-bottom:15px!important;
+  border:1px solid rgba(226,198,143,.22)!important;border-radius:18px!important;
+  background:radial-gradient(ellipse at 8% 0%,rgba(212,175,55,.13),transparent 48%),linear-gradient(135deg,rgba(15,32,61,.96),rgba(7,17,34,.96))!important;
+}
+.admin-console-root .admin-command-heading .eyebrow{
+  color:#dfbd77!important;font-size:10px!important;font-weight:900!important;
+  letter-spacing:.16em!important;margin:0 0 7px!important;
+}
+.admin-console-root .admin-command-heading h3{
+  color:#fff2d7!important;font-size:clamp(21px,3vw,29px)!important;
+  line-height:1.15!important;letter-spacing:-.035em!important;margin:0 0 7px!important;
+}
+.admin-console-root .admin-command-heading .form-note{
+  color:#b3c2d5!important;font-size:11px!important;line-height:1.5!important;margin:0!important;
+}
+.admin-console-root .admin-role-pill{
+  flex:0 0 auto!important;padding:8px 11px!important;border-radius:999px!important;
+  border:1px solid rgba(226,198,143,.38)!important;background:rgba(226,198,143,.1)!important;
+  color:#f4dfb5!important;font-size:10px!important;font-weight:850!important;
+  text-transform:capitalize!important;
+}
+.admin-console-root .admin-metric-grid{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:11px!important;margin:0 0 14px!important;
+}
+.admin-console-root .admin-metric{
+  position:relative!important;overflow:hidden!important;min-width:0!important;
+  padding:16px!important;border:1px solid rgba(226,198,143,.2)!important;
+  border-radius:15px!important;background:linear-gradient(150deg,rgba(22,43,72,.94),rgba(8,20,39,.96))!important;
+}
+.admin-console-root .admin-metric:after{
+  content:""!important;position:absolute!important;right:-24px!important;top:-28px!important;
+  width:82px!important;height:82px!important;border-radius:50%!important;
+  background:rgba(226,198,143,.07)!important;pointer-events:none!important;
+}
+.admin-console-root .admin-metric span{
+  display:block!important;min-height:30px!important;color:#bdcadd!important;
+  font-size:11px!important;line-height:1.4!important;font-weight:700!important;
+}
+.admin-console-root .admin-metric strong{
+  display:block!important;margin:9px 0 5px!important;color:#f7e8c7!important;
+  font-size:clamp(25px,3vw,34px)!important;line-height:1!important;
+  font-variant-numeric:tabular-nums!important;
+}
+.admin-console-root .admin-metric small{
+  color:#91a5bf!important;font-size:10px!important;line-height:1.4!important;
+}
+.admin-console-root .admin-module-nav{
+  display:flex!important;flex-wrap:nowrap!important;gap:7px!important;
+  padding:8px!important;margin:14px 0!important;overflow-x:auto!important;
+  overscroll-behavior-x:contain!important;scrollbar-width:thin!important;
+  border:1px solid rgba(226,198,143,.18)!important;border-radius:13px!important;
+  background:rgba(4,13,27,.92)!important;
+}
+.admin-console-root .admin-module-nav a{
+  flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;
+  justify-content:center!important;min-height:37px!important;padding:8px 12px!important;
+  border:1px solid rgba(148,163,184,.15)!important;border-radius:9px!important;
+  color:#c4d2e3!important;background:rgba(255,255,255,.035)!important;
+  font-size:11px!important;font-weight:800!important;text-decoration:none!important;
+  white-space:nowrap!important;transition:background .18s ease,border-color .18s ease,color .18s ease!important;
+}
+.admin-console-root .admin-module-nav a:hover,
+.admin-console-root .admin-module-nav a:focus-visible{
+  color:#ffe9bd!important;border-color:rgba(226,198,143,.55)!important;
+  background:rgba(226,198,143,.12)!important;outline:none!important;
+}
+@media(max-width:700px){
+  .admin-console-root .admin-command-heading{padding:15px!important;gap:9px!important}
+  .admin-console-root .admin-role-pill{font-size:9px!important;padding:7px 9px!important}
+  .admin-console-root .admin-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .admin-console-root .admin-metric{padding:12px!important;min-height:112px!important}
+  .admin-console-root .admin-metric span{font-size:10px!important;min-height:28px!important}
+  .admin-console-root .admin-metric strong{font-size:27px!important;margin:8px 0 4px!important}
+  .admin-console-root .admin-module-nav{margin:11px -1px!important}
+}
+@media(max-width:380px){
+  .admin-console-root .admin-command-heading{flex-direction:column!important;align-items:flex-start!important}
+  .admin-console-root .admin-metric{padding:10px!important}
+  .admin-console-root .admin-metric strong{font-size:24px!important}
+}
