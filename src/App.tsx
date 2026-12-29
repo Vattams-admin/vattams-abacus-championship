@@ -652,7 +652,6 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
   const [accountType, setAccountType] = useState<string | null>(null);
   const [guardianDisplayName, setGuardianDisplayName] = useState("");
   const [participantDisplayName, setParticipantDisplayName] = useState("");
-  const [participantDisplayName, setParticipantDisplayName] = useState("");
   const [guardianRequests, setGuardianRequests] = useState<GuardianRequest[]>([]);
   const [guardianForms, setGuardianForms] = useState<Record<string, GuardianRequestForm>>({});
   const [guardianRegistrations, setGuardianRegistrations] = useState<GuardianRegistration[]>([]);
@@ -684,7 +683,6 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
       const resolvedAccountType = typeof data?.account_type === "string" ? data.account_type : "participant";
       setAccountType(resolvedAccountType);
       setGuardianDisplayName(typeof data?.guardian_name === "string" ? data.guardian_name : "");
-      setParticipantDisplayName(typeof data?.participant_name === "string" ? data.participant_name : "");
       setParticipantDisplayName(typeof data?.participant_name === "string" ? data.participant_name : "");
       if (resolvedAccountType === "guardian") {
         const { data: progressData, error: progressError } = await supabase.functions.invoke("abacus-exam-engine", { body: { action: "get_guardian_practice_progress" } });
