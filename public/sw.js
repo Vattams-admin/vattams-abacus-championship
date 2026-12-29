@@ -77,9 +77,19 @@ self.addEventListener("push", event => {
   }));
 });
 
+function safeNotificationTarget(value) {
+  try {
+    const target = new URL(typeof value === "string" ? value : "/", self.location.origin);
+    if (target.origin !== self.location.origin) return self.location.origin + "/";
+    return target.href;
+  } catch {
+    return self.location.origin + "/";
+  }
+}
+
 self.addEventListener("notificationclick", event => {
   event.notification.close();
-  const target = new URL(event.notification.data?.url || "/", self.location.origin).href;
+  const target = safeNotificationTarget(event.notification.data?.url);
   event.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
     for (const client of list) {
       if (client.url.startsWith(self.location.origin) && "focus" in client) {
