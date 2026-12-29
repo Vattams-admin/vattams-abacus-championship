@@ -370,14 +370,8 @@ function App() {
         <div className="hero-visual championship-visual">
           <div className="visual-glow" />
           <div className="visual-topline"><span>{t("homeMethod")}</span><span className="live-indicator"><i /> {t("homePortal")}</span></div>
-          <div className="hero-art" aria-label="Japanese Soroban with one heaven bead and four earth beads per rod">
-            <div className="orbit orbit-one" /><div className="orbit orbit-two" />
-            <div className="soroban">
-              <div className="soroban-top" />
-              {Array.from({ length: 10 }).map((_, i) => <div className="rod" key={i}><div className="heaven-rail"><b className="bead heaven-bead" /></div><div className="earth-rail">{Array.from({ length: 4 }).map((__, beadIndex) => <b className="bead earth-bead" key={beadIndex} />)}</div></div>)}
-              <div className="soroban-bar" />
-              <div className="soroban-base" />
-            </div>
+          <div className="hero-art championship-photo-wrap">
+            <img className="championship-photo" src="/1798527089270.png" alt="VATTAMS Abacus Championship children celebrating with abacus beads, trophies and their happy parents" loading="eager" fetchPriority="high" />
           </div>
           <div className="soroban-legend">
             <span><b>1</b><small>{t("homeUpper")}</small></span>
