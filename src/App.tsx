@@ -153,6 +153,15 @@ function HeaderBrand({ t }: { t: (key: string) => string }) {
   </a>;
 }
 
+const portalLoginLabels: Record<Language, Record<string, string>> = {
+  en: { portalParticipantLogin: "Participant Login", portalGuardianLogin: "Guardian Login", portalAdminLogin: "Admin Login" },
+  ta: { portalParticipantLogin: "பங்கேற்பாளர் உள்நுழைவு", portalGuardianLogin: "பெற்றோர் உள்நுழைவு", portalAdminLogin: "நிர்வாகி உள்நுழைவு" },
+  hi: { portalParticipantLogin: "प्रतिभागी लॉगिन", portalGuardianLogin: "अभिभावक लॉगिन", portalAdminLogin: "एडमिन लॉगिन" },
+  te: { portalParticipantLogin: "పాల్గొనేవారి లాగిన్", portalGuardianLogin: "సంరక్షకుల లాగిన్", portalAdminLogin: "అడ్మిన్ లాగిన్" },
+  kn: { portalParticipantLogin: "ಸ್ಪರ್ಧಿ ಲಾಗಿನ್", portalGuardianLogin: "ಪೋಷಕರ ಲಾಗಿನ್", portalAdminLogin: "ಅಡ್ಮಿನ್ ಲಾಗಿನ್" },
+  ml: { portalParticipantLogin: "പങ്കാളി ലോഗിൻ", portalGuardianLogin: "രക്ഷിതാവ് ലോഗിൻ", portalAdminLogin: "അഡ്മിൻ ലോഗിൻ" }
+};
+
 function HeaderTools({ view, t, language, changeLanguage }: RouteChromeProps & { changeLanguage: (next: Language) => void }) {
   return <div className="topbar-tools">
     <label className="language-picker"><span>{t("languageLabel")}</span><select aria-label="Select language" value={language} onChange={event => changeLanguage(event.target.value as Language)}>
@@ -160,7 +169,7 @@ function HeaderTools({ view, t, language, changeLanguage }: RouteChromeProps & {
     </select></label>
     {view !== "exam" && view !== "admin" && <span className="online-pill"><i /> {t("online")}</span>}
     {view !== "exam" && <nav className="login-shortcuts" aria-label="Login portals">
-      {([["account","Participant Login"],["guardian","Guardian Login"],["admin","Admin Login"]] as const).map(([id,label]) =>
+      {([["account",t("portalParticipantLogin")],["guardian",t("portalGuardianLogin")],["admin",t("portalAdminLogin")]] as const).map(([id,label]) =>
         <a key={id} href={routePaths[id]} aria-current={view === id ? "page" : undefined} onClick={event => {
           if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
           event.preventDefault(); window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: id }));
@@ -260,7 +269,7 @@ function RouteFooter({ view, t }: { view: PortalView; t: (key: string) => string
 function App() {
   const [view, setView] = useState<PortalView>(() => viewFromPath(window.location.pathname));
   const [language, setLanguage] = useState<Language>(() => { const saved = window.localStorage.getItem("vattams-abacus-language"); return saved === "ta" || saved === "hi" || saved === "te" || saved === "kn" || saved === "ml" ? saved : "en"; });
-  const t = (key: string) => adminTranslations[language]?.[key] ?? extraTranslations[language]?.[key] ?? registrationTranslations[language]?.[key] ?? translations[language][key] ?? translations.en[key] ?? key;
+  const t = (key: string) => portalLoginLabels[language]?.[key] ?? adminTranslations[language]?.[key] ?? extraTranslations[language]?.[key] ?? registrationTranslations[language]?.[key] ?? translations[language][key] ?? translations.en[key] ?? key;
   function changeLanguage(next: Language) { setLanguage(next); window.localStorage.setItem("vattams-abacus-language", next); }
   function navigateTo(next: PortalView) {
     setView(next);
