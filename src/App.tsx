@@ -923,6 +923,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
         ? session.user.user_metadata.account_type : null;
       setSignedIn(Boolean(session?.user));
       setAccountType(accountType);
+      setParticipantDisplayName(typeof session?.user?.user_metadata?.display_name === "string" ? session.user.user_metadata.display_name : "");
       setMustChangePassword(Boolean(session?.user?.user_metadata?.must_change_password));
       // The Guardian endpoint is intentionally restricted to Guardian accounts.
       // Avoid sending Participant and Staff sessions to it just to discover their role.
