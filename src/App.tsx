@@ -1185,7 +1185,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
           {dashboardLoading && <p className="form-note">Loading account…</p>}
           {(accountType === "participant" || accountType === "student") && <>
             <section className="info-card participant-dashboard-identity"><span className="card-number">PARTICIPANT DASHBOARD</span><h2>{participantDisplayName || "Participant"}</h2><p>Participant / Child Full Name</p></section>
-            <PaidPracticeEnrollment /><PracticeCenter />
+            {accountType === "student" ? <><PaidPracticeEnrollment /><PaidPracticeSessionCenter /></> : <><PaidPracticeEnrollment /><PracticeCenter /></>}
           </>}
         </>}
         <button className="secondary" onClick={signOut}>{t("signOut")}</button>
@@ -2196,7 +2196,7 @@ function AdminConsole() {
 
 
 function PaidPracticeEnrollment() {
-  const [status, setStatus] = useState<{active:boolean;expires_at?:string|null;pending:boolean;latest_request?:{status:string;admin_note?:string|null}|null}>({active:false,pending:false});
+  const [status, setStatus] = useState<{active:boolean;expires_at?:string|null;pending:boolean;age_group_label?:string|null;latest_request?:{status:string;admin_note?:string|null}|null}>({active:false,pending:false});
   const [utr, setUtr] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -2224,10 +2224,11 @@ function PaidPracticeEnrollment() {
   }
   return <section className="info-card" style={{marginTop:16}}>
     <span className="card-number">PAID PRACTICE ONLY</span>
-    <h3>All Levels · ₹299 / 30 days</h3>
+    <h3>₹299 / 30 days</h3>
+    <p><strong>Selected level:</strong> {status.age_group_label ?? "Set by Admin"}</p>
     <p>Daily Practice + Single Practice · 160 questions per session · 30 minutes · maximum 5 sessions per day.</p>
     <p><strong>UPI ID:</strong> <code>{upiId}</code> <button className="secondary" type="button" onClick={()=>void navigator.clipboard?.writeText(upiId)}>Copy UPI ID</button></p>
-    {status.active ? <p className="form-success">Payment approved. Membership active until {status.expires_at ? new Date(status.expires_at).toLocaleDateString() : "expiry date unavailable"}. Practice access will appear when the session system is enabled.</p>
+    {status.active ? <p className="form-success">Payment approved. Membership active until {status.expires_at ? new Date(status.expires_at).toLocaleDateString() : "expiry date unavailable"}. Start your Paid Practice session below.</p>
       : status.pending ? <p className="form-note">Payment reference submitted · Waiting for admin approval.</p>
       : <form className="auth-form" onSubmit={submit}>
         <label htmlFor="practice-only-utr">UPI transaction ID / UTR</label>
@@ -2235,6 +2236,97 @@ function PaidPracticeEnrollment() {
         <button className="primary" type="submit" disabled={busy||utr.trim().length<6}>{busy?"Submitting…":"Submit ₹299 payment reference"}</button>
       </form>}
     {message&&<p role="status" className="form-success">{message}</p>}
+    {error&&<p role="alert" className="form-error">{error}</p>}
+  </section>;
+}
+
+type PaidPracticeQuestion = { question_id:string; sequence_no:number; question:{question:string;options:string[]} };
+type PaidPracticeSession = { attempt_id:string; session_id:string; session_no:number; practice_date:string; status:string; score?:number|null; total_marks:number; remaining_seconds:number; daily_sessions_used:number; daily_session_limit:number; questions:PaidPracticeQuestion[]; saved_answers:Record<string,string> };
+
+function PaidPracticeSessionCenter() {
+  const [session,setSession]=useState<PaidPracticeSession|null>(null);
+  const [answers,setAnswers]=useState<Record<string,string>>({});
+  const [currentIndex,setCurrentIndex]=useState(0);
+  const [remainingSeconds,setRemainingSeconds]=useState<number|null>(null);
+  const [result,setResult]=useState<{score:number;total_marks:number}|null>(null);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const [saveStatus,setSaveStatus]=useState("");
+  const [timeoutTriggered,setTimeoutTriggered]=useState(false);
+
+  async function call(action:string,extra:Record<string,unknown>={}) {
+    if(!supabase) throw new Error("Student sign-in is required.");
+    const {data,error:invokeError}=await supabase.functions.invoke("abacus-exam-engine",{body:{action,...extra}});
+    if(invokeError||data?.error) throw new Error(data?.error??invokeError?.message??"Paid Practice request failed");
+    return data?.result;
+  }
+  async function start() {
+    setBusy(true);setError("");setResult(null);setSession(null);
+    try {
+      const value=await call("start_paid_practice_session");
+      if(!value?.session_id||!Array.isArray(value.questions)||value.questions.length!==160) throw new Error("160-question practice session is not ready. Please contact the admin.");
+      const next=value as PaidPracticeSession;
+      setSession(next);setAnswers(next.saved_answers??{});setCurrentIndex(0);
+      setRemainingSeconds(Math.max(0,Number(next.remaining_seconds??1800)));
+      setTimeoutTriggered(false);
+      if(next.status==="submitted") setResult({score:Number(next.score??0),total_marks:Number(next.total_marks??160)});
+    } catch(e){setError(e instanceof Error?e.message:"Unable to start Paid Practice.");}
+    finally{setBusy(false);}
+  }
+  async function selectAnswer(questionId:string,option:string) {
+    if(!session||result||busy||remainingSeconds===0)return;
+    setAnswers(current=>({...current,[questionId]:option}));
+    setBusy(true);setSaveStatus("Saving answer…");setError("");
+    try {
+      await call("save_paid_practice_response",{session_id:session.session_id,question_id:questionId,response:option});
+      setSaveStatus("Answer saved");
+    } catch(e){setSaveStatus("Answer not saved");setError(e instanceof Error?e.message:"Unable to save answer.");}
+    finally{setBusy(false);}
+  }
+  async function submit(force=false) {
+    if(!session||busy||result)return;
+    if(!force&&remainingSeconds!==0&&!window.confirm("Submit this 160-question practice session now?"))return;
+    setBusy(true);setError("");
+    try {
+      for(const q of session.questions) if(answers[q.question_id]) await call("save_paid_practice_response",{session_id:session.session_id,question_id:q.question_id,response:answers[q.question_id]});
+      const value=await call("submit_paid_practice_session",{session_id:session.session_id});
+      setResult({score:Number(value.score??0),total_marks:Number(value.total_marks??160)});
+      setSaveStatus("Session submitted");
+    } catch(e){setError(e instanceof Error?e.message:"Unable to submit practice.");}
+    finally{setBusy(false);}
+  }
+  useEffect(()=>{
+    if(!session||result||remainingSeconds===null||remainingSeconds<=0)return;
+    const timer=window.setInterval(()=>setRemainingSeconds(v=>v===null?null:Math.max(0,v-1)),1000);
+    return()=>window.clearInterval(timer);
+  },[session?.session_id,result,remainingSeconds]);
+  useEffect(()=>{
+    if(!session||result||remainingSeconds!==0||timeoutTriggered||busy)return;
+    setTimeoutTriggered(true);void submit(true);
+  },[session?.session_id,result,remainingSeconds,timeoutTriggered,busy]);
+  const answeredCount=session?session.questions.filter(q=>Boolean(answers[q.question_id])).length:0;
+  const currentQuestion=session?.questions[currentIndex];
+  const verticalRows=currentQuestion?getVerticalArithmeticRows(currentQuestion.question?.question??""):null;
+  return <section className="info-card daily-practice-card">
+    <span className="card-number">PAID PRACTICE · 160 QUESTIONS</span>
+    <h3>Abacus Practice Session</h3>
+    <p>30 minutes · 5 sessions maximum per day · Session resumes if you reopen it before submitting.</p>
+    {!session ? <button className="primary" type="button" disabled={busy} onClick={()=>void start()}>{busy?"Loading…":"Start / Resume Practice"}</button> : <>
+      <p>{session.practice_date} · Session {session.session_no} of 5 · {session.daily_sessions_used}/5 used today</p>
+      <div className="daily-answer-progress"><div><strong>Answered: {answeredCount}/160</strong><span>Remaining: {160-answeredCount}</span></div><div className="learning-progress-track"><i style={{width:(answeredCount/160*100)+"%"}}/></div></div>
+      {!result&&remainingSeconds!==null&&<p className="practice-timer" role="timer">Time remaining: {String(Math.floor(remainingSeconds/60)).padStart(2,"0")}:{String(remainingSeconds%60).padStart(2,"0")}</p>}
+      {!result&&currentQuestion&&<article className="exam-question">
+        <div className="daily-question-nav"><strong>Question {currentIndex+1} / 160</strong><span>{answeredCount} answered</span></div>
+        {verticalRows?<div className="vertical-arithmetic-question" aria-label={currentQuestion.question.question}>{verticalRows.map((row,index)=><div className="vertical-arithmetic-row" key={index}><span className="vertical-arithmetic-operator">{row.operator}</span><span>{row.value}</span></div>)}<div className="vertical-arithmetic-answer-line" aria-hidden="true"/></div>:<p className="question-prompt">{currentQuestion.question.question}</p>}
+        <fieldset className="exam-options" disabled={busy||remainingSeconds===0}>
+          <legend>Choose your answer</legend>
+          {(currentQuestion.question.options??[]).map((option,index)=><button key={index} type="button" className={"exam-option"+(answers[currentQuestion.question_id]===option?" selected":"")} aria-pressed={answers[currentQuestion.question_id]===option} onClick={()=>void selectAnswer(currentQuestion.question_id,option)}><span className="option-letter">{String.fromCharCode(65+index)}</span>{option}</button>)}
+        </fieldset>
+      </article>}
+      {!result&&<div className="hero-actions"><button className="secondary" type="button" disabled={currentIndex===0||busy} onClick={()=>setCurrentIndex(v=>Math.max(0,v-1))}>Previous</button><button className="secondary" type="button" disabled={currentIndex>=159||busy} onClick={()=>setCurrentIndex(v=>Math.min(159,v+1))}>Next</button><button className="primary" type="button" disabled={busy} onClick={()=>void submit()}>{busy?"Saving…":"Submit session"}</button></div>}
+      {result&&<section className="daily-practice-result"><h4>Practice completed</h4><p className="form-success">Score: {result.score}/{result.total_marks} · {Math.round(result.score/Math.max(1,result.total_marks)*100)}%</p><button className="primary" type="button" disabled={busy||session.daily_sessions_used>=5} onClick={()=>void start()}>{session.daily_sessions_used>=5?"Daily limit reached":"Start next session"}</button></section>}
+      {saveStatus&&<p className="form-hint" role="status">{saveStatus}</p>}
+    </>}
     {error&&<p role="alert" className="form-error">{error}</p>}
   </section>;
 }
