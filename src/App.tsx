@@ -344,6 +344,8 @@ function App() {
     canonicalLink.href = canonical;
   }, [view]);
 
+  if (window.location.pathname.replace(/\/$/, "") === "/verify-certificate") return <VerifyCertificatePage />;
+
   return (
     <LanguageContext.Provider value={{ t, language }}>
     <main className={`shell page-shell page-${view}`}>
@@ -408,6 +410,63 @@ function App() {
     </main>
     </LanguageContext.Provider>
   );
+}
+
+function VerifyCertificatePage() {
+  const [certificateId, setCertificateId] = useState(() => new URLSearchParams(window.location.search).get("id") ?? "");
+  const [result, setResult] = useState<Record<string, unknown> | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function verify(event?: React.FormEvent) {
+    event?.preventDefault();
+    const id = certificateId.trim();
+    if (!id) { setError("Enter a certificate ID or open the QR verification link."); return; }
+    setBusy(true); setError(""); setResult(null);
+    try {
+      const response = await fetch("https://barghfaltgyopknnxmsv.supabase.co/functions/v1/abacus-certificate-verify?id=" + encodeURIComponent(id), { method: "GET", headers: { "Accept": "application/json" } });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(typeof payload?.error === "string" ? payload.error : "Verification service is temporarily unavailable.");
+      setResult(payload && typeof payload === "object" ? payload : {});
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to verify this certificate. Please try again."); }
+    finally { setBusy(false); }
+  }
+  useEffect(() => {
+    document.title = "Verify Certificate | VATTAMS International Abacus Competition 2027";
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (!meta) { meta = document.createElement("meta"); meta.name = "description"; document.head.appendChild(meta); }
+    meta.content = "Verify the authenticity and current status of a VATTAMS International Abacus Competition 2027 certificate.";
+    const id = new URLSearchParams(window.location.search).get("id");
+    if (id) void verify();
+  }, []);
+  const value = (key: string) => typeof result?.[key] === "string" || typeof result?.[key] === "number" ? String(result[key]) : "";
+  const valid = result?.valid === true;
+  const revoked = result?.revoked === true || result?.status === "revoked";
+  return <main className="shell page-shell">
+    <header className="route-header"><a className="brand" href="/">VATTAMS <span>INTERNATIONAL ABACUS COMPETITION</span></a><span className="status-tag">OFFICIAL VERIFICATION</span></header>
+    <section className="content"><div className="panel help-page">
+      <p className="eyebrow">CERTIFICATE AUTHENTICITY CHECK · 2027</p><h1>Verify certificate</h1>
+      <p>Enter the certificate ID or scan the QR code printed on an official VATTAMS certificate.</p>
+      <form className="auth-form" onSubmit={verify}>
+        <label htmlFor="certificate-id">Certificate ID</label>
+        <input id="certificate-id" value={certificateId} onChange={e => setCertificateId(e.target.value)} placeholder="VATTAMS-ABC-2027-…" autoComplete="off" />
+        <button className="primary" type="submit" disabled={busy}>{busy ? "Checking…" : "Verify certificate"}</button>
+      </form>
+      {error && <p className="form-error" role="alert">{error}</p>}
+      {result && <section className="notice" aria-live="polite">
+        <strong>{valid && !revoked ? "Certificate verified" : revoked ? "Certificate revoked" : "Certificate not verified"}</strong>
+        <p>{value("message") || (valid && !revoked ? "This certificate is recorded as valid in the VATTAMS verification service." : revoked ? "This certificate has been revoked. It is not valid." : "No valid certificate record was confirmed for this ID.")}</p>
+        {valid && !revoked && <dl className="certificate-details">
+          {value("certificate_number") && <><dt>Certificate number</dt><dd>{value("certificate_number")}</dd></>}
+          {value("participant_name") && <><dt>Participant</dt><dd>{value("participant_name")}</dd></>}
+          {value("competition_title") && <><dt>Competition</dt><dd>{value("competition_title")}</dd></>}
+          {value("rank_position") && <><dt>Rank</dt><dd>{value("rank_position")}</dd></>}
+          {value("issued_at") && <><dt>Issue date</dt><dd>{new Date(value("issued_at")).toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" })}</dd></>}
+        </dl>}
+      </section>}
+      <p className="form-note">Only certificate authenticity and approved public certificate details are displayed. Personal contact details and registration records are never shown here.</p>
+      <a href="/">Return to VATTAMS competition portal</a>
+    </div></section>
+  </main>;
 }
 
 function Overview({ onRegister }: { onRegister: () => void }) {
