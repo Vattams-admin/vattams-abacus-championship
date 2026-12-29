@@ -1527,6 +1527,7 @@ function AdminConsole() {
               <label>To date<input type="date" min={reportFrom || undefined} value={reportTo} onChange={e=>setReportTo(e.target.value)} /></label>
               <button type="button" className="secondary" onClick={()=>{setReportFrom("");setReportTo("");}}>Clear dates</button>
               <button type="button" className="primary" onClick={exportAdminReport} disabled={!registrationLeadsLoaded&&!pendingPaymentsLoaded&&!eligibilityLoaded&&!batchListLoaded}>Export CSV</button>
+              <button type="button" className="secondary" onClick={()=>window.print()}>Print / Save PDF</button>
             </div>
             <small className="admin-queue-footnote">Date filters apply to enquiries and payment reviews. Eligibility and approved-participant records are included as currently loaded.</small>
             <div className="admin-queue-chart-heading"><strong>{staffRole === "super_admin" ? "Super Admin · Management report" : "Competition Admin · Operations report"}</strong><small>Calculated from modules loaded in this session</small></div>
