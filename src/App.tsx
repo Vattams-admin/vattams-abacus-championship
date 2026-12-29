@@ -229,9 +229,9 @@ function RouteHeader(props: RouteChromeProps & { changeLanguage: (next: Language
 }
 
 function OverviewFooter({ t }: { t: (key: string) => string }) { return <footer className="page-footer page-footer-overview route-footer route-footer-overview"><span>© {new Date().getFullYear()} VATTAMS International Abacus Competition</span><span>{t("homeFooter")}</span></footer>; }
-function RegistrationFooter({ t }: { t: (key: string) => string }) { return <footer className="page-footer page-footer-register route-footer route-footer-registration"><span>© {new Date().getFullYear()} VATTAMS · Registration</span><span>{t("homeFooter")}</span></footer>; }
-function CompetitionFooter({ t }: { t: (key: string) => string }) { return <footer className="page-footer page-footer-schedule route-footer route-footer-competition"><span>© {new Date().getFullYear()} VATTAMS International Abacus Competition</span><span>Competition information · All session times use IST</span></footer>; }
-function HelpFooter({ t }: { t: (key: string) => string }) { return <footer className="page-footer page-footer-help route-footer route-footer-help"><span>© {new Date().getFullYear()} VATTAMS · Participant Support</span><span>Official guidance and competition rules</span></footer>; }
+function RegistrationFooter() { return <footer className="page-footer page-footer-register route-footer route-footer-registration"><span>© {new Date().getFullYear()} VATTAMS · Registration</span><span>{t("homeFooter")}</span></footer>; }
+function CompetitionFooter() { return <footer className="page-footer page-footer-schedule route-footer route-footer-competition"><span>© {new Date().getFullYear()} VATTAMS International Abacus Competition</span><span>Competition information · All session times use IST</span></footer>; }
+function HelpFooter() { return <footer className="page-footer page-footer-help route-footer route-footer-help"><span>© {new Date().getFullYear()} VATTAMS · Participant Support</span><span>Official guidance and competition rules</span></footer>; }
 function ExamFooter() { return <footer className="page-footer page-footer-exam route-footer route-footer-exam"><span>VATTAMS · Secure examination</span><span>Do not refresh during an active attempt</span></footer>; }
 function ParticipantFooter() { return <footer className="page-footer page-footer-account route-footer route-footer-participant"><span>© {new Date().getFullYear()} VATTAMS · Participant Portal</span><span>Participant account security</span></footer>; }
 function GuardianFooter() { return <footer className="page-footer page-footer-guardian route-footer route-footer-guardian"><span>© {new Date().getFullYear()} VATTAMS · Guardian Portal</span><span>Guardian support & participant welfare</span></footer>; }
@@ -240,9 +240,9 @@ function AdminFooter() { return <footer className="page-footer page-footer-admin
 function RouteFooter({ view, t }: { view: PortalView; t: (key: string) => string }) {
   switch (view) {
     case "overview": return <OverviewFooter t={t} />;
-    case "register": return <RegistrationFooter t={t} />;
-    case "schedule": return <CompetitionFooter t={t} />;
-    case "help": return <HelpFooter t={t} />;
+    case "register": return <RegistrationFooter />;
+    case "schedule": return <CompetitionFooter />;
+    case "help": return <HelpFooter />;
     case "exam": return <ExamFooter />;
     case "account": return <ParticipantFooter />;
     case "guardian": return <GuardianFooter />;
