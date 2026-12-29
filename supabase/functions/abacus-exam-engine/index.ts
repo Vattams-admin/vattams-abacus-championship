@@ -71,6 +71,14 @@ Deno.serve(async (req: Request) => {
   } else if (action === "submit_daily_practice") {
     if (typeof body.attempt_id !== "string") return reply({ error: "Attempt ID is required" }, 400, origin);
     rpcName = "practice_submit"; rpcArgs = { p_user_id: userId, p_attempt_id: body.attempt_id };
+  } else if (action === "start_paid_practice_session") {
+    rpcName = "practice_only_start_session"; rpcArgs = { p_user_id: userId };
+  } else if (action === "save_paid_practice_response") {
+    if (typeof body.session_id !== "string" || typeof body.question_id !== "string" || typeof body.response !== "string") return reply({ error: "Invalid Paid Practice response" }, 400, origin);
+    rpcName = "practice_only_save_response"; rpcArgs = { p_user_id: userId, p_session_id: body.session_id, p_question_id: body.question_id, p_response: body.response };
+  } else if (action === "submit_paid_practice_session") {
+    if (typeof body.session_id !== "string") return reply({ error: "Session ID is required" }, 400, origin);
+    rpcName = "practice_only_submit_session"; rpcArgs = { p_user_id: userId, p_session_id: body.session_id };
   } else if (action === "submit_practice_only_payment") {
     if (typeof body.utr_reference !== "string") return reply({ error: "UPI transaction reference is required" }, 400, origin);
     rpcName = "practice_only_submit_payment"; rpcArgs = { p_user_id: userId, p_utr_reference: body.utr_reference };
