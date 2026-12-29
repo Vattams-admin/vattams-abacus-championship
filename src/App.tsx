@@ -435,8 +435,18 @@ function VerifyCertificatePage() {
     let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     if (!meta) { meta = document.createElement("meta"); meta.name = "description"; document.head.appendChild(meta); }
     meta.content = "Verify the authenticity and current status of a VATTAMS International Abacus Competition 2027 certificate.";
+    let robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    const createdRobots = !robots;
+    if (!robots) { robots = document.createElement("meta"); robots.name = "robots"; document.head.appendChild(robots); }
+    const previousRobots = robots.content;
+    robots.content = "noindex, nofollow, noarchive";
     const id = new URLSearchParams(window.location.search).get("id");
     if (id) void verify();
+    return () => {
+      if (!robots) return;
+      if (createdRobots) robots.remove();
+      else robots.content = previousRobots;
+    };
   }, []);
   const value = (key: string) => typeof result?.[key] === "string" || typeof result?.[key] === "number" ? String(result[key]) : "";
   const valid = result?.valid === true;
