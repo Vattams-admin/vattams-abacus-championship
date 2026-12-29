@@ -123,10 +123,10 @@ Deno.serve(async req => {
   if (roleError) return reply({ error: "Unable to verify staff authorization" }, 500, origin);
   const action = body.action;
   if (action === "check_access") {
-    const allowed = ["super_admin", "competition_admin", "reviewer", "account_creator"].includes(role);
+    const allowed = ["super_admin", "competition_admin", "reviewer", "account_creator", "support"].includes(role);
     return reply({ ok: true, authorized: Boolean(allowed), role: allowed ? role : null, username: account.username }, 200, origin);
   }
-  if (!role || !["super_admin", "competition_admin", "reviewer", "account_creator"].includes(role)) return reply({ error: "Staff authorization required" }, 403, origin);
+  if (!role || !["super_admin", "competition_admin", "reviewer", "account_creator", "support"].includes(role)) return reply({ error: "Staff authorization required" }, 403, origin);
 
 
   const isUuid = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
@@ -211,6 +211,39 @@ Deno.serve(async req => {
       reconciledAt: new Date().toISOString(),
       scope: "R2 registrations with payment records only; ₹399 pre-booking + ₹799 balance = ₹1,198 total"
     } }, 200, origin);
+  }
+
+  if (action === "list_hall_ticket_candidates") {
+    if (!["super_admin","competition_admin","support"].includes(role)) return reply({ error: "Hall ticket access denied" }, 403, origin);
+    const competitionId = "0e9bd1aa-9380-41e7-81fb-94b094448a72";
+    const { data, error } = await admin.schema("abacus").rpc("admin_list_hall_ticket_candidates", { p_actor_user_id: user.id, p_competition_id: competitionId });
+    if (error) return reply({ error: error.message }, error.code === "42501" ? 403 : 422, origin);
+    return reply({ ok: true, result: data ?? [] }, 200, origin);
+  }
+  if (action === "issue_hall_tickets") {
+    if (!["super_admin","competition_admin"].includes(role)) return reply({ error: "Only Competition Admin or Super Admin can issue hall tickets" }, 403, origin);
+    const competitionId = "0e9bd1aa-9380-41e7-81fb-94b094448a72";
+    const { data, error } = await admin.schema("abacus").rpc("admin_issue_hall_tickets", { p_actor_user_id: user.id, p_competition_id: competitionId });
+    if (error) return reply({ error: error.message }, error.code === "42501" ? 403 : 422, origin);
+    return reply({ ok: true, result: data }, 200, origin);
+  }
+  if (action === "check_in_hall_ticket") {
+    if (!["super_admin","competition_admin","support"].includes(role)) return reply({ error: "Attendance check-in permission required" }, 403, origin);
+    const ticketNumber = typeof body.ticket_number === "string" ? body.ticket_number.trim() : "";
+    const method = body.method === "qr" ? "qr" : "manual";
+    if (ticketNumber.length < 12 || ticketNumber.length > 80) return reply({ error: "Enter a valid hall ticket number" }, 400, origin);
+    const { data, error } = await admin.schema("abacus").rpc("admin_check_in_hall_ticket", {
+      p_actor_user_id: user.id, p_ticket_number: ticketNumber, p_method: method
+    });
+    if (error) return reply({ error: error.message }, error.code === "42501" ? 403 : error.code === "P0002" ? 404 : 422, origin);
+    return reply({ ok: true, result: data }, 200, origin);
+  }
+  if (action === "list_attendance") {
+    if (!["super_admin","competition_admin","support"].includes(role)) return reply({ error: "Attendance access denied" }, 403, origin);
+    const competitionId = "0e9bd1aa-9380-41e7-81fb-94b094448a72";
+    const { data, error } = await admin.schema("abacus").rpc("admin_list_attendance", { p_actor_user_id: user.id, p_competition_id: competitionId });
+    if (error) return reply({ error: error.message }, error.code === "42501" ? 403 : 422, origin);
+    return reply({ ok: true, result: data ?? [] }, 200, origin);
   }
 
   if (action === "create_pending_account") {
