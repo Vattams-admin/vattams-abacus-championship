@@ -3117,3 +3117,32 @@ body{
   .admin-console-root .admin-module-nav{top:4px!important;margin:10px -2px 13px!important;padding:7px!important;gap:6px!important}
   .admin-console-root .admin-module-nav a{min-height:37px!important;padding:8px 11px!important;font-size:10px!important}
 }
+
+
+/* Native collapsible admin modules */
+.admin-console-root .admin-collapsible{
+  min-width:0!important;margin-top:13px!important;
+  border:1px solid rgba(217,192,143,.22)!important;border-radius:17px!important;
+  background:rgba(4,16,34,.48)!important;overflow:hidden!important;
+}
+.admin-console-root .admin-collapsible>summary{
+  position:relative!important;display:flex!important;align-items:center!important;
+  min-height:54px!important;padding:14px 46px 14px 17px!important;
+  color:#f3e5c5!important;font-size:13px!important;font-weight:850!important;
+  cursor:pointer!important;list-style:none!important;
+}
+.admin-console-root .admin-collapsible>summary::-webkit-details-marker{display:none!important}
+.admin-console-root .admin-collapsible>summary:after{
+  content:"+"!important;position:absolute!important;right:15px!important;top:50%!important;
+  transform:translateY(-50%)!important;display:grid!important;place-items:center!important;
+  width:25px!important;height:25px!important;border:1px solid rgba(226,198,143,.35)!important;
+  border-radius:50%!important;color:#f1d58e!important;font-size:18px!important;
+}
+.admin-console-root .admin-collapsible[open]>summary:after{content:"−"!important}
+.admin-console-root .admin-collapsible>summary:focus-visible{
+  outline:2px solid #e4c47f!important;outline-offset:-3px!important;
+}
+.admin-console-root .admin-collapsible>section{
+  margin:0!important;border:0!important;border-top:1px solid rgba(217,192,143,.16)!important;
+  border-radius:0!important;box-shadow:none!important;
+}
