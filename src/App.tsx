@@ -1119,6 +1119,7 @@ function AdminConsole() {
   const [auditEventsLoaded, setAuditEventsLoaded] = useState(false);
   const [resultCandidates, setResultCandidates] = useState<Array<{attempt_id:string;registration_id:string;public_registration_id:string|null;student_display_name:string;age_group_id:string;age_group_label:string;attempt_status:string;score:number;submitted_at:string|null;publication_id:string|null;result_status:string|null;published_score:number|null;rank_position:number|null;published_at:string|null}>>([]);
   const [resultCandidatesLoaded, setResultCandidatesLoaded] = useState(false);
+  const [certificateBusyId, setCertificateBusyId] = useState<string | null>(null);
   const [hallTicketCandidates, setHallTicketCandidates] = useState<Array<{registration_id:string;public_registration_id:string|null;student_display_name:string;age_group_label:string;batch_no:number;ticket_id:string|null;ticket_number:string|null;ticket_issued_at:string|null;ticket_revoked_at:string|null;attendance_status:string|null;checked_in_at:string|null}>>([]);
   const [hallTicketsLoaded, setHallTicketsLoaded] = useState(false);
   const [examControlRoom, setExamControlRoom] = useState<{sessions:Array<{attempt_id:string;student_display_name:string;public_registration_id:string|null;batch_no:number|null;age_group_label:string;status:string;started_at:string|null;deadline_at:string|null;heartbeat_age_seconds:number|null;seconds_until_deadline:number|null;stale_heartbeat:boolean}>;active_count:number;stale_heartbeat_count:number;loaded_at:string;scope:string}|null>(null);
@@ -1610,6 +1611,22 @@ function AdminConsole() {
     finally { setBusy(false); }
   }
 
+  async function issueResultCertificate(item: typeof resultCandidates[number]) {
+    if (!supabase || !item.publication_id || !item.published_at || !["approved","corrected"].includes(item.result_status ?? "")) return;
+    if (!window.confirm("Issue the official PDF certificate for " + item.student_display_name + "?")) return;
+    setCertificateBusyId(item.publication_id); setError(""); setMessage("");
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-certificate-issue", { body: { publication_id: item.publication_id } });
+      if (invokeError || data?.error) setError(invokeError?.message ?? data?.error ?? "Certificate issue failed.");
+      else {
+        setMessage("Certificate " + data.certificate_number + " issued. QR verification is included.");
+        if (data.download_url) window.open(data.download_url, "_blank", "noopener,noreferrer");
+        else setError("Certificate issued, but a temporary download link could not be created. Contact the administrator.");
+      }
+    } catch (e) { setError(e instanceof Error ? e.message : "Certificate issue failed."); }
+    finally { setCertificateBusyId(null); }
+  }
+
   async function loadAuditEvents() {
     if (!supabase || staffRole !== "super_admin") return;
     setBusy(true); setError(""); setMessage("");
@@ -1805,6 +1822,7 @@ function AdminConsole() {
               <div className="admin-result-person"><strong>{item.student_display_name}</strong><small>{item.public_registration_id || "Registration pending"} · {item.age_group_label}</small><small>Exam score: {item.score} · Submitted: {item.submitted_at ? new Date(item.submitted_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"}) : "—"}</small></div>
               <div className="admin-result-status"><span>{item.result_status ?? "Awaiting review"}</span>{item.published_at ? <small>Published · Rank {item.rank_position ?? "—"}</small> : <small>Not published</small>}</div>
               <div className="admin-result-controls">
+                {item.published_at && ["approved","corrected"].includes(item.result_status ?? "") && item.publication_id && <button type="button" className="primary" disabled={busy || certificateBusyId === item.publication_id} onClick={()=>void issueResultCertificate(item)}>{certificateBusyId === item.publication_id ? "Issuing certificate…" : "Issue PDF + QR certificate"}</button>}
                 <button type="button" className="secondary" disabled={busy || item.result_status === "revoked"} onClick={()=>moderateResult(item,"approve")}>Approve</button>
                 <button type="button" className="secondary" disabled={busy || item.result_status === "revoked"} onClick={()=>moderateResult(item,"withhold")}>Withhold</button>
                 <button type="button" className="secondary" disabled={busy || item.result_status === "revoked"} onClick={()=>moderateResult(item,"correct")}>Correct</button>
