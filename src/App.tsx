@@ -1746,7 +1746,7 @@ function AdminConsole() {
     setBusy(true); setError(""); setMessage("");
     try {
       const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", {
-        body: { action: "review_registration", registration_id: candidate.public_registration_id || candidate.id, decision: "approved", note: "Eligibility approved by admin." }
+        body: { action: "review_registration", registration_id: candidate.id, decision: "approved", note: "Eligibility approved by admin." }
       });
       if (invokeError || data?.error) setError(invokeError?.message ?? data?.error ?? "Eligibility approval failed.");
       else {
