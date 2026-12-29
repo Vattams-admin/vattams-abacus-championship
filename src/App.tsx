@@ -1111,8 +1111,9 @@ function AdminConsole() {
   const [reportFrom, setReportFrom] = useState("");
   const [reportTo, setReportTo] = useState("");
   const [reportGeneratedAt, setReportGeneratedAt] = useState("");
+  const formatReportTimestamp = () => new Intl.DateTimeFormat("en-IN",{dateStyle:"medium",timeStyle:"medium",timeZone:"Asia/Kolkata"}).format(new Date());
   function printAdminReport() {
-    setReportGeneratedAt(new Date().toLocaleString("en-IN"));
+    setReportGeneratedAt(formatReportTimestamp());
     window.setTimeout(() => window.print(), 100);
   }
   const reportDateMatch = (value: string) => {
@@ -1126,7 +1127,7 @@ function AdminConsole() {
     const period = reportFrom || reportTo ? (reportFrom || "Start") + " to " + (reportTo || "Present") : "All available dates";
     const rows: string[][] = [
       ["Report classification","CONFIDENTIAL - FOR AUTHORISED ADMIN USE ONLY","","","","",""],
-      ["Generated at",new Date().toLocaleString("en-IN"),"","","","",""],
+      ["Generated at",formatReportTimestamp() + " IST","","","","",""],
       ["Report period",period,"","","","",""],
       ["Data scope","Loaded records only","","","","",""],
       ["Module","Record ID","Name","Status","Amount INR","Date","Reference"]
