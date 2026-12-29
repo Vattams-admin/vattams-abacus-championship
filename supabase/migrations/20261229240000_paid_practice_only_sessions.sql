@@ -228,3 +228,6 @@ end
 $$;
 revoke all on function abacus.practice_only_start_session(uuid) from public,anon,authenticated,service_role;
 grant execute on function abacus.practice_only_start_session(uuid,text) to service_role;
+
+revoke all on function abacus.practice_only_start_session(uuid,text) from public,anon,authenticated;
+grant execute on function abacus.practice_only_start_session(uuid,text) to service_role;
