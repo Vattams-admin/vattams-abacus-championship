@@ -469,6 +469,31 @@ function VerifyCertificatePage() {
   </main>;
 }
 
+function PaidPracticeRegistrationForm() {
+  const [student,setStudent]=useState("");const [guardian,setGuardian]=useState("");const [email,setEmail]=useState("");const [phone,setPhone]=useState("");const [level,setLevel]=useState("56fac3dd-ed53-46cf-b3cb-551902476d0b");const [utr,setUtr]=useState("");const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [success,setSuccess]=useState("");
+  const upi="upi://pay?pa=venkatesan04051985-5@oksbi&pn=VATTAMS&am=299&cu=INR&tn=Paid%20Practice%2030%20days";
+  async function submit(event:React.FormEvent<HTMLFormElement>){event.preventDefault();if(!supabase)return;setBusy(true);setError("");setSuccess("");
+    try{const {data,error:invokeError}=await supabase.functions.invoke("paid-practice-registration",{body:{action:"register",student_name:student,guardian_name:guardian,email,phone,age_group_id:level,utr_reference:utr}});
+      if(invokeError||data?.error)throw new Error(data?.error??invokeError?.message??"Registration failed");
+      setSuccess("Registration submitted. Admin will verify your ₹299 payment and create the student login. Please keep your UTR safe.");setStudent("");setGuardian("");setEmail("");setPhone("");setUtr("");
+    }catch(e){setError(e instanceof Error?e.message:"Unable to submit registration.");}finally{setBusy(false);}
+  }
+  return <section className="info-card" style={{marginTop:18}}><h3>Register for Paid Practice</h3><p>₹299 · 30 days access. Pay first, then submit your UPI transaction ID. Admin verification is required before account creation.</p>
+    <a className="primary" href={upi}>Pay ₹299 with UPI →</a>
+    <p className="form-note">UPI ID: <strong>venkatesan04051985-5@oksbi</strong></p>
+    <form className="auth-form" onSubmit={submit}>
+      <label htmlFor="pp-student">Student name</label><input id="pp-student" required minLength={2} maxLength={120} value={student} onChange={e=>setStudent(e.target.value)} />
+      <label htmlFor="pp-parent">Parent / Guardian name</label><input id="pp-parent" required minLength={2} maxLength={120} value={guardian} onChange={e=>setGuardian(e.target.value)} />
+      <label htmlFor="pp-email">Parent email</label><input id="pp-email" type="email" required value={email} onChange={e=>setEmail(e.target.value)} />
+      <label htmlFor="pp-phone">Mobile number</label><input id="pp-phone" type="tel" required minLength={10} maxLength={18} value={phone} onChange={e=>setPhone(e.target.value)} />
+      <label htmlFor="pp-level">Practice level / Age group</label><select id="pp-level" value={level} onChange={e=>setLevel(e.target.value)}><option value="56fac3dd-ed53-46cf-b3cb-551902476d0b">Up to age 8</option><option value="7b1794e5-0219-491f-ab3f-735622285cd3">Ages 9–12</option><option value="1173070f-8d56-417f-8350-110787c30f5c">Ages 13–15</option><option value="ca8e88c0-c459-4316-894a-e7b03fe6fb85">Ages 16+</option></select>
+      <label htmlFor="pp-utr">UPI transaction ID / UTR</label><input id="pp-utr" required minLength={6} maxLength={80} value={utr} onChange={e=>setUtr(e.target.value.trim())} placeholder="Enter payment reference" />
+      <button className="primary" type="submit" disabled={busy}>{busy?"Submitting…":"Submit Paid Practice registration"}</button>
+    </form>
+    {success&&<p role="status" className="form-success">{success}</p>}{error&&<p role="alert" className="form-error">{error}</p>}
+  </section>;
+}
+
 function Overview({ onRegister }: { onRegister: () => void }) {
   const { t } = useLanguage();
   return <>
@@ -477,8 +502,8 @@ function Overview({ onRegister }: { onRegister: () => void }) {
       <h2>Abacus Practice · ₹299 / 30 days</h2>
       <p>For students who want practice without entering the championship. Separate student account and age-group level required.</p>
       <p><strong>Daily Practice + Single Practice</strong> · 160 questions per session · 30 minutes · vertical questions · maximum 5 sessions per day across both modes.</p>
-      <p>Contact VATTAMS to create your Paid Practice Student account. Sign in after account creation, submit your payment reference and wait for admin approval.</p>
-      <a className="primary" href="/account">Paid Practice Student Sign in →</a>
+      <PaidPracticeRegistrationForm />
+      <a className="primary" href="/account">Already have an account? Student Sign in →</a>
     </section>
     <section className="home-showcase" aria-label="VATTAMS championship moments">
       <div className="home-showcase-heading">
@@ -2343,42 +2368,47 @@ function PaidPracticeSessionCenter() {
 }
 
 function PaidPracticePaymentAdmin() {
-  const [items,setItems]=useState<Array<{id:string;user_id:string;account_email?:string;amount_inr:number;upi_id:string;utr_reference:string;submitted_at:string}>>([]);
+  type Item={id:string;student_name:string;guardian_name:string;email:string;phone:string;age_group_label:string;utr_reference:string;submitted_at:string};
+  const [items,setItems]=useState<Item[]>([]);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const [message,setMessage]=useState("");
+  const [credentials,setCredentials]=useState<{username:string;temporary_password:string;contact_email:string}|null>(null);
   async function load(){
     if(!supabase)return;
     setBusy(true);setError("");
     try{
-      const {data,error:invokeError}=await supabase.functions.invoke("abacus-exam-engine",{body:{action:"admin_list_practice_only_payments"}});
-      if(invokeError||data?.error)throw new Error(data?.error??invokeError?.message??"Unable to load payment requests");
-      setItems(Array.isArray(data?.result)?data.result:[]);
-    }catch(e){setError(e instanceof Error?e.message:"Unable to load payment requests");}
+      const {data,error:invokeError}=await supabase.functions.invoke("paid-practice-registration",{body:{action:"list"}});
+      if(invokeError||data?.error)throw new Error(data?.error??invokeError?.message??"Unable to load registrations");
+      setItems(Array.isArray(data?.items)?data.items:[]);
+    }catch(e){setError(e instanceof Error?e.message:"Unable to load registrations");}
     finally{setBusy(false);}
   }
   useEffect(()=>{void load();},[]);
   async function review(id:string,decision:"approved"|"rejected"){
     if(!supabase)return;
-    setBusy(true);setError("");setMessage("");
+    setBusy(true);setError("");setMessage("");setCredentials(null);
     try{
-      const {data,error:invokeError}=await supabase.functions.invoke("abacus-exam-engine",{body:{action:"admin_review_practice_only_payment",request_id:id,decision}});
+      const {data,error:invokeError}=await supabase.functions.invoke("paid-practice-registration",{body:{action:"review",request_id:id,decision}});
       if(invokeError||data?.error)throw new Error(data?.error??invokeError?.message??"Review failed");
-      setMessage("Payment request "+decision+".");
+      if(decision==="approved"&&data?.username&&data?.temporary_password)setCredentials({username:data.username,temporary_password:data.temporary_password,contact_email:data.contact_email??""});
+      setMessage(decision==="approved"?"Payment approved. Student account created and 30-day access activated.":"Registration rejected.");
       await load();
     }catch(e){setError(e instanceof Error?e.message:"Review failed");}
     finally{setBusy(false);}
   }
   return <section className="admin-insights">
-    <div className="admin-insights-head"><div><p className="eyebrow">PAID PRACTICE</p><h3>Payment approvals</h3></div><button className="secondary" type="button" onClick={()=>void load()} disabled={busy}>Refresh</button></div>
+    <div className="admin-insights-head"><div><p className="eyebrow">PAID PRACTICE ONLY</p><h3>New registrations · ₹299</h3></div><button className="secondary" type="button" onClick={()=>void load()} disabled={busy}>Refresh</button></div>
     {busy&&<p className="form-note">Loading…</p>}
-    {!busy&&items.length===0&&<p className="form-note">No pending paid-practice payments.</p>}
+    {!busy&&items.length===0&&<p className="form-note">No pending Paid Practice registrations.</p>}
     {items.map(item=><article className="question-bank-item" key={item.id}>
-      <strong>{item.account_email??item.user_id}</strong>
-      <p>₹{item.amount_inr} · UTR: <strong>{item.utr_reference}</strong></p>
-      <small>{new Date(item.submitted_at).toLocaleString()} · {item.upi_id}</small>
-      <div className="hero-actions"><button className="primary" type="button" disabled={busy} onClick={()=>void review(item.id,"approved")}>Approve · 30 days</button><button className="secondary" type="button" disabled={busy} onClick={()=>void review(item.id,"rejected")}>Reject</button></div>
+      <strong>{item.student_name}</strong><p>Parent: {item.guardian_name} · {item.phone}</p>
+      <p>{item.email} · {item.age_group_label}</p>
+      <p>₹299 · UTR: <strong>{item.utr_reference}</strong></p>
+      <small>{new Date(item.submitted_at).toLocaleString("en-IN")}</small>
+      <div className="hero-actions"><button className="primary" type="button" disabled={busy} onClick={()=>void review(item.id,"approved")}>Verify & create account</button><button className="secondary" type="button" disabled={busy} onClick={()=>void review(item.id,"rejected")}>Reject</button></div>
     </article>)}
+    {credentials&&<article className="info-card"><h3>New student login credentials</h3><p>Username: <strong>{credentials.username}</strong></p><p>Temporary password: <strong>{credentials.temporary_password}</strong></p><p>Login: <a href="https://abacus.vattams.net/account">abacus.vattams.net/account</a></p><p>Share these details securely with the parent. Student must change the password at first login.</p><button className="secondary" type="button" onClick={()=>void navigator.clipboard?.writeText("Username: "+credentials.username+"\nTemporary password: "+credentials.temporary_password+"\nLogin: https://abacus.vattams.net/account")}>Copy credentials</button></article>}
     {message&&<p role="status" className="form-success">{message}</p>}
     {error&&<p role="alert" className="form-error">{error}</p>}
   </section>;
