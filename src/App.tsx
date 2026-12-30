@@ -472,6 +472,14 @@ function VerifyCertificatePage() {
 function Overview({ onRegister }: { onRegister: () => void }) {
   const { t } = useLanguage();
   return <>
+    <section className="info-card" style={{marginBottom:24}} aria-label="Paid Practice Only">
+      <span className="card-number">PAID PRACTICE ONLY</span>
+      <h2>Abacus Practice · ₹299 / 30 days</h2>
+      <p>For students who want practice without entering the championship. Separate student account and age-group level required.</p>
+      <p><strong>Daily Practice + Single Practice</strong> · 160 questions per session · 30 minutes · vertical questions · maximum 5 sessions per day across both modes.</p>
+      <p>Contact VATTAMS to create your Paid Practice Student account. Sign in after account creation, submit your payment reference and wait for admin approval.</p>
+      <a className="primary" href="/account">Paid Practice Student Sign in →</a>
+    </section>
     <section className="home-showcase" aria-label="VATTAMS championship moments">
       <div className="home-showcase-heading">
         <div><p className="eyebrow">LEARN · COMPETE · CELEBRATE</p><h2>Big dreams begin with little beads.</h2></div>
