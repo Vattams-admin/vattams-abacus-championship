@@ -2467,6 +2467,14 @@ function PracticeCenter() {
   const [videos, setVideos] = useState<PracticeVideo[]>([]);
   const [videoLoading, setVideoLoading] = useState(false);
   const [videoError, setVideoError] = useState("");
+  const [questionNumber, setQuestionNumber] = useState(1);
+  const [remainingSeconds, setRemainingSeconds] = useState(30 * 60);
+
+  useEffect(() => {
+    if (remainingSeconds <= 0) return;
+    const timer = window.setInterval(() => setRemainingSeconds(value => Math.max(0, value - 1)), 1000);
+    return () => window.clearInterval(timer);
+  }, [remainingSeconds]);
 
   useEffect(() => {
     if (!supabase) return;
@@ -2499,13 +2507,13 @@ function PracticeCenter() {
     setChecked(true);
   }
   function nextQuestion(nextLevel = level) {
-    setLevel(nextLevel); setProblem(createPracticeProblem(nextLevel)); setAnswer(""); setChecked(false);
+    setLevel(nextLevel); setProblem(createPracticeProblem(nextLevel)); setAnswer(""); setChecked(false); setQuestionNumber(value => value + 1);
   }
 
   return <section className="practice-center">
     <div className="practice-heading">
       <div><p className="eyebrow">PRACTICE STUDIO</p><h3>Unlimited Abacus Practice</h3><p>ஒவ்வொரு முறையும் புதிய கணக்குகள். Official competition exam-இலிருந்து முற்றிலும் தனி.</p></div>
-      <span className="practice-score">{score.correct}/{score.attempted}<small>Correct</small></span>
+      <div className="practice-stats"><span className="practice-score">{score.correct}/{score.attempted}<small>Correct</small></span><span className="practice-session-timer" role="timer">TIME {String(Math.floor(remainingSeconds / 60)).padStart(2, "0")}:{String(remainingSeconds % 60).padStart(2, "0")}<small>30 min session</small></span></div>
     </div>
     <div className="practice-controls">
       <label htmlFor="practice-level">Difficulty</label>
@@ -2514,7 +2522,7 @@ function PracticeCenter() {
       </select>
     </div>
     <article className="practice-question">
-      <span className="card-number">NEW PRACTICE QUESTION</span>
+      <span className="card-number">QUESTION {questionNumber}</span>
       {(() => { const rows = getVerticalArithmeticRows(problem.expression); return rows ? <div className="vertical-arithmetic-question practice-studio-vertical" aria-label={problem.expression}>{rows.map((row, index) => <div className="vertical-arithmetic-row" key={index}><span className="vertical-arithmetic-operator">{row.operator}</span><span>{row.value}</span></div>)}<div className="vertical-arithmetic-answer-line" aria-hidden="true" /></div> : <p className="practice-expression">{problem.expression}</p>; })()}
       <label htmlFor="practice-answer">Your answer</label>
       <input id="practice-answer" inputMode="numeric" autoComplete="off" value={answer} onChange={event => setAnswer(event.target.value.replace(/[^0-9]/g, ""))} onKeyDown={event => { if (event.key === "Enter") checkAnswer(); }} placeholder="Enter total" disabled={checked} />
