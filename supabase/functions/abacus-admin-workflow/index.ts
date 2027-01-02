@@ -670,6 +670,42 @@ Deno.serve(async req => {
     return reply({ ok: true, result: data, message: "Competition batch assigned successfully." }, 200, origin);
   }
 
+  if (action === "list_identity_documents") {
+    if (!["super_admin","competition_admin"].includes(role)) return reply({ error: "Only Super Admin or Competition Admin can view identity documents." }, 403, origin);
+    const { data, error } = await admin.schema("abacus").from("registration_identity_documents")
+      .select("registration_id,guardian_user_id,document_kind,object_path,mime_type,file_size_bytes,status,submitted_at,review_note,registrations!inner(student_display_name,public_registration_id,date_of_birth)")
+      .order("submitted_at", { ascending: true }).limit(100);
+    if (error) return reply({ error: "Unable to load identity verification queue." }, 500, origin);
+    const result = [];
+    for (const row of data ?? []) {
+      const signed = await admin.storage.from("abacus-guardian-verification").createSignedUrl(row.object_path, 120);
+      result.push({ registration_id: row.registration_id, document_kind: row.document_kind, mime_type: row.mime_type,
+        file_size_bytes: row.file_size_bytes, status: row.status, submitted_at: row.submitted_at,
+        review_note: row.review_note, registration: row.registrations,
+        signed_url: signed.error ? null : signed.data.signedUrl });
+    }
+    return reply({ ok: true, result }, 200, origin);
+  }
+  if (action === "review_identity_document") {
+    if (!["super_admin","competition_admin"].includes(role)) return reply({ error: "Only Super Admin or Competition Admin can verify identity documents." }, 403, origin);
+    const id = body.registration_id, decision = body.decision;
+    const note = typeof body.note === "string" ? body.note.trim().slice(0,1000) : null;
+    if (!isUuid(id) || !["verified","rejected"].includes(String(decision))) return reply({ error: "Invalid identity document review." }, 400, origin);
+    const { data: current, error: currentError } = await admin.schema("abacus").from("registration_identity_documents")
+      .select("registration_id,status,guardian_user_id").eq("registration_id", id).maybeSingle();
+    if (currentError || !current) return reply({ error: "Identity document not found." }, 404, origin);
+    if (current.status !== "pending") return reply({ error: "This document has already been reviewed. Refresh the queue." }, 409, origin);
+    const { data, error } = await admin.schema("abacus").from("registration_identity_documents").update({
+      status: decision, reviewed_by: user.id, reviewed_at: new Date().toISOString(), review_note: note
+    }).eq("registration_id", id).eq("status", "pending").select("registration_id,status").maybeSingle();
+    if (error || !data) return reply({ error: "Could not save identity review. Refresh and try again." }, 409, origin);
+    const { error: auditError } = await admin.schema("abacus").from("audit_events").insert({
+      actor_user_id: user.id, actor_kind: "staff", action: "identity_document_" + decision,
+      entity_type: "registration", entity_id: id, metadata: { document_kind: "guardian_identity_proof", note }
+    });
+    if (auditError) return reply({ error: "Review saved but audit logging failed. Contact Super Admin." }, 500, origin);
+    return reply({ ok: true, result: data }, 200, origin);
+  }
   if (action === "list_eligibility_candidates") {
     if (!["super_admin", "competition_admin", "reviewer"].includes(role)) return reply({ error: "Registration review permission required" }, 403, origin);
     const { data, error } = await admin.schema("abacus").from("registrations")
