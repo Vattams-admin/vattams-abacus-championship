@@ -2467,6 +2467,7 @@ function PracticeCenter() {
   const [videos, setVideos] = useState<PracticeVideo[]>([]);
   const [videoLoading, setVideoLoading] = useState(false);
   const [videoError, setVideoError] = useState("");
+  const [selectedVideoTopic, setSelectedVideoTopic] = useState("");
   const [questionNumber, setQuestionNumber] = useState(1);
   const [remainingSeconds, setRemainingSeconds] = useState(30 * 60);
 
@@ -2532,8 +2533,18 @@ function PracticeCenter() {
     </article>
     <div className="practice-video-library">
       <div><p className="eyebrow">VIDEO LEARNING</p><h3>Practice & Learning Videos</h3></div>
-      {videoLoading ? <p className="form-note">Loading videos…</p> : videoError ? <p className="form-error">{videoError}</p> : videos.length === 0 ? <p className="form-note">புதிய learning videos விரைவில் இங்கே வரும்.</p> :
-        <div className="practice-video-grid">{videos.map(video => <article className="practice-video-card" key={video.id}><video controls preload="metadata" playsInline src={video.signed_url}>Your browser does not support video playback.</video><h4>{video.title}</h4>{video.description && <p>{video.description}</p>}</article>)}</div>}
+      <label htmlFor="practice-video-topic">Choose a learning topic</label>
+      <select id="practice-video-topic" value={selectedVideoTopic} onChange={event => setSelectedVideoTopic(event.target.value)}>
+        <option value="">Select topic</option>
+        <option value="Abacus Basics">Abacus Basics</option>
+        <option value="Finger Techniques">Finger Techniques</option>
+        <option value="Speed Training">Speed Training</option>
+        <option value="Mental Maths">Mental Maths</option>
+        <option value="Competition Practice">Competition Practice</option>
+      </select>
+      {selectedVideoTopic && <p className="form-note">{selectedVideoTopic} – புதிய learning videos விரைவில் இங்கே வரும்.</p>}
+      {videoLoading ? <p className="form-note">Loading videos…</p> : videoError ? <p className="form-error">{videoError}</p> : videos.length > 0 ?
+        <div className="practice-video-grid">{videos.map(video => <article className="practice-video-card" key={video.id}><video controls preload="metadata" playsInline src={video.signed_url}>Your browser does not support video playback.</video><h4>{video.title}</h4>{video.description && <p>{video.description}</p>}</article>)}</div> : !selectedVideoTopic ? <p className="form-note">மேலே உள்ள options-ல் ஒரு topic தேர்வு செய்யவும்.</p> : null}
     </div>
   </section>;
 }
