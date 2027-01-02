@@ -2355,7 +2355,7 @@ function PaidPracticeSessionCenter() {
         <header className="practice-print-header">
           <h1>VATTAMS · ABACUS PRACTICE</h1>
           <p>{session.practice_mode==="single"?"Single Practice":"Daily Practice"} · {session.practice_date} · 160 Questions</p>
-          <div className="practice-print-timer"><strong>TARGET TIME: 30:00</strong><strong>ACTUAL TIME: ______ : ______</strong></div>
+          <p>· 30 Minutes</p>
           <div className="practice-print-student"><span>Student Name: __________________________</span><span>Level: __________________</span><span>Date: ______________</span></div>
           <p className="practice-print-instructions">Instructions: Solve each vertical sum. Write the final answer in the answer box.</p>
         </header>
@@ -2363,7 +2363,7 @@ function PaidPracticeSessionCenter() {
           {session.questions.map((q,index)=>{
             const rows=getVerticalArithmeticRows(q.question?.question??"");
             return <article className="practice-print-question" key={q.question_id}>
-              <div className="practice-print-question-number">QUESTION {index+1}</div>
+              <strong>Q{index+1}</strong>
               {rows?<div className="vertical-arithmetic-question practice-print-vertical" aria-label={q.question.question}>
                 {rows.map((row,rowIndex)=><div className="vertical-arithmetic-row" key={rowIndex}><span className="vertical-arithmetic-operator">{row.operator}</span><span>{row.value}</span></div>)}
                 <div className="vertical-arithmetic-answer-line"/>
