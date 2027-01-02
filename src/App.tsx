@@ -2491,7 +2491,7 @@ function PracticeCenter() {
     </div>
     <article className="practice-question">
       <span className="card-number">NEW PRACTICE QUESTION</span>
-      <p className="practice-expression">{problem.expression}</p>
+      {(() => { const rows = getVerticalArithmeticRows(problem.expression); return rows ? <div className="vertical-arithmetic-question practice-studio-vertical" aria-label={problem.expression}>{rows.map((row, index) => <div className="vertical-arithmetic-row" key={index}><span className="vertical-arithmetic-operator">{row.operator}</span><span>{row.value}</span></div>)}<div className="vertical-arithmetic-answer-line" aria-hidden="true" /></div> : <p className="practice-expression">{problem.expression}</p>; })()}
       <label htmlFor="practice-answer">Your answer</label>
       <input id="practice-answer" inputMode="numeric" autoComplete="off" value={answer} onChange={event => setAnswer(event.target.value.replace(/[^0-9]/g, ""))} onKeyDown={event => { if (event.key === "Enter") checkAnswer(); }} placeholder="Enter total" disabled={checked} />
       {checked && <p className={Number(answer) === problem.answer ? "form-success" : "form-error"}>{Number(answer) === problem.answer ? "Correct! அருமை!" : "Try again next time. Correct answer: " + problem.answer}</p>}
