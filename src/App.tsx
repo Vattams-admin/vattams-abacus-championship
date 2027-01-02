@@ -1219,7 +1219,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
           {dashboardLoading && <p className="form-note">Loading account…</p>}
           {(accountType === "participant" || accountType === "student") && <>
             <section className="info-card participant-dashboard-identity"><span className="card-number">{accountType === "student" ? "PAID PRACTICE STUDENT" : "PARTICIPANT DASHBOARD"}</span><h2>{participantDisplayName || (accountType === "student" ? "Paid Practice Student" : "Participant")}</h2><p>{accountType === "student" ? "Paid Practice account" : "Participant / Child Full Name"}</p></section>
-            {accountType === "student" ? <><PaidPracticeEnrollment /><PaidPracticeSessionCenter /></> : <><PaidPracticeEnrollment /><PracticeCenter /></>}
+            {accountType === "student" ? <><PaidPracticeEnrollment /><PaidPracticeSessionCenter /></> : <PracticeCenter />}
           </>}
         </>}
         <button className="secondary" onClick={signOut}>{t("signOut")}</button>
@@ -2323,7 +2323,8 @@ function PaidPracticeSessionCenter() {
     if(!force&&remainingSeconds!==0&&!window.confirm("Submit this 160-question practice session now?"))return;
     setBusy(true);setError("");
     try {
-      for(const q of session.questions) if(answers[q.question_id]) await call("save_paid_practice_response",{session_id:session.session_id,question_id:q.question_id,response:answers[q.question_id]});
+      // Every selected answer is persisted immediately by selectAnswer().
+      // Do not re-save here: after the server deadline, save_response correctly rejects writes.
       const value=await call("submit_paid_practice_session",{session_id:session.session_id});
       setResult({score:Number(value.score??0),total_marks:Number(value.total_marks??160)});
       setSaveStatus("Session submitted");
@@ -2394,6 +2395,8 @@ function PaidPracticeSessionCenter() {
 function PaidPracticePaymentAdmin() {
   type Item={id:string;student_name:string;guardian_name:string;email:string;phone:string;age_group_label:string;utr_reference:string;submitted_at:string};
   const [items,setItems]=useState<Item[]>([]);
+  type RenewalItem={id:string;user_id:string;account_email:string;amount_inr:number;upi_id:string;utr_reference:string;submitted_at:string};
+  const [renewals,setRenewals]=useState<RenewalItem[]>([]);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const [message,setMessage]=useState("");
@@ -2402,9 +2405,14 @@ function PaidPracticePaymentAdmin() {
     if(!supabase)return;
     setBusy(true);setError("");
     try{
-      const {data,error:invokeError}=await supabase.functions.invoke("paid-practice-registration",{body:{action:"list"}});
-      if(invokeError||data?.error)throw new Error(data?.error??invokeError?.message??"Unable to load registrations");
-      setItems(Array.isArray(data?.items)?data.items:[]);
+      const [registrationResponse,renewalResponse]=await Promise.all([
+        supabase.functions.invoke("paid-practice-registration",{body:{action:"list"}}),
+        supabase.functions.invoke("abacus-exam-engine",{body:{action:"admin_list_practice_only_payments"}})
+      ]);
+      if(registrationResponse.error||registrationResponse.data?.error)throw new Error(registrationResponse.data?.error??registrationResponse.error?.message??"Unable to load registrations");
+      if(renewalResponse.error||renewalResponse.data?.error)throw new Error(renewalResponse.data?.error??renewalResponse.error?.message??"Unable to load renewal payments");
+      setItems(Array.isArray(registrationResponse.data?.items)?registrationResponse.data.items:[]);
+      setRenewals(Array.isArray(renewalResponse.data?.result)?renewalResponse.data.result:[]);
     }catch(e){setError(e instanceof Error?e.message:"Unable to load registrations");}
     finally{setBusy(false);}
   }
@@ -2421,6 +2429,17 @@ function PaidPracticePaymentAdmin() {
     }catch(e){setError(e instanceof Error?e.message:"Review failed");}
     finally{setBusy(false);}
   }
+  async function reviewRenewal(id:string,decision:"approved"|"rejected"){
+    if(!supabase)return;
+    setBusy(true);setError("");setMessage("");
+    try{
+      const {data,error:invokeError}=await supabase.functions.invoke("abacus-exam-engine",{body:{action:"admin_review_practice_only_payment",request_id:id,decision}});
+      if(invokeError||data?.error)throw new Error(data?.error??invokeError?.message??"Renewal review failed");
+      setMessage(decision==="approved"?"Renewal approved. 30-day Paid Practice access activated.":"Renewal payment rejected.");
+      await load();
+    }catch(e){setError(e instanceof Error?e.message:"Renewal review failed");}
+    finally{setBusy(false);}
+  }
   return <section className="admin-insights">
     <div className="admin-insights-head"><div><p className="eyebrow">PAID PRACTICE ONLY</p><h3>New registrations · ₹299</h3></div><button className="secondary" type="button" onClick={()=>void load()} disabled={busy}>Refresh</button></div>
     {busy&&<p className="form-note">Loading…</p>}
@@ -2431,6 +2450,15 @@ function PaidPracticePaymentAdmin() {
       <p>₹299 · UTR: <strong>{item.utr_reference}</strong></p>
       <small>{new Date(item.submitted_at).toLocaleString("en-IN")}</small>
       <div className="hero-actions"><button className="primary" type="button" disabled={busy} onClick={()=>void review(item.id,"approved")}>Verify & create account</button><button className="secondary" type="button" disabled={busy} onClick={()=>void review(item.id,"rejected")}>Reject</button></div>
+    </article>)}
+    <div className="admin-insights-head"><div><p className="eyebrow">MEMBERSHIP RENEWALS</p><h3>Pending ₹299 renewal payments</h3></div></div>
+    {!busy&&renewals.length===0&&<p className="form-note">No pending renewal payments.</p>}
+    {renewals.map(item=><article className="question-bank-item" key={item.id}>
+      <strong>{item.account_email||item.user_id}</strong>
+      <p>₹{item.amount_inr} · UPI: {item.upi_id}</p>
+      <p>UTR: <strong>{item.utr_reference}</strong></p>
+      <small>{new Date(item.submitted_at).toLocaleString("en-IN")}</small>
+      <div className="hero-actions"><button className="primary" type="button" disabled={busy} onClick={()=>void reviewRenewal(item.id,"approved")}>Approve 30-day renewal</button><button className="secondary" type="button" disabled={busy} onClick={()=>void reviewRenewal(item.id,"rejected")}>Reject</button></div>
     </article>)}
     {credentials&&<article className="info-card"><h3>New student login credentials</h3><p>Username: <strong>{credentials.username}</strong></p><p>Temporary password: <strong>{credentials.temporary_password}</strong></p><p>Login: <a href="https://abacus.vattams.net/account">abacus.vattams.net/account</a></p><p>Share these details securely with the parent. Student must change the password at first login.</p><button className="secondary" type="button" onClick={()=>void navigator.clipboard?.writeText("Username: "+credentials.username+"\nTemporary password: "+credentials.temporary_password+"\nLogin: https://abacus.vattams.net/account")}>Copy credentials</button></article>}
     {message&&<p role="status" className="form-success">{message}</p>}
