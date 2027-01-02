@@ -2350,6 +2350,29 @@ function PaidPracticeSessionCenter() {
     {!session ? <button className="primary" type="button" disabled={busy} onClick={()=>void start()}>{busy?"Loading…":"Start / Resume Practice"}</button> : <>
       <p>{session.practice_mode==="single"?"Single Practice":"Daily Practice"} · {session.practice_date} · Session {session.session_no} of 5 · {session.daily_sessions_used}/5 used today</p>
       <div className="daily-answer-progress"><div><strong>Answered: {answeredCount}/160</strong><span>Remaining: {160-answeredCount}</span></div><div className="learning-progress-track"><i style={{width:(answeredCount/160*100)+"%"}}/></div></div>
+      <button className="secondary practice-print-button" type="button" onClick={()=>window.print()}>Print all 160 questions / Save PDF</button>
+      <div className="practice-print-sheet" aria-hidden="true">
+        <header className="practice-print-header">
+          <h1>VATTAMS · ABACUS PRACTICE</h1>
+          <p>{session.practice_mode==="single"?"Single Practice":"Daily Practice"} · {session.practice_date} · 160 Questions · 30 Minutes</p>
+          <div className="practice-print-student"><span>Student Name: __________________________</span><span>Level: __________________</span><span>Date: ______________</span></div>
+          <p className="practice-print-instructions">Instructions: Solve each vertical sum. Write the final answer in the answer box.</p>
+        </header>
+        <div className="practice-print-grid">
+          {session.questions.map((q,index)=>{
+            const rows=getVerticalArithmeticRows(q.question?.question??"");
+            return <article className="practice-print-question" key={q.question_id}>
+              <strong>Q{index+1}</strong>
+              {rows?<div className="vertical-arithmetic-question practice-print-vertical" aria-label={q.question.question}>
+                {rows.map((row,rowIndex)=><div className="vertical-arithmetic-row" key={rowIndex}><span className="vertical-arithmetic-operator">{row.operator}</span><span>{row.value}</span></div>)}
+                <div className="vertical-arithmetic-answer-line"/>
+              </div>:<p>{q.question?.question}</p>}
+              <div className="practice-print-options">{(q.question.options??[]).map((option,optionIndex)=><span key={optionIndex}>{String.fromCharCode(65+optionIndex)}. {option}</span>)}</div>
+              <div className="practice-print-answer">Ans: __________________</div>
+            </article>;
+          })}
+        </div>
+      </div>
       {!result&&remainingSeconds!==null&&<p className="practice-timer" role="timer">Time remaining: {String(Math.floor(remainingSeconds/60)).padStart(2,"0")}:{String(remainingSeconds%60).padStart(2,"0")}</p>}
       {!result&&currentQuestion&&<article className="exam-question">
         <div className="daily-question-nav"><strong>Question {currentIndex+1} / 160</strong><span>{answeredCount} answered</span></div>
