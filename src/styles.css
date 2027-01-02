@@ -3910,3 +3910,8 @@ body{
   .practice-print-answer{margin-top:2mm!important;padding-top:1mm!important;border-top:1px solid #777!important;font-size:8pt!important;font-weight:700!important;color:#111!important}
   .practice-print-button{display:none!important}
 }
+@media print{
+  .practice-print-timer{display:flex!important;justify-content:space-between!important;gap:6mm!important;margin:3mm 0 4mm!important;padding:2mm 3mm!important;border:1px solid #222!important;font-size:10pt!important;color:#111!important}
+  .practice-print-timer strong{display:inline-block!important;color:#111!important;font-weight:800!important}
+  .practice-print-question-number{display:block!important;visibility:visible!important;margin:0 0 2mm!important;padding:1mm 2mm!important;background:#eee!important;border:1px solid #222!important;color:#111!important;font-size:9pt!important;font-weight:800!important;letter-spacing:.04em!important;text-align:left!important}
+}
