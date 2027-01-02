@@ -2275,7 +2275,7 @@ function AdminConsole() {
           </div>
         </article>)}
       </section>}
-      <section className="auth-form">
+      {(staffRole === "super_admin" || staffRole === "competition_admin") && <section className="auth-form">
         <h3>Guardian identity verification · ஆவணச் சரிபார்ப்பு</h3>
         <p className="form-note">Only Super Admin / Competition Admin can open documents. Verify the original proof before approving eligibility.</p>
         <button className="secondary" type="button" onClick={loadIdentityDocuments} disabled={busy}>{busy ? "Loading…" : "Load identity documents"}</button>
@@ -2292,7 +2292,7 @@ function AdminConsole() {
           </div>}
           {doc.review_note && <p className="form-note">Review note: {doc.review_note}</p>}
         </article>)}
-      </section>
+      </section>}
       <section className="auth-form">
         <h3>{t("eligibilityReview")}</h3>
         <p className="form-note">Verified payment செய்த candidates மட்டும் இங்கே வரும். Eligibility approve செய்ததும் இந்த பட்டியலில் இருந்து மறையும்.</p>
