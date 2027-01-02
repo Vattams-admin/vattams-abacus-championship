@@ -2699,7 +2699,7 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
     setBusy(true); setError(""); setResult(null);
     try {
       const value = await call("start_daily_practice", { competition_id: competitionId });
-      if (!value?.attempt_id || !Array.isArray(value.questions) || value.questions.length !== 10) throw new Error("Today's practice set is not ready. Please contact the competition team.");
+      if (!value?.attempt_id || !Array.isArray(value.questions) || ![10, 160].includes(value.questions.length)) throw new Error("Today's practice set is not ready. Please contact the competition team.");
       const session = value as DailyPracticeSession;
       setPractice(session);
       setAnswers(session.saved_answers ?? {});
@@ -2708,7 +2708,7 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
       setShowUnansweredOnly(false);
       setRemainingSeconds(Math.max(0, Number(session.remaining_seconds ?? (session.question_seconds ?? 30) * session.questions.length)));
       setTimeoutTriggered(false);
-      if (session.status === "submitted") setResult({ score: Number(session.score ?? 0), total_marks: Number(session.total_marks ?? 10) });
+      if (session.status === "submitted") setResult({ score: Number(session.score ?? 0), total_marks: Number(session.total_marks ?? 160) });
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to start today's practice."); }
     finally { setBusy(false); }
   }
@@ -2744,8 +2744,8 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
     if (remainingSeconds !== 0) {
       const markedCount = Object.values(reviewFlags).filter(Boolean).length;
       const summary = [
-        dailyProgressLabels[language].answered + ": " + answeredCount + "/10",
-        dailyProgressLabels[language].remaining + ": " + (10 - answeredCount),
+        dailyProgressLabels[language].answered + ": " + answeredCount + "/" + practice.questions.length,
+        dailyProgressLabels[language].remaining + ": " + (practice.questions.length - answeredCount),
         dailyProgressLabels[language].reviewCount + ": " + markedCount,
         practice.questions.some(q => !answers[q.question_id]) ? dailyProgressLabels[language].confirmPartial : dailyProgressLabels[language].confirmSubmit
       ].join("\n");
@@ -2758,7 +2758,7 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
         if (answers[q.question_id]) await call("save_practice_response", { attempt_id: practice.attempt_id, question_id: q.question_id, response: answers[q.question_id] });
       }
       const value = await call("submit_daily_practice", { attempt_id: practice.attempt_id });
-      setResult({ score: Number(value.score ?? 0), total_marks: Number(value.total_marks ?? 10) });
+      setResult({ score: Number(value.score ?? 0), total_marks: Number(value.total_marks ?? 160) });
       setShowReviewOnly(false);
       setShowUnansweredOnly(false);
     } catch (e) {
@@ -2779,7 +2779,7 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
   }, [practice?.attempt_id, timeoutTriggered, remainingSeconds, result, busy, answers]);
   const { language } = useLanguage();
   const answeredCount = practice ? practice.questions.filter(q => Boolean(answers[q.question_id])).length : 0;
-  const progressPercent = Math.round(answeredCount / 10 * 100);
+  const progressPercent = Math.round(answeredCount / (practice?.questions.length || 160) * 100);
   async function shareDailyResult() {
     if (!practice || !result) return;
     const accuracy = Math.round(result.score / Math.max(1, result.total_marks) * 100);
@@ -2809,22 +2809,22 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
     popup.document.open(); popup.document.write(html); popup.document.close();
   }
   return <section className="info-card daily-practice-card">
-    <span className="card-number">DAILY PRACTICE · 10 QUESTIONS</span>
+    <span className="card-number">DAILY PRACTICE · 160 QUESTIONS</span>
     <h3>Today's Abacus Practice</h3>
     {!practice ? <button className="secondary" type="button" disabled={busy} onClick={() => void start()}>{busy ? "Loading…" : "Start today's practice"}</button> : <>
       <p>{practice.practice_date} · Questions are selected for your age group.</p>
       <section className="daily-answer-progress" aria-label={dailyProgressLabels[language].answered+" "+answeredCount+" "+dailyProgressLabels[language].of}>
-        <div><strong>{dailyProgressLabels[language].answered}: {answeredCount}/10</strong><span>{dailyProgressLabels[language].remaining}: {10-answeredCount}</span></div>
-        <div className="learning-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={10} aria-valuenow={answeredCount}><i style={{width:progressPercent+"%"}}/></div>
+        <div><strong>{dailyProgressLabels[language].answered}: {answeredCount}/{practice.questions.length}</strong><span>{dailyProgressLabels[language].remaining}: {practice.questions.length-answeredCount}</span></div>
+        <div className="learning-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={practice.questions.length} aria-valuenow={answeredCount}><i style={{width:progressPercent+"%"}}/></div>
       </section>
       {!result && remainingSeconds !== null && <p className="practice-timer" role="timer" aria-live="off">Time remaining: {String(Math.floor(remainingSeconds / 60)).padStart(2, "0")}:{String(remainingSeconds % 60).padStart(2, "0")}</p>}
       {!result && <nav className="daily-question-nav" aria-label="Question navigator">
         <strong>Jump to question · {Object.values(reviewFlags).filter(Boolean).length} {dailyProgressLabels[language].reviewCount}</strong>
         <button type="button" className="secondary" disabled={!practice.questions.some(q=>reviewFlags[q.question_id])} onClick={() => { const flagged=practice.questions.find(q=>reviewFlags[q.question_id]); if(flagged) document.getElementById("daily-question-"+flagged.question_id)?.scrollIntoView({behavior:"smooth",block:"center"}); }}>{dailyProgressLabels[language].nextReview}</button>
         <button type="button" className="secondary" disabled={!Object.values(reviewFlags).some(Boolean)} aria-pressed={showReviewOnly} onClick={() => { setShowReviewOnly(value => !value); setShowUnansweredOnly(false); }}>{showReviewOnly ? dailyProgressLabels[language].showAll : dailyProgressLabels[language].showMarked}</button>
-        <button type="button" className="secondary" disabled={answeredCount===10} aria-pressed={showUnansweredOnly} onClick={() => { setShowUnansweredOnly(value => !value); setShowReviewOnly(false); }}>{dailyProgressLabels[language].showUnanswered}</button>
+        <button type="button" className="secondary" disabled={answeredCount===practice.questions.length} aria-pressed={showUnansweredOnly} onClick={() => { setShowUnansweredOnly(value => !value); setShowReviewOnly(false); }}>{dailyProgressLabels[language].showUnanswered}</button>
         {Object.values(reviewFlags).some(Boolean) && <button type="button" className="secondary" onClick={() => { setReviewFlags({}); setShowReviewOnly(false); }}>{dailyProgressLabels[language].clearMarks}</button>}
-        <button type="button" className="secondary" disabled={answeredCount===10} onClick={() => { const first=practice.questions.find(q=>!answers[q.question_id]); if(first) document.getElementById("daily-question-"+first.question_id)?.scrollIntoView({behavior:"smooth",block:"center"}); }}>{answeredCount===10?dailyProgressLabels[language].allAnswered:dailyProgressLabels[language].firstUnanswered}</button>
+        <button type="button" className="secondary" disabled={answeredCount===practice.questions.length} onClick={() => { const first=practice.questions.find(q=>!answers[q.question_id]); if(first) document.getElementById("daily-question-"+first.question_id)?.scrollIntoView({behavior:"smooth",block:"center"}); }}>{answeredCount===practice.questions.length?dailyProgressLabels[language].allAnswered:dailyProgressLabels[language].firstUnanswered}</button>
         <div>{practice.questions.map(q => <button key={q.question_id} type="button"
           className={"daily-question-nav-item" + (answers[q.question_id] ? " answered" : "") + (reviewFlags[q.question_id] ? " flagged" : "")}
           aria-label={"Go to question "+q.sequence_no+(answers[q.question_id] ? ", answered" : ", unanswered")}
@@ -2864,7 +2864,7 @@ function StudentDailyPractice({ competitionId }: { competitionId: string }) {
         <p className="form-hint">{dailyResultLabels[language].reviewNote}</p>
         <h4>{dailyResultLabels[language].answerReview}</h4>
         <ol className="daily-answer-review">{practice.questions.map(q => <li key={q.question_id}><span>Q{q.sequence_no}. {q.question?.question ?? "Question unavailable"}</span><strong>{answers[q.question_id] ?? dailyResultLabels[language].notAnswered}</strong></li>)}</ol>
-        <div className="daily-result-breakdown"><span>{dailyResultLabels[language].answered}: {answeredCount}/10</span><span>{dailyResultLabels[language].unanswered}: {10-answeredCount}</span><span>{dailyResultLabels[language].reviewed}: {Object.values(reviewFlags).filter(Boolean).length}</span></div>
+        <div className="daily-result-breakdown"><span>{dailyResultLabels[language].answered}: {answeredCount}/{practice.questions.length}</span><span>{dailyResultLabels[language].unanswered}: {practice.questions.length-answeredCount}</span><span>{dailyResultLabels[language].reviewed}: {Object.values(reviewFlags).filter(Boolean).length}</span></div>
         <div className="daily-result-score"><strong>{Math.round(result.score / Math.max(1,result.total_marks) * 100)}%</strong><span>{dailyResultLabels[language].accuracy}</span></div>
         <div className="learning-progress-track" role="progressbar" aria-label={dailyResultLabels[language].accuracy} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(result.score / Math.max(1,result.total_marks) * 100)}><i style={{width:Math.max(0,Math.min(100,Math.round(result.score / Math.max(1,result.total_marks) * 100)))+"%"}}/></div>
         <p>{result.score / Math.max(1,result.total_marks) >= 0.9 ? dailyResultLabels[language].excellent : result.score / Math.max(1,result.total_marks) >= 0.7 ? dailyResultLabels[language].good : result.score / Math.max(1,result.total_marks) >= 0.5 ? dailyResultLabels[language].practice : dailyResultLabels[language].keepGoing}</p>
