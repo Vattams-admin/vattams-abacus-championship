@@ -61,6 +61,51 @@ Deno.serve(async req => {
       if (error) return reply({ error: error.message }, 400, origin);
       return reply({ ok: true, result: data, message: "Guardian consent recorded. Registration is now submitted for eligibility review." }, 200, origin);
     }
+    if (body.action === "upload_identity_document") {
+      const registrationId = body.registration_id;
+      const kind = body.document_kind;
+      const mime = body.mime_type;
+      const encoded = body.file_base64;
+      if (!uuid(registrationId) || !["guardian_government_id","child_birth_certificate","child_school_id"].includes(kind) ||
+          !["application/pdf","image/jpeg","image/png"].includes(mime) || typeof encoded !== "string" || encoded.length < 20 || encoded.length > 7_000_000) {
+        return reply({ error: "Choose an allowed ID document (PDF/JPG/PNG, maximum 5 MB)." }, 400, origin);
+      }
+      const { data: registration, error: regError } = await admin.schema("abacus").from("registrations")
+        .select("id,guardian_user_id,registration_status").eq("id", registrationId).eq("guardian_user_id", user.id).maybeSingle();
+      if (regError || !registration) return reply({ error: "This registration does not belong to your Guardian account." }, 404, origin);
+      if (registration.registration_status !== "submitted") return reply({ error: "Documents can be submitted only after Guardian consent and before Admin review." }, 409, origin);
+      let bytes: Uint8Array;
+      try { const binary = atob(encoded); bytes = Uint8Array.from(binary, c => c.charCodeAt(0)); }
+      catch { return reply({ error: "Invalid document data." }, 400, origin); }
+      if (bytes.byteLength < 16 || bytes.byteLength > 5 * 1024 * 1024) return reply({ error: "Document must be no larger than 5 MB." }, 400, origin);
+      const signature = Array.from(bytes.slice(0, 8));
+      const valid = mime === "application/pdf" ? new TextDecoder().decode(bytes.slice(0,5)) === "%PDF-" :
+        mime === "image/jpeg" ? signature[0] === 255 && signature[1] === 216 && signature[2] === 255 :
+        signature.join(",") === "137,80,78,71,13,10,26,10";
+      if (!valid) return reply({ error: "The file content does not match its selected type." }, 400, origin);
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      const hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,"0")).join("");
+      const { data: matches, error: matchError } = await admin.schema("abacus").from("registration_identity_documents")
+        .select("registration_id,guardian_user_id,document_kind").eq("document_sha256", hash).limit(10);
+      if (matchError) return reply({ error: "Could not run duplicate-document checks." }, 500, origin);
+      const reused = (matches ?? []).some(row => row.registration_id !== registrationId &&
+        !(kind === "guardian_government_id" && row.guardian_user_id === user.id && row.document_kind === "guardian_government_id"));
+      if (reused) return reply({ error: "This document is already linked to another family or child. Please upload the correct original document or contact support for manual verification." }, 409, origin);
+      const ext = mime === "application/pdf" ? "pdf" : mime === "image/jpeg" ? "jpg" : "png";
+      const path = user.id + "/" + registrationId + "/" + crypto.randomUUID() + "." + ext;
+      const { data: prior } = await admin.schema("abacus").from("registration_identity_documents")
+        .select("object_path").eq("registration_id", registrationId).maybeSingle();
+      const { error: uploadError } = await admin.storage.from("abacus-guardian-verification").upload(path, bytes, { contentType: mime, upsert: false });
+      if (uploadError) return reply({ error: "Secure document upload failed." }, 500, origin);
+      const { error: saveError } = await admin.schema("abacus").from("registration_identity_documents").upsert({
+        registration_id: registrationId, guardian_user_id: user.id, document_kind: kind,
+        object_path: path, mime_type: mime, file_size_bytes: bytes.byteLength, document_sha256: hash,
+        status: "pending", reviewed_by: null, reviewed_at: null, review_note: null, submitted_at: new Date().toISOString()
+      }, { onConflict: "registration_id" });
+      if (saveError) { await admin.storage.from("abacus-guardian-verification").remove([path]); return reply({ error: "Could not save the verification request." }, 500, origin); }
+      if (prior?.object_path) await admin.storage.from("abacus-guardian-verification").remove([prior.object_path]);
+      return reply({ ok: true, status: "pending", message: "Document uploaded securely. Admin verification is pending." }, 200, origin);
+    }
     if (body.action !== "dashboard") return reply({ error: "Unsupported action." }, 400, origin);
     const { data: requests, error: requestsError } = await admin.schema("abacus").from("registration_intents")
       .select("id,student_user_id,student_display_name,preferred_batch_no,expires_at,created_at,status")
@@ -108,6 +153,11 @@ Deno.serve(async req => {
       : { data: [], error: null };
     if (hallTicketError) return reply({ error: "Unable to load Guardian hall ticket details." }, 500, origin);
     const hallTicketMap = new Map((hallTickets ?? []).map(ticket => [ticket.registration_id, ticket]));
+    const { data: identityDocs, error: identityError } = registrationIds.length
+      ? await admin.schema("abacus").from("registration_identity_documents").select("registration_id,document_kind,status,submitted_at,review_note").in("registration_id", registrationIds)
+      : { data: [], error: null };
+    if (identityError) return reply({ error: "Unable to load identity verification status." }, 500, origin);
+    const identityMap = new Map((identityDocs ?? []).map(doc => [doc.registration_id, doc]));
     const guardianRegistrations = (registrations ?? []).map(r => ({
       ...r,
       prebooking_fee_inr: competition.prebooking_fee_inr,
