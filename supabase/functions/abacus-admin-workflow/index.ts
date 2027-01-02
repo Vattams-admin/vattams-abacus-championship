@@ -695,15 +695,10 @@ Deno.serve(async req => {
       .select("registration_id,status,guardian_user_id").eq("registration_id", id).maybeSingle();
     if (currentError || !current) return reply({ error: "Identity document not found." }, 404, origin);
     if (current.status !== "pending") return reply({ error: "This document has already been reviewed. Refresh the queue." }, 409, origin);
-    const { data, error } = await admin.schema("abacus").from("registration_identity_documents").update({
-      status: decision, reviewed_by: user.id, reviewed_at: new Date().toISOString(), review_note: note
-    }).eq("registration_id", id).eq("status", "pending").select("registration_id,status").maybeSingle();
-    if (error || !data) return reply({ error: "Could not save identity review. Refresh and try again." }, 409, origin);
-    const { error: auditError } = await admin.schema("abacus").from("audit_events").insert({
-      actor_user_id: user.id, actor_kind: "staff", action: "identity_document_" + decision,
-      entity_type: "registration", entity_id: id, metadata: { document_kind: "guardian_identity_proof", note }
+    const { data, error } = await admin.schema("abacus").rpc("admin_review_registration_identity_document", {
+      p_registration_id: id, p_actor_user_id: user.id, p_decision: decision, p_note: note
     });
-    if (auditError) return reply({ error: "Review saved but audit logging failed. Contact Super Admin." }, 500, origin);
+    if (error) return reply({ error: error.message.includes("already reviewed") ? "This document has already been reviewed. Refresh the queue." : "Could not save identity review and audit record. Refresh and try again." }, 409, origin);
     return reply({ ok: true, result: data }, 200, origin);
   }
   if (action === "list_eligibility_candidates") {
