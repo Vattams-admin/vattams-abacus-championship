@@ -870,6 +870,16 @@ img, video, canvas, svg { max-width: 100%; }
 
 
 /* Daily practice arithmetic in traditional vertical-column layout. */
+.practice-studio-vertical {
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  margin: 1rem auto 1.4rem;
+}
+.practice-studio-vertical .vertical-arithmetic-row {
+  min-height: 2.35rem;
+  font-size: clamp(1.55rem, 6vw, 2rem);
+}
 .vertical-arithmetic-question {
   display: inline-flex;
   flex-direction: column;
