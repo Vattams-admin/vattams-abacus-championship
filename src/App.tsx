@@ -826,6 +826,7 @@ type GuardianRegistration = {
   prebooking_fee_inr: number;
   prebooking_payment_opens_at: string | null;
   payments: GuardianPayment[];
+  identity_document?: { document_kind: string; status: string; submitted_at: string; review_note: string | null } | null;
   hall_ticket?: { ticket_number: string; issued_at: string; revoked_at: string | null } | null;
   certificate?: { certificate_number: string; issued_at: string; download_url: string } | null;
 };
@@ -900,6 +901,8 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
   const [guardianForms, setGuardianForms] = useState<Record<string, GuardianRequestForm>>({});
   const [guardianRegistrations, setGuardianRegistrations] = useState<GuardianRegistration[]>([]);
   const [guardianPaymentRefs, setGuardianPaymentRefs] = useState<Record<string, string>>({});
+  const [guardianIdentityKinds, setGuardianIdentityKinds] = useState<Record<string, string>>({});
+  const [guardianIdentityBusyId, setGuardianIdentityBusyId] = useState<string | null>(null);
   const [guardianPracticeSummaries, setGuardianPracticeSummaries] = useState<GuardianPracticeSummary[]>([]);
   const [guardianWeakAreas, setGuardianWeakAreas] = useState<GuardianWeakArea[]>([]);
 
@@ -1069,6 +1072,35 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
     finally { setBusy(false); }
   }
 
+  async function uploadGuardianIdentityDocument(registration: GuardianRegistration, file: File) {
+    if (!supabase) return;
+    const kind = guardianIdentityKinds[registration.id] ?? "guardian_government_id";
+    if (file.size < 1 || file.size > 5 * 1024 * 1024) { setError("Document must be 5 MB or smaller."); return; }
+    const allowed: Record<string,string> = { "application/pdf":"application/pdf", "image/jpeg":"image/jpeg", "image/png":"image/png" };
+    if (!allowed[file.type]) { setError("Choose a PDF, JPG or PNG document."); return; }
+    setGuardianIdentityBusyId(registration.id); setError(""); setMessage("");
+    try {
+      const base64 = await new Promise<string>((resolve,reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read the selected document."));
+        reader.onload = () => {
+          const value = String(reader.result ?? "");
+          const comma = value.indexOf(",");
+          if (comma < 0) reject(new Error("Invalid document data."));
+          else resolve(value.slice(comma + 1));
+        };
+        reader.readAsDataURL(file);
+      });
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-guardian-portal", {
+        body: { action: "upload_identity_document", registration_id: registration.id, document_kind: kind, mime_type: file.type, file_base64: base64 }
+      });
+      if (invokeError || data?.error) throw new Error(data?.error ?? invokeError?.message ?? "Document upload failed.");
+      setMessage("Identity document uploaded securely. Admin verification is pending.");
+      await loadDashboard();
+    } catch (e) { setError(e instanceof Error ? e.message : "Document upload failed."); }
+    finally { setGuardianIdentityBusyId(null); }
+  }
+
   async function submitGuardianPayment(registration: GuardianRegistration, stage: "prebooking" | "balance") {
     if (!supabase || accountType !== "guardian") return;
     const key = registration.id + ":" + stage;
@@ -1188,6 +1220,25 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
                   <span className="card-number">Registration · {registration.public_registration_id}</span>
                   <h3>{registration.student_display_name}</h3>
                   <p>Eligibility: {registration.eligibility_status.replaceAll("_", " ")} · Batch: {registration.batch_no ?? "Pending"}</p>
+                  <section className="auth-form guardian-identity-upload">
+                    <h4>Identity proof · அடையாள ஆவணம்</h4>
+                    <p className="form-note">Upload any ONE: Parent/Guardian Government ID, Child Birth Certificate, or Child School ID. PDF/JPG/PNG · Max 5 MB. Full Aadhaar number is not requested.</p>
+                    {registration.identity_document && <p className={registration.identity_document.status === "verified" ? "form-success" : registration.identity_document.status === "rejected" ? "form-error" : "form-note"}>
+                      Document status: <strong>{registration.identity_document.status.replaceAll("_"," ")}</strong>
+                      {registration.identity_document.review_note ? " · " + registration.identity_document.review_note : ""}
+                    </p>}
+                    {registration.identity_document?.status !== "verified" && registration.registration_status === "submitted" && <>
+                      <label htmlFor={"identity-kind-"+registration.id}>Document type</label>
+                      <select id={"identity-kind-"+registration.id} value={guardianIdentityKinds[registration.id] ?? "guardian_government_id"} onChange={e=>setGuardianIdentityKinds(current=>({...current,[registration.id]:e.target.value}))}>
+                        <option value="guardian_government_id">Parent / Guardian Government ID</option>
+                        <option value="child_birth_certificate">Child Birth Certificate</option>
+                        <option value="child_school_id">Child School ID</option>
+                      </select>
+                      <label htmlFor={"identity-file-"+registration.id}>Choose document</label>
+                      <input id={"identity-file-"+registration.id} type="file" accept="application/pdf,image/jpeg,image/png" disabled={guardianIdentityBusyId===registration.id} onChange={e=>{const file=e.target.files?.[0];if(file)void uploadGuardianIdentityDocument(registration,file);e.currentTarget.value="";}} />
+                      <small>Only Admin can view this private document. A new upload replaces the previous pending/rejected file.</small>
+                    </>}
+                  </section>
                   <p><strong>Pre-booking:</strong> ₹{registration.prebooking_fee_inr} · {prebooking?.status ?? "Not paid"}</p>
                   <p><strong>Balance:</strong> ₹{registration.competition_fee_inr - registration.prebooking_fee_inr} · {balance?.status ?? (balanceReady ? "Due" : "Locked until pre-booking verification and eligibility approval")}</p>
                   {activePayment?.status === "pending" && <p className="form-note">Payment reference submitted: {activePayment.provider_reference}. Waiting for Admin verification.</p>}
@@ -1259,6 +1310,8 @@ function AdminConsole() {
   const [reviewId, setReviewId] = useState("");
   const [eligibilityCandidates, setEligibilityCandidates] = useState<Array<{id:string;student_display_name:string;public_registration_id:string;date_of_birth:string;eligibility_status:string;registration_status:string;batch_no:number|null}>>([]);
   const [eligibilityLoaded, setEligibilityLoaded] = useState(false);
+  const [identityDocuments, setIdentityDocuments] = useState<Array<{registration_id:string;document_kind:string;mime_type:string;file_size_bytes:number;status:string;submitted_at:string;review_note:string|null;signed_url:string|null;registration:{student_display_name:string;public_registration_id:string;date_of_birth:string}}>>([]);
+  const [identityDocumentsLoaded, setIdentityDocumentsLoaded] = useState(false);
   const [decision, setDecision] = useState<"approved" | "rejected" | "needs_information">("approved");
   const [reviewNote, setReviewNote] = useState("");
   const [approvedRegistrations, setApprovedRegistrations] = useState<Array<{id:string;student_display_name:string;date_of_birth:string;batch_no:number|null;age_group?:{code:string;label:string}|null}>>([]);
@@ -1591,6 +1644,36 @@ function AdminConsole() {
         duration_seconds: Number(duration), age_groups: ageGroups
       }
     });
+  }
+
+  async function loadIdentityDocuments() {
+    if (!supabase) return;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", { body: { action: "list_identity_documents" } });
+      if (invokeError || data?.error) throw new Error(data?.error ?? invokeError?.message ?? "Unable to load identity documents.");
+      setIdentityDocuments(Array.isArray(data?.result) ? data.result : []);
+      setIdentityDocumentsLoaded(true);
+      setMessage("Identity verification queue refreshed.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to load identity documents."); }
+    finally { setBusy(false); }
+  }
+
+  async function reviewIdentityDocument(registrationId: string, decision: "verified" | "rejected") {
+    const note = window.prompt(decision === "verified" ? "Optional verification note:" : "Reason for rejection (required):", "");
+    if (note === null) return;
+    if (decision === "rejected" && note.trim().length < 3) { setError("Enter a short rejection reason."); return; }
+    if (!supabase) return;
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke("abacus-admin-workflow", {
+        body: { action: "review_identity_document", registration_id: registrationId, decision, note: note.trim() }
+      });
+      if (invokeError || data?.error) throw new Error(data?.error ?? invokeError?.message ?? "Identity review failed.");
+      setMessage("Identity document " + decision + ".");
+      await loadIdentityDocuments();
+    } catch (e) { setError(e instanceof Error ? e.message : "Identity review failed."); }
+    finally { setBusy(false); }
   }
 
   async function loadEligibilityCandidates() {
@@ -2192,6 +2275,24 @@ function AdminConsole() {
           </div>
         </article>)}
       </section>}
+      <section className="auth-form">
+        <h3>Guardian identity verification · ஆவணச் சரிபார்ப்பு</h3>
+        <p className="form-note">Only Super Admin / Competition Admin can open documents. Verify the original proof before approving eligibility.</p>
+        <button className="secondary" type="button" onClick={loadIdentityDocuments} disabled={busy}>{busy ? "Loading…" : "Load identity documents"}</button>
+        {identityDocumentsLoaded && identityDocuments.length === 0 && <p className="form-note">No identity documents submitted yet.</p>}
+        {identityDocuments.map(doc => <article className="info-card" key={doc.registration_id}>
+          <h3>{doc.registration.student_display_name}</h3>
+          <p>Registration: <code>{doc.registration.public_registration_id}</code> · DOB: {doc.registration.date_of_birth}</p>
+          <p>Type: {doc.document_kind.replaceAll("_"," ")} · {(doc.file_size_bytes/1024/1024).toFixed(2)} MB · {new Date(doc.submitted_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})}</p>
+          <span className="status-tag">{doc.status}</span>
+          {doc.signed_url ? <p><a href={doc.signed_url} target="_blank" rel="noopener noreferrer">Open private document (expires in 2 minutes)</a></p> : <p className="form-error">Secure preview link unavailable. Refresh the queue.</p>}
+          {doc.status === "pending" && <div className="hero-actions">
+            <button className="primary" type="button" disabled={busy} onClick={()=>void reviewIdentityDocument(doc.registration_id,"verified")}>Verify document</button>
+            <button className="secondary" type="button" disabled={busy} onClick={()=>void reviewIdentityDocument(doc.registration_id,"rejected")}>Reject document</button>
+          </div>}
+          {doc.review_note && <p className="form-note">Review note: {doc.review_note}</p>}
+        </article>)}
+      </section>
       <section className="auth-form">
         <h3>{t("eligibilityReview")}</h3>
         <p className="form-note">Verified payment செய்த candidates மட்டும் இங்கே வரும். Eligibility approve செய்ததும் இந்த பட்டியலில் இருந்து மறையும்.</p>
