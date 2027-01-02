@@ -3851,3 +3851,27 @@ body{
 .account-portal .guardian-payment-section .guardian-hall-ticket p{color:#fff!important;font-size:1.1rem!important;font-weight:800!important}
 @media(max-width:900px){.registration-steps{grid-template-columns:repeat(2,minmax(0,1fr))!important}.registration-steps li:last-child{grid-column:1/-1}}
 @media(max-width:600px){.registration-page{padding:12px!important}.registration-page>h1{font-size:2rem!important}.registration-overview{margin:16px 0!important;padding:16px!important;border-radius:18px!important}.registration-steps{grid-template-columns:1fr!important;gap:8px!important;margin:18px 0!important}.registration-steps li{display:grid!important;grid-template-columns:34px minmax(0,1fr)!important;align-items:start!important;gap:10px!important;padding:12px!important}.registration-steps li:last-child{grid-column:auto!important}.registration-fee{align-items:flex-start!important;padding:15px!important}.registration-fee>span{font-size:.88rem!important}.registration-live-progress{padding:14px!important}.registration-page>.notice,.registration-page>.auth-form{padding:15px!important}.account-portal .guardian-payment-section{padding:13px!important;border-radius:17px!important}.account-portal .guardian-payment-section>.info-card{padding:13px!important}.account-portal .guardian-payment-section .auth-form{padding:13px!important}}
+
+/* Practice-only readability: leave official exam layout unchanged. */
+.daily-practice-card .vertical-arithmetic-question {
+  width: min(100%, 26rem) !important;
+  max-width: 26rem !important;
+  min-height: 8rem;
+  justify-content: center;
+  padding: 1.25rem 1.5rem !important;
+}
+.daily-practice-card .vertical-arithmetic-row {
+  grid-template-columns: 2rem minmax(5rem, auto);
+  min-height: 2.6rem;
+  font-size: clamp(1.8rem, 7vw, 2.6rem);
+  line-height: 1.4;
+}
+.daily-practice-card .question-prompt {
+  font-size: clamp(1.2rem, 4.5vw, 1.65rem);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.daily-practice-card .exam-option {
+  min-height: 3rem;
+  font-size: 1.1rem;
+}
