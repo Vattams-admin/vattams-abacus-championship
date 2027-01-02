@@ -624,6 +624,52 @@ Deno.serve(async req => {
     if (error) return reply({ error: error.message }, 422, origin);
     return reply({ ok: true, result: data }, 200, origin);
   }
+
+  if (action === "list_approved_registrations") {
+    if (!["super_admin", "competition_admin"].includes(role)) return reply({ error: "Competition administrator permission required" }, 403, origin);
+    const competitionId = "0e9bd1aa-9380-41e7-81fb-94b094448a72";
+    const { data: rows, error } = await admin.schema("abacus").from("registrations")
+      .select("id,student_display_name,date_of_birth,batch_no,age_group_id")
+      .eq("competition_id", competitionId)
+      .eq("eligibility_status", "approved")
+      .order("created_at", { ascending: true }).limit(1000);
+    if (error) return reply({ error: "Unable to load approved registrations: " + error.message }, 500, origin);
+    const { data: groups, error: groupsError } = await admin.schema("abacus").from("age_groups")
+      .select("id,code,label").eq("competition_id", competitionId);
+    if (groupsError) return reply({ error: "Unable to load age-group labels: " + groupsError.message }, 500, origin);
+    const groupMap = new Map((groups ?? []).map((group: any) => [group.id, group]));
+    const registrations = (rows ?? []).map((row: any) => ({ ...row, age_group: groupMap.get(row.age_group_id) ?? null }));
+    return reply({ ok: true, result: { registrations } }, 200, origin);
+  }
+
+  if (action === "assign_registration_batch") {
+    if (!["super_admin", "competition_admin"].includes(role)) return reply({ error: "Competition administrator permission required" }, 403, origin);
+    const registrationId = body.registration_id;
+    const batchNo = body.batch_no;
+    const competitionId = "0e9bd1aa-9380-41e7-81fb-94b094448a72";
+    if (!isUuid(registrationId) || !Number.isInteger(batchNo) || Number(batchNo) < 1 || Number(batchNo) > 6)
+      return reply({ error: "Valid registration ID and batch number (1–6) are required" }, 400, origin);
+    const { data: batch, error: batchError } = await admin.schema("abacus").from("competition_batches")
+      .select("batch_no").eq("competition_id", competitionId).eq("batch_no", Number(batchNo)).maybeSingle();
+    if (batchError || !batch) return reply({ error: "The selected competition batch is not configured" }, 422, origin);
+    const { data: registration, error: registrationError } = await admin.schema("abacus").from("registrations")
+      .select("id,competition_id,eligibility_status,batch_no").eq("id", registrationId).maybeSingle();
+    if (registrationError || !registration || registration.competition_id !== competitionId)
+      return reply({ error: "Approved competition registration not found" }, 404, origin);
+    if (registration.eligibility_status !== "approved")
+      return reply({ error: "Batch can be assigned only after eligibility approval" }, 409, origin);
+    const { data, error } = await admin.schema("abacus").from("registrations")
+      .update({ batch_no: Number(batchNo), updated_at: new Date().toISOString() })
+      .eq("id", registrationId).select("id,student_display_name,batch_no").single();
+    if (error || !data) return reply({ error: "Batch assignment failed: " + (error?.message ?? "No registration was updated") }, 422, origin);
+    await admin.schema("abacus").from("audit_events").insert({
+      actor_user_id: user.id, actor_kind: "staff", action: "registration_batch_assigned",
+      entity_type: "registration", entity_id: registrationId,
+      metadata: { batch_no: Number(batchNo), previous_batch_no: registration.batch_no }
+    });
+    return reply({ ok: true, result: data, message: "Competition batch assigned successfully." }, 200, origin);
+  }
+
   if (action === "list_eligibility_candidates") {
     if (!["super_admin", "competition_admin", "reviewer"].includes(role)) return reply({ error: "Registration review permission required" }, 403, origin);
     const { data, error } = await admin.schema("abacus").from("registrations")
