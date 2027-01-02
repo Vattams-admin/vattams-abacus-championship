@@ -2236,6 +2236,7 @@ function PaidPracticeEnrollment() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const upiId = "venkatesan04051985-5@oksbi";
+  const upiPaymentLink = "upi://pay?pa=venkatesan04051985-5@oksbi&pn=VATTAMS&am=299&cu=INR&tn=Paid%20Practice%2030%20days";
   async function load() {
     if (!supabase) return;
     const {data,error:invokeError}=await supabase.functions.invoke("abacus-exam-engine",{body:{action:"get_practice_only_status"}});
@@ -2262,6 +2263,7 @@ function PaidPracticeEnrollment() {
     <p><strong>Selected level:</strong> {status.age_group_label ?? "Set by Admin"}</p>
     <p>Daily Practice + Single Practice · 160 questions per session · 30 minutes · maximum 5 sessions per day.</p>
     <p><strong>UPI ID:</strong> <code>{upiId}</code> <button className="secondary" type="button" onClick={()=>void navigator.clipboard?.writeText(upiId)}>Copy UPI ID</button></p>
+    {!status.active&&<a className="primary" href={upiPaymentLink}>Pay ₹299 via UPI →</a>}
     {status.active ? <p className="form-success">Payment approved. Membership active until {status.expires_at ? new Date(status.expires_at).toLocaleDateString() : "expiry date unavailable"}. Start your Paid Practice session below.</p>
       : status.pending ? <p className="form-note">Payment reference submitted · Waiting for admin approval.</p>
       : <form className="auth-form" onSubmit={submit}>
