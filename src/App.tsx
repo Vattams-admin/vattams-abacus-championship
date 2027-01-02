@@ -3,6 +3,11 @@ import { AdminInsights } from "./AdminInsights";
 import { supabase, supabaseConfigured } from "./lib/supabase";
 
 const authEmailForUsername = (username: string) => { const value = username.trim().toLowerCase(); return value.includes("@") ? value : value + "@accounts.abacus.invalid"; };
+const authEmailForGuardianIdentifier = (identifier: string) => {
+  const value = identifier.trim().toLowerCase();
+  const username = value.includes("@") ? value.slice(0, value.indexOf("@")) : value;
+  return username + "@accounts.abacus.invalid";
+};
 
 type Language = "en" | "ta" | "hi" | "te" | "kn" | "ml";
 const translations: Record<Language, Record<string, string>> = {
@@ -978,7 +983,7 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
     if (!supabase) return;
     setBusy(true); setError(""); setMessage("");
     try {
-      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({ email: authEmailForUsername(username), password: password.trim() });
+      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({ email: guardianOnly ? authEmailForGuardianIdentifier(username) : authEmailForUsername(username), password: password.trim() });
       if (authError) {
         const authMessage = authError.message.toLowerCase();
         const code = authMessage.includes("not confirmed") ? "AUTH-02" : authMessage.includes("rate") ? "AUTH-03" : "AUTH-01";
@@ -1225,12 +1230,12 @@ function AccountAccess({ guardianOnly = false }: { guardianOnly?: boolean }) {
         <button className="secondary" onClick={signOut}>{t("signOut")}</button>
       </> : <form className="auth-form" onSubmit={signIn}>
         <label htmlFor="participant-username">{t("username")}</label>
-        <input id="participant-username" autoComplete="username" required minLength={3} maxLength={32} value={username} onChange={e => setUsername(e.target.value.toLowerCase())} placeholder={t("usernamePlaceholder")} />
+        <input id="participant-username" autoComplete="username" required minLength={3} maxLength={guardianOnly ? 254 : 32} value={username} onChange={e => setUsername(e.target.value.toLowerCase())} placeholder={guardianOnly ? "Guardian username or registered email" : t("usernamePlaceholder")} />
         <label htmlFor="participant-password">{t("password")}</label>
         <input id="participant-password" type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} placeholder={t("passwordPlaceholder")} />
         <button className="primary" type="submit" disabled={busy}>{busy ? t("signingIn") : t("signIn")}</button>
         <p className="form-note">{t("accountPolicy")}</p>
-        {guardianOnly && <p className="form-note">புதிய Guardian account வேண்டுமா? <a href="/registration" onClick={event => { event.preventDefault(); window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: "register" })); }}>Registration தொடங்கவும் →</a></p>}
+        {guardianOnly && <><p className="form-note">Guardian login: use the username or registered Guardian email. Password is case-sensitive.</p><p className="form-note">புதிய Guardian account வேண்டுமா? <a href="/registration" onClick={event => { event.preventDefault(); window.dispatchEvent(new CustomEvent("abacus:navigate", { detail: "register" })); }}>Registration தொடங்கவும் →</a></p></>}
       </form>}
     {message && <p role="status" className="form-success">{message}</p>}
     {error && <p role="alert" className="form-error">{error}</p>}
