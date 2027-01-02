@@ -8,6 +8,7 @@ const reply = (body: unknown,status:number,origin:string) => new Response(JSON.s
 const emailFor = (username:string) => username.toLowerCase()+"@accounts.abacus.invalid";
 const makePassword = () => { const alphabet="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%"; const bytes=new Uint8Array(24); crypto.getRandomValues(bytes); return Array.from(bytes,b=>alphabet[b%alphabet.length]).join(""); };
 const tokenHex = () => { const bytes=new Uint8Array(32); crypto.getRandomValues(bytes); return Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join(""); };
+const normalizeGuardianName = (value:string) => value.trim().toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
 const usernameBase = (email:string) => (email.split("@")[0].toLowerCase().replace(/[^a-z0-9._-]+/g,".").replace(/^[^a-z0-9]+|[^a-z0-9]+$/g,"")||"guardian").slice(0,24);
 
 Deno.serve(async req => {
@@ -34,6 +35,7 @@ Deno.serve(async req => {
   if(lookupError) return reply({error:"Could not check the Guardian account. Please retry."},500,origin);
   if(existing){
     if(!existing.is_active) return reply({error:"Guardian account is inactive. Contact competition support."},409,origin);
+    if(existing.display_name && normalizeGuardianName(existing.display_name)!==normalizeGuardianName(guardianName)) return reply({error:"This Guardian email is already linked to a different Guardian name. Contact support to verify the family details."},409,origin);
     if(existing.whatsapp_phone && existing.whatsapp_phone!=="91"+phone) return reply({error:"This Guardian email is already linked to a different WhatsApp number. Contact support to verify it."},409,origin);
     guardianId=existing.user_id; username=existing.username;
     if(!existing.whatsapp_phone){
@@ -41,6 +43,11 @@ Deno.serve(async req => {
       if(error) return reply({error:"Could not update Guardian WhatsApp number."},500,origin);
     }
   } else {
+    const {data:phoneMatches,error:phoneLookupError}=await admin.schema("abacus").from("login_accounts")
+      .select("user_id,contact_email").eq("account_type","guardian").eq("whatsapp_phone","91"+phone).limit(2);
+    if(phoneLookupError) return reply({error:"Could not verify the Guardian WhatsApp number. Please retry."},500,origin);
+    if((phoneMatches??[]).some(account=>String(account.contact_email??"").trim().toLowerCase()!==email))
+      return reply({error:"This WhatsApp number is already linked to another Guardian email. One family must use the same verified Guardian account. Contact support if this is your family."},409,origin);
     const base=usernameBase(email);
     for(let i=0;i<40;i++){
       const suffix=i===0?"":"."+(100+Math.floor(Math.random()*900))+(i>1?i:"");
